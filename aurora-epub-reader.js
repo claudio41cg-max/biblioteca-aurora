@@ -290,6 +290,8 @@
       await drawPages();remember();
     }catch(error){report('Erro ao abrir capítulo: '+error.message);}finally{working=false;}
   }
+  window.LibriaEPUBReader={getLocation:()=>({chapter,page}),goTo:(targetChapter,targetPage)=>{if(!epub)return false;const chapterIndex=Math.max(0,Math.min(epub.spine.length-1,Math.floor(Number(targetChapter)||0)));const pageIndex=Math.max(0,Math.floor(Number(targetPage)||0));void loadChapter(chapterIndex,pageIndex);return true;}};
+  window.addEventListener('libria:reader-jump',event=>{const target=event.detail||{};window.LibriaEPUBReader.goTo(target.chapter,target.page);});
   $('previousPage').addEventListener('click',()=>goPage(-1));
   $('nextPage').addEventListener('click',()=>goPage(1));
   // Mesmo sem o módulo de animação (ou ao terminar um capítulo), o dedo continua navegando.
