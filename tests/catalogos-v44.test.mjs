@@ -31,6 +31,6 @@ assert.match(html,/id="auroraCatalogOverlay"[^>]*role="dialog"[^>]*aria-modal="t
 assert.match(html,/aurora-catalogos\.js\?v=11/);
 assert.match(html,/aurora-catalogos\.css\?v=6/);
 assert.match(sw,/libria-v133/);
-assert.match(sw,/const HOME = '\.\/index\.html\?v=132'/);
+assert.match(sw,/const HOME = '\.\/index\.html\?v=133'/);
 
 console.log('V44/V53: catálogos, capas, volumes físicos e abertura do mesmo livro confirmados.');

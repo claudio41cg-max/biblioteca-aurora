@@ -66,38 +66,7 @@
   }
 
   const style=document.createElement('style');
-  style.textContent=\`
-    .libria-notebook-backdrop{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:14px;background:rgba(7,10,9,.78);backdrop-filter:blur(8px)}
-    .libria-notebook-backdrop[hidden]{display:none}
-    .libria-notebook-card{width:min(100%,520px);max-height:min(90dvh,820px);overflow:auto;padding:18px;background:linear-gradient(155deg,#26362f,#18231f 72%);border:1px solid #b18b5d;border-radius:19px;box-shadow:0 24px 70px #000b;color:#f3e6d1;font:14px/1.45 system-ui,-apple-system,Arial,sans-serif}
-    .libria-notebook-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-    .libria-notebook-head h2{margin:0;color:#f0d4a9;font:normal 24px Georgia,serif}
-    .libria-notebook-card button,.libria-notebook-card select,.libria-notebook-card textarea{font:inherit}
-    .libria-notebook-card button{border:1px solid #9e805c;border-radius:9px;padding:8px 11px;background:#34483e;color:#f3dfc1;cursor:pointer}
-    .libria-notebook-card button.primary{background:linear-gradient(145deg,#d9b582,#bc915d);border-color:#f0d3a3;color:#2d2116;font-weight:700}
-    .libria-notebook-card button:disabled{opacity:.5;cursor:default}
-    .libria-notebook-close{min-width:40px}
-    .libria-notebook-location{margin:0 0 14px;color:#d8c3a2;font:12px Georgia,serif}
-    .libria-notebook-section{padding:13px 0;border-top:1px solid #c8ab7b35}
-    .libria-notebook-section h3{margin:0 0 9px;color:#ecd2ac;font:17px Georgia,serif}
-    .libria-notebook-field{display:grid;gap:5px;margin:10px 0;color:#e7d7bd;font-size:12px}
-    .libria-notebook-field textarea,.libria-notebook-field select{width:100%;box-sizing:border-box;border:1px solid #92795a;border-radius:9px;background:#121d19;color:#f6ead7;padding:10px;resize:vertical}
-    .libria-notebook-field textarea{min-height:72px}
-    .libria-notebook-field textarea:focus,.libria-notebook-field select:focus{outline:2px solid #d8b47f;outline-offset:1px}
-    .libria-notebook-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-    .libria-notebook-hint{margin:6px 0;color:#b9b09e;font-size:11px;line-height:1.45}
-    .libria-notebook-status{min-height:18px;margin:8px 0 0;color:#e7c68f;font-size:12px}
-    .libria-notebook-list{display:grid;gap:8px}
-    .libria-notebook-empty{margin:0;color:#b9b09e;font-size:12px}
-    .libria-notebook-entry{padding:10px;border:1px solid #c7aa7938;border-left:3px solid var(--note-color,#caa36c);border-radius:9px;background:#ffffff08}
-    .libria-notebook-entry p{margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}
-    .libria-notebook-entry .quote{color:#ead3aa;font:italic 13px Georgia,serif}
-    .libria-notebook-entry .entry-location{margin-bottom:5px;color:#b9b09e;font-size:10px}
-    .libria-notebook-entry-actions{display:flex;gap:6px;flex-wrap:wrap}
-    .libria-notebook-entry-actions button{padding:5px 8px;font-size:11px}
-    .libria-notebook-toolbar{width:38px;min-width:38px;height:35px;padding:0!important;border:1px solid #967c5c!important;border-radius:10px!important;background:#344037!important;color:#f0d6b1!important;font:18px Georgia,serif!important}
-    @media(max-width:420px){.libria-notebook-card{padding:14px;border-radius:15px}.libria-notebook-head h2{font-size:21px}}
-  \`;
+  style.textContent="\n    .libria-notebook-backdrop{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:14px;background:rgba(7,10,9,.78);backdrop-filter:blur(8px)}\n    .libria-notebook-backdrop[hidden]{display:none}\n    .libria-notebook-card{width:min(100%,520px);max-height:min(90dvh,820px);overflow:auto;padding:18px;background:linear-gradient(155deg,#26362f,#18231f 72%);border:1px solid #b18b5d;border-radius:19px;box-shadow:0 24px 70px #000b;color:#f3e6d1;font:14px/1.45 system-ui,-apple-system,Arial,sans-serif}\n    .libria-notebook-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}\n    .libria-notebook-head h2{margin:0;color:#f0d4a9;font:normal 24px Georgia,serif}\n    .libria-notebook-card button,.libria-notebook-card select,.libria-notebook-card textarea{font:inherit}\n    .libria-notebook-card button{border:1px solid #9e805c;border-radius:9px;padding:8px 11px;background:#34483e;color:#f3dfc1;cursor:pointer}\n    .libria-notebook-card button.primary{background:linear-gradient(145deg,#d9b582,#bc915d);border-color:#f0d3a3;color:#2d2116;font-weight:700}\n    .libria-notebook-card button:disabled{opacity:.5;cursor:default}\n    .libria-notebook-close{min-width:40px}\n    .libria-notebook-location{margin:0 0 14px;color:#d8c3a2;font:12px Georgia,serif}\n    .libria-notebook-section{padding:13px 0;border-top:1px solid #c8ab7b35}\n    .libria-notebook-section h3{margin:0 0 9px;color:#ecd2ac;font:17px Georgia,serif}\n    .libria-notebook-field{display:grid;gap:5px;margin:10px 0;color:#e7d7bd;font-size:12px}\n    .libria-notebook-field textarea,.libria-notebook-field select{width:100%;box-sizing:border-box;border:1px solid #92795a;border-radius:9px;background:#121d19;color:#f6ead7;padding:10px;resize:vertical}\n    .libria-notebook-field textarea{min-height:72px}\n    .libria-notebook-field textarea:focus,.libria-notebook-field select:focus{outline:2px solid #d8b47f;outline-offset:1px}\n    .libria-notebook-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}\n    .libria-notebook-hint{margin:6px 0;color:#b9b09e;font-size:11px;line-height:1.45}\n    .libria-notebook-status{min-height:18px;margin:8px 0 0;color:#e7c68f;font-size:12px}\n    .libria-notebook-list{display:grid;gap:8px}\n    .libria-notebook-empty{margin:0;color:#b9b09e;font-size:12px}\n    .libria-notebook-entry{padding:10px;border:1px solid #c7aa7938;border-left:3px solid var(--note-color,#caa36c);border-radius:9px;background:#ffffff08}\n    .libria-notebook-entry p{margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}\n    .libria-notebook-entry .quote{color:#ead3aa;font:italic 13px Georgia,serif}\n    .libria-notebook-entry .entry-location{margin-bottom:5px;color:#b9b09e;font-size:10px}\n    .libria-notebook-entry-actions{display:flex;gap:6px;flex-wrap:wrap}\n    .libria-notebook-entry-actions button{padding:5px 8px;font-size:11px}\n    .libria-notebook-toolbar{width:38px;min-width:38px;height:35px;padding:0!important;border:1px solid #967c5c!important;border-radius:10px!important;background:#344037!important;color:#f0d6b1!important;font:18px Georgia,serif!important}\n    @media(max-width:420px){.libria-notebook-card{padding:14px;border-radius:15px}.libria-notebook-head h2{font-size:21px}}\n  ";
   document.head.append(style);
 
   const backdrop=document.createElement('div');
