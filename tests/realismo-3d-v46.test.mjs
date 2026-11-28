@@ -25,7 +25,7 @@ assert.match(html,/aurora-livro-3d-loader\.js\?v=1/);
 assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=25'\)/);
 assert.match(loader,/aurora:book-selected/);
 assert.doesNotMatch(html,/<script type="module" src="\.\/aurora-livro-3d\.mjs/);
-assert.match(worker,/libria-v132/);
+assert.match(worker,/libria-v133/);
 assert.match(worker,/aurora-livro-3d\.mjs\?v=25/);
 assert.match(worker,/index\.html\?v=132/);
 

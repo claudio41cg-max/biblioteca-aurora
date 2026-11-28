@@ -420,4 +420,7 @@
     tx.onabort=()=>{db.close();reject(tx.error);};
   }));}
   window.AuroraFormats={updateBookArt,openEpub,epubChapter,epubChapterContent,audioMetadata,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
+  if(document.body?.classList.contains('epub-reader')||document.getElementById('reader')){
+    const notebook=document.createElement('script');notebook.src='./aurora-reader-notes.js?v=1';notebook.async=false;document.head.append(notebook);
+  }
 })();

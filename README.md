@@ -1,3 +1,12 @@
+## LIBRIA - BOOK v133 — caderno de leitura para PDF e EPUB
+
+- Leitores PDF e EPUB/TXT recebem um caderno local por livro e por perfil.
+- Salva vários marcadores, uma anotação por página, trechos importantes e cores para organizar os registros.
+- Lista anotações e marcadores e permite voltar à página correspondente.
+- No PDF, é possível capturar texto selecionado no modo Texto adaptado; no EPUB/TXT, o trecho pode ser colado manualmente.
+- O caderno não modifica o arquivo original. Os registros ficam no perfil local e entram no backup existente.
+- Cache PWA: `libria-v133`.
+
 ## LIBRIA - BOOK v132 — desempenho do catálogo e 3D sob demanda
 
 - O catálogo inicial mantém os cartões dos gêneros próximos da área visível em modo 3D; as demais seções usam espaços reservados leves e só montam capas, faces, eventos de arraste e volumes quando se aproximam da tela.
