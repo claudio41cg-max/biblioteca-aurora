@@ -15,6 +15,7 @@ const shelfEditor=read('aurora-nova-estante.js');
 const shelfPicker=read('aurora-estante-exemplares.js');
 const shelfEditorHtml=read('nova-estante.html');
 const shelfCore=read('aurora-estante.js');
+const genres=read('libria-generos.js');
 const pdfImport=read('aurora-pdf-import.js');
 const epubAudioImport=read('aurora-novos-formatos.js');
 const txt=shelfCore;
@@ -34,6 +35,7 @@ test('scripts novos do protótipo têm sintaxe JavaScript válida',()=>{
   assert.doesNotThrow(()=>new Script(shelfEditor));
   assert.doesNotThrow(()=>new Script(shelfPicker));
   assert.doesNotThrow(()=>new Script(shelfCore));
+  assert.doesNotThrow(()=>new Script(genres));
   assert.doesNotThrow(()=>new Script(pdfImport));
   assert.doesNotThrow(()=>new Script(epubAudioImport));
   assert.doesNotThrow(()=>new Script(onlineSearch));
@@ -112,18 +114,25 @@ test('cada estante abre o catálogo geral filtrado pelo gênero e permite adicio
 test('toda importação exige gênero e a busca online não classifica automaticamente',()=>{
   assert.ok(html.includes('<select id="importCategory" required>'));
   assert.ok(html.includes('<option value="" selected disabled>Selecione o gênero...</option>'));
-  assert.ok(pdfImport.includes('if(!category.value)'));
-  assert.ok(epubAudioImport.includes('if(!category.value)'));
-  assert.ok(shelfCore.includes('const category=importCategory.value;')&&shelfCore.includes('if(!category)'));
+  assert.ok(html.includes('id="courseAreaWrap"'));
+  assert.ok(html.includes('id="courseArea"'));
+  assert.ok(html.includes('id="libriaAddGenreButton"'));
+  assert.ok(html.includes('id="libriaGenreDialog"'));
+  assert.ok(genres.includes("libria-custom-genres-v1"));
+  assert.ok(genres.includes("parentId==='cursos'"));
+  assert.ok(genres.includes('selectedImportCategory'));
+  assert.ok(pdfImport.includes('selectedImportCategory'));
+  assert.ok(epubAudioImport.includes('selectedImportCategory'));
+  assert.ok(shelfCore.includes('selectedImportCategory'));
   assert.ok(onlineSearch.includes('Gênero no catálogo: '));
   assert.ok(onlineSearch.includes('＋ Adicionar ao catálogo'));
   assert.ok(onlineSearch.includes('if(!selector.value)'));
   assert.ok(onlineSearch.includes('O arquivo não foi baixado para o aparelho.'));
   assert.equal(onlineSearch.includes('selector.value=category(item.title,item.author)'),false);
-  assert.ok(onlineSearch.includes("['filmes','Filmes inspirado em livros']"));
-  assert.ok(onlineSearch.includes("['veterinaria','Medicina Veterinária']"));
+  assert.ok(onlineSearch.includes('window.AuroraShelf?.categories'));
+  assert.equal(onlineSearch.includes("['filmes','Filmes inspirado em livros']"),false);
   assert.ok(pdfImport.includes('category:chosenCategory'));
-  assert.ok(epubAudioImport.includes('category:category.value'));
+  assert.ok(epubAudioImport.includes('category:chosenCategory'));
   assert.ok(shelfCore.includes('categories[title]=category'));
   assert.ok(onlineSearch.includes('category:selector.value'));
   assert.ok(onlineEstante.includes('shelf.getCategory(book.category,book.title)'));
@@ -151,7 +160,7 @@ test('importações entram no catálogo e não abrem automaticamente a leitura',
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v133';"),true);
+  assert.equal(sw.includes("const CACHE = 'libria-v134';"),true);
   assert.ok(sw.includes("const HOME = './index.html?v=133';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=133';"));
   assert.ok(html.includes('./manifest.webmanifest?v=133'));

@@ -1,4 +1,4 @@
-## LIBRIA - BOOK v133 — caderno de leitura para PDF e EPUB
+## LIBRIA - BOOK v134 — gêneros e cursos personalizados\n\n- O catálogo começa com 15 gêneros: Romance, Romance adulto, Drama, Suspense, Terror, Fantasia, Aventura, Ficção, Literatura brasileira, Literatura estrangeira, Desenvolvimento pessoal, Psicologia, Religioso, Cursos e Outros.\n- Cada perfil pode criar seus próprios gêneros, sem uma lista fixa de centenas de cursos.\n- Em Cursos, a pessoa pode cadastrar áreas específicas, como História, Medicina ou Agronomia. Essas áreas aparecem como categorias próprias no catálogo e nas estantes.\n- Categorias personalizadas ficam no armazenamento local do perfil ativo; não são compartilhadas entre perfis do mesmo aparelho.\n- Categorias antigas são normalizadas para os novos nomes, preservando a classificação dos livros existentes.\n- Cache PWA: `libria-v134`.\n\n## LIBRIA - BOOK v133 — caderno de leitura para PDF e EPUB
 
 - Leitores PDF e EPUB/TXT recebem um caderno local por livro e por perfil.
 - Salva vários marcadores, uma anotação por página, trechos importantes e cores para organizar os registros.

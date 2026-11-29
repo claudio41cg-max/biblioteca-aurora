@@ -57,7 +57,8 @@
     previous.disabled = position === 0;
     next.disabled = position === total - 1;
     byId('shelfTitle').textContent = shelf.name || 'Minha estante';
-    const genreName = (window.AuroraShelf?.categories || []).find(item => item.id === shelf.genre)?.name || '';
+    shelf.genre=window.LibriaGenres?.normalizeId(shelf.genre)||shelf.genre;
+    const genreName = (window.AuroraShelf?.categories || window.LibriaGenres?.list() || []).find(item => item.id === shelf.genre)?.name || '';
     byId('shelfPosition').textContent = [total > 1 ? 'Estante ' + (position + 1) + ' de ' + total : '',genreName].filter(Boolean).join(' · ');
     byId('shelfSwitcher').hidden = false;
     if (shelf && byId('arrangeButton')?.getAttribute('aria-pressed') === 'true') byId('arrangeButton').click();

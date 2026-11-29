@@ -86,21 +86,15 @@
       await pdf.destroy().catch(()=>{});
     }
   }
-  // Atalho de teste: o arquivo é escolhido pelo usuário e fica somente no aparelho.
-  // O leitor 3D e o folheio existentes não são alterados.
-  const vetPilot=document.getElementById('vetAtlasPilot');
-  vetPilot?.addEventListener('click',()=>{
-    category.value='veterinaria';
-    report('Escolha no celular o PDF do Atlas Colorido de Citologia Clínica de Cães e Gatos.');
-  });
   input.addEventListener('change',async event=>{
     const file=event.target.files?.[0];
     if(!file)return;
-    if(!category.value){report('Escolha o gênero do livro no campo “Guardar na categoria” antes de importar.');input.value='';return;}
+    const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value;
+    if(!chosenCategory){report('Escolha o gênero e, se selecionou Cursos, escolha também a área ou o curso.');input.value='';return;}
     trigger.disabled=true;
     report('Preparando '+file.name+'…');
     try{
-      const id=await importPDF(file,category.value);
+      const id=await importPDF(file,chosenCategory);
       if(!id)return;
       // O livro fica no catálogo central; a pessoa decide depois em qual estante colocá-lo.
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(id);

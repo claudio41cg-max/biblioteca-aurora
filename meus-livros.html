@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
   <script src="./libria-perfis.js?v=1"></script>
-  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="manifest" href="./manifest.webmanifest?v=134">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace('./index.html?v=22');
+      location.replace('./index.html?v=134');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -79,14 +79,10 @@
   <header class="tophead"><div class="eyebrow">SEU ACERVO PESSOAL</div><h1>✦ Meus livros • Aurora ✦</h1><p>Adicione seus livros PDF e guarde cada um pela lombada.</p></header>
   <nav class="toolbar">
     <label class="button" for="file">＋ Adicionar livro PDF</label>
-    <a class="button light" href="./index.html?v=22">Estante principal</a>
+    <a class="button light" href="./index.html?v=134">Estante principal</a>
     <label class="category-picker">Categoria
-      <select id="importCategory" aria-label="Categoria do PDF ao importar">
-        <option value="romance">Romances</option>
-        <option value="adulto">Romances picantes</option>
-        <option value="ficcao">Ficção e aventuras</option>
-        <option value="brasileiros">Autores brasileiros</option>
-        <option value="veterinaria">Medicina Veterinária</option>
+      <select id="importCategory" data-libria-category-select="all" aria-label="Categoria do PDF ao importar">
+        <option value="">Selecione o gênero...</option>
       </select>
     </label>
   </nav>
@@ -99,12 +95,8 @@
     <div class="showhead">
       <button id="back" type="button">← Estante</button>
       <label class="category-editor">
-        <select id="bookCategory" aria-label="Categoria do livro">
-        <option value="romance">Romances</option>
-        <option value="adulto">Romances picantes</option>
-        <option value="ficcao">Ficção e aventuras</option>
-        <option value="brasileiros">Autores brasileiros</option>
-        <option value="veterinaria">Medicina Veterinária</option>
+        <select id="bookCategory" data-libria-category-select="all" aria-label="Categoria do livro">
+          <option value="">Selecione o gênero...</option>
         </select>
       </label>
     </div>
@@ -199,6 +191,7 @@
   <script src="./aurora-pdf-covers.js?v=2"></script>
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
   <script src="./aurora-edition-surfaces.js?v=12"></script>
+  <script src="./libria-generos.js?v=1"></script>
   <script>
   (async () => {
     'use strict';
@@ -260,15 +253,15 @@
     const retriedBrokenCovers = new Set();
     const routeParams = new URLSearchParams(location.search);
     const originalRoute = routeParams.get('livro');
-    const validCategories = ['romance','adulto','ficcao','brasileiros','veterinaria'];
-    const requestedCategory=routeParams.get('categoria');
+    const validCategories = window.LibriaGenres?.list().map(item=>item.id)||['romance','romance-adulto','ficcao','literatura-brasileira','outros'];
+    const requestedCategory=window.LibriaGenres?.normalizeId(routeParams.get('categoria'))||routeParams.get('categoria');
     if(validCategories.includes(requestedCategory)) $('importCategory').value=requestedCategory;
     const normalize = value => String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
     const guessCategory = name => {
       const title=normalize(name);
       if(/orgulho|preconceito|sensibilidade|austen|moreninha|senhora|romance|amor/.test(title)) return 'romance';
-      if(/desejo|picante|seducao|erotico|sensual|noitesdeverao/.test(title)) return 'adulto';
-      if(/domcasmurro|cortico|iracema|memoriaspostumas|machadodeassis/.test(title)) return 'brasileiros';
+      if(/desejo|picante|seducao|erotico|sensual|noitesdeverao/.test(title)) return 'romance-adulto';
+      if(/domcasmurro|cortico|iracema|memoriaspostumas|machadodeassis/.test(title)) return 'literatura-brasileira';
       return 'ficcao';
     };
 
@@ -317,7 +310,7 @@
         format:b.format||'pdf',editionArtVersion:b.editionArtVersion||0,spineAspect:Number(b.spineAspect)||0,back:b.back||'',backChecked:!!b.backChecked,
         ratio:Number(b.ratio)||.72,status:b.status||'quero-ler',
         total:b.total || 0,created:b.created || 0,
-        category:validCategories.includes(b.category)?b.category:guessCategory(b.name),
+        category:validCategories.includes(window.LibriaGenres?.normalizeId(b.category)||b.category)?(window.LibriaGenres?.normalizeId(b.category)||b.category):guessCategory(b.name),
         page:byId.get(b.id)?.page ?? b.page ?? 0,bookmark:byId.get(b.id)?.bookmark ?? null
       }));
       catalog.sort((a,b) => a.created - b.created);
@@ -497,7 +490,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = './index.html?v=22';
+      location.href = './index.html?v=134';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -1172,7 +1165,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace('./index.html?v=22');
+      } else location.replace('./index.html?v=134');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();

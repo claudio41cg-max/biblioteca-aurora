@@ -12,7 +12,7 @@
   const shelfId=found?.id||(!isNew&&requestedId)||makeId();
   if(isNew||!requestedId)window.history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(shelfId));
   let state={...defaults,...found,id:shelfId,published:found?.published===true};
-  state.genre=String(state.genre||'');
+  state.genre=window.LibriaGenres?.normalizeId(state.genre)||String(state.genre||'');
   state.sections=Math.max(0,Math.min(8,Math.trunc(Number(state.sections)||0)));
   if(!Array.isArray(state.objects))state.objects=[];
   state.wall=({charcoal:'tijolos',navy:'ripas',botanical:'botanico',stone:'reboco',cream:'original'}[state.wall]||state.wall);
@@ -406,7 +406,7 @@
   document.addEventListener('aurora:shelf-books-changed',()=>{if($('layersDialog').open)showLayers();});
   function labelFor(v){return ({noite:'Noite',azul:'Azul',verde:'Verde',petroleo:'Petróleo',lilas:'Lilás',rosa:'Rosa',calor:'Âmbar',natural:'Natural',tijolos:'Tijolos escuros',ripas:'Madeira ripada',reboco:'Reboco vintage',botanico:'Botânico',rose:'Rosé clássico',original:'Original',nogueira:'Nogueira',carvalho:'Carvalho claro',mogno:'Mogno',marmore:'Mármore',metal:'Metal escovado'})[v]||v}
   const genreInput=$('shelfGenreInput');
-  const shelfCategories=window.AuroraShelf?.categories||[];
+  const shelfCategories=window.LibriaGenres?.list()||window.AuroraShelf?.categories||[];
   genreInput.replaceChildren(new Option('Escolha um gênero',''),...shelfCategories.map(category=>new Option(category.name,category.id)));
   $('shelfNameButton').addEventListener('click',()=>{$('shelfNameInput').value=state.name;$('shelfGenreInput').value=state.genre;$('nameDialog').showModal()});
   $('saveShelfName').addEventListener('click',e=>{
