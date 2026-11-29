@@ -89,6 +89,10 @@ body.new-shelf-page .editor-book-row > .book-spine[data-has-real-cover]:is(:hove
 .shelf-picker-books {
   list-style:none;padding:0;margin:0;
 }
+.shelf-picker-help {
+  margin:0;padding:0 18px 9px;color:#c9d1c8;
+  font:.78rem/1.4 system-ui,sans-serif;
+}
 .shelf-picker-results {
   overflow:auto;overscroll-behavior:contain;min-height:0;
   padding:14px 13px 18px;
@@ -118,6 +122,7 @@ body.new-shelf-page .editor-book-row > .book-spine[data-has-real-cover]:is(:hove
   .shelf-picker-fields {gap:3px 8px;padding:2px 12px 6px}
   .shelf-picker-header {padding:7px 12px 2px}
   .shelf-picker-fields select,.shelf-picker-fields input {min-height:34px}
+  .shelf-picker-help {padding:0 12px 6px;font-size:.72rem}
 }
 
 /* A caixa no fluxo reserva a projeção do volume. A transformação move o livro inteiro. */

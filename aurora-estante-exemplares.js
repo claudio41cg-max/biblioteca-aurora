@@ -965,12 +965,13 @@
       views.append(button);
     }
     controls.append(section.control,genre,searchLabel,views);
+    const help = element('p','shelf-picker-help','Todos os gêneros estão disponíveis. Adicionar um livro não altera sua classificação no catálogo geral.');
     const results = element('div','shelf-picker-results');
     results.setAttribute('role','region');
     results.setAttribute('aria-label','Livros do catálogo');
     const status = element('p','shelf-picker-status');
     status.setAttribute('role','status');
-    dialog.append(header,controls,results,status);
+    dialog.append(header,controls,help,results,status);
     search.addEventListener('input',() => {
       picker.visibleByGenre.clear();
       updatePicker();
@@ -1104,9 +1105,12 @@
     if (!active || !picker) return;
     const saved = new Map(read(active.key).map(item => [item.key,item.section]));
     const term = normalize(picker.search.value).trim();
-    const books = [...catalog().values()].filter(book => (saved.has(book.key) || (active.genre && book.category === active.genre)) &&
+    // A estante tem um gênero próprio, mas sua seleção pode reunir livros de qualquer gênero.
+    const books = [...catalog().values()].filter(book =>
       normalize(book.title+' '+book.author).includes(term));
-    const categories = window.AuroraShelf?.categories || [];
+    const categories = window.AuroraShelf?.categories?.length
+      ? window.AuroraShelf.categories
+      : window.LibriaGenres?.list() || [];
     const selectedGenre = categories.find(category => category.id === active.genre);
     picker.genreLabel.textContent = selectedGenre?.name || 'Não definido';
     const visual = picker.mode === 'images' && window.AuroraCatalogPreview;
@@ -1121,8 +1125,7 @@
       results.replaceChildren(visual ? visualPicker(books,categories,saved,count) : alphabeticPicker(books,saved,count));
     } else {
       const empty = term ? 'Nenhum livro corresponde à pesquisa.'
-        : !active.genre ? 'Escolha o gênero desta estante para adicionar livros.'
-        : 'Ainda não há livros deste gênero no catálogo.';
+        : 'Ainda não há livros no catálogo. Adicione ou importe livros para começar.';
       results.replaceChildren(element('p','shelf-picker-empty libria-catalog-empty',empty));
     }
     results.scrollTop = scroll;
@@ -1140,7 +1143,7 @@
     const section = Number(picker.section.value);
     const book = catalog().get(bookKey);
     const title=book?.title;
-    if (!title || (add && (!picker.section.options.length || book.category !== active.genre))) return;
+    if (!title || (add && !picker.section.options.length)) return;
     const snapshot=add?null:captureRemoval(bookKey);
     picker.pending.add(bookKey);
     for(const button of picker.results.querySelectorAll("[data-book-key]"))if(button.dataset.bookKey===bookKey)button.disabled=true;

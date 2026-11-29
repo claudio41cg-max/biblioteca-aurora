@@ -87,9 +87,12 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelves.includes('shelf.id !== LEGACY_DEFAULT_SHELF_ID'));
   assert.ok(shelfEditor.includes("const DEFAULT_SHELF_ID='libria-estante-principal-v2'"));
   assert.ok(shelfEditorHtml.includes('id="shelfGenreInput"'));
+  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=1') < shelfEditorHtml.indexOf('aurora-estante.js?v=36'));
   assert.ok(shelfEditor.includes("genreInput.replaceChildren"));
   assert.ok(shelfEditor.includes("if(!state.name?.trim()||!state.genre)"));
-  assert.ok(shelfPicker.includes('active.genre && book.category === active.genre'));
+  assert.ok(shelfPicker.includes('Todos os gêneros estão disponíveis.'));
+  assert.ok(shelfPicker.includes('const books = [...catalog().values()].filter(book =>'));
+  assert.equal(shelfPicker.includes('book.category !== active.genre'),false);
   assert.equal(shelfPicker.includes("choose('Gênero','category')"),false);
   assert.equal(shelfPicker.includes('picker.category'),false);
   assert.ok(shelves.includes('window.AuroraEstanteExemplares.render(shelf, scene)'));
@@ -103,9 +106,11 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(css.includes('text-decoration:underline!important'));
 });
 
-test('cada estante abre o catálogo geral filtrado pelo gênero e permite adicionar ou retirar',()=>{
+test('cada estante permite escolher livros de qualquer gênero e adicionar ou retirar',()=>{
   assert.ok(catalog.includes("$('shelfCatalogButton')?.addEventListener('click',()=>window.AuroraEstanteExemplares?.openPicker())"));
-  assert.ok(shelfPicker.includes('active.genre && book.category === active.genre'));
+  assert.ok(shelfPicker.includes('const books = [...catalog().values()].filter(book =>'));
+  assert.equal(shelfPicker.includes('(saved.has(book.key) || (active.genre && book.category === active.genre))'),false);
+  assert.equal(shelfPicker.includes('book.category !== active.genre'),false);
   assert.ok(shelfPicker.includes("element('h2','','Catálogo da estante')"));
   assert.ok(shelfPicker.includes("placed?'Retirar':'Adicionar'"));
   assert.ok(shelfPicker.includes('saved.has(book.key)'));
@@ -160,10 +165,10 @@ test('importações entram no catálogo e não abrem automaticamente a leitura',
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v134';"),true);
-  assert.ok(sw.includes("const HOME = './index.html?v=134';"));
-  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=134';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=134'));
+  assert.equal(sw.includes("const CACHE = 'libria-v135';"),true);
+  assert.ok(sw.includes("const HOME = './index.html?v=135';"));
+  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=135';"));
+  assert.ok(html.includes('./manifest.webmanifest?v=135'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{
