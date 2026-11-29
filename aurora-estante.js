@@ -2,22 +2,13 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b(e|de|da|do|dos|das)\b/g,'').replace(/[^a-z0-9]/g, '');
-  const categories = [
-    {id:'romance', name:'Romances', books:[
-      ['Orgulho e Preconceito','Jane Austen'],['Razão e Sensibilidade','Jane Austen'],
-      ['A Moreninha','Joaquim M. de Macedo'],['Senhora','José de Alencar']]},
-    {id:'adulto', name:'Romance hot', books:[
-      ['Entre Velas e Segredos','Conto original'],['Noites de Verão','Conto original'],
-      ['Desejo e Distância','Conto original'],['Cartas ao Entardecer','Conto original']]},
-    {id:'ficcao', name:'Ficção e aventuras', books:[
-      ['A Máquina do Tempo','H. G. Wells'],['A Ilha Misteriosa','Jules Verne'],
-      ['Viagem ao Centro da Terra','Jules Verne'],['Frankenstein','Mary Shelley']]},
-    {id:'brasileiros', name:'Autores brasileiros', books:[
-      ['Dom Casmurro','Machado de Assis'],['Memórias Póstumas','Machado de Assis'],
-      ['O Cortiço','Aluísio Azevedo'],['Iracema','José de Alencar']]},
-    {id:'filmes',name:'Filmes inspirado em livros',books:[]},
-    {id:'veterinaria',name:'Medicina Veterinária',books:[]}
-  ];
+  const sampleBooks = {
+    romance:[['Orgulho e Preconceito','Jane Austen'],['Razão e Sensibilidade','Jane Austen'],['A Moreninha','Joaquim M. de Macedo'],['Senhora','José de Alencar']],
+    'romance-adulto':[['Entre Velas e Segredos','Conto original'],['Noites de Verão','Conto original'],['Desejo e Distância','Conto original'],['Cartas ao Entardecer','Conto original']],
+    ficcao:[['A Máquina do Tempo','H. G. Wells'],['A Ilha Misteriosa','Jules Verne'],['Viagem ao Centro da Terra','Jules Verne'],['Frankenstein','Mary Shelley']],
+    'literatura-brasileira':[['Dom Casmurro','Machado de Assis'],['Memórias Póstumas','Machado de Assis'],['O Cortiço','Aluísio Azevedo'],['Iracema','José de Alencar']]
+  };
+  const categories = window.LibriaGenres?.list(sampleBooks) || [];
   const demo = 'Este volume é uma amostra visual da Biblioteca Aurora.\n\nA obra integral ainda não foi adicionada. Importe o seu PDF ou TXT para ler o livro completo com a capa original.\n\nOs seus arquivos ficam guardados neste aparelho.\n\nBoa leitura!';
   const safeRead = (key, fallback) => {
     try {return JSON.parse(localStorage.getItem(key) || '') || fallback;} catch {return fallback;}
@@ -28,11 +19,14 @@
     const name = normalize(title);
     if (knownCategories.has(name)) return knownCategories.get(name);
     if (/orgulho|preconceito|sensibilidade|austen|moreninha|senhora|romance|amor/.test(name)) return 'romance';
-    if (/desejo|picante|seducao|erotico|sensual|noitesdeverao/.test(name)) return 'adulto';
-    if (/domcasmurro|cortico|iracema|memoriaspostumas|machadodeassis/.test(name)) return 'brasileiros';
+    if (/desejo|picante|seducao|erotico|sensual|noitesdeverao/.test(name)) return 'romance-adulto';
+    if (/domcasmurro|cortico|iracema|memoriaspostumas|machadodeassis/.test(name)) return 'literatura-brasileira';
     return 'ficcao';
   };
-  const getCategory = (category,title) => categories.some(c=>c.id===category) ? category : guessCategory(title);
+  const getCategory = (category,title) => {
+    const resolved=window.LibriaGenres?.normalizeId(category)||category;
+    return categories.some(c=>c.id===resolved) ? resolved : guessCategory(title);
+  };
   const hash = input => Array.from(input).reduce((sum,ch)=>((sum*31+ch.charCodeAt(0))|0),7)>>>0;
   function readLocalBooks() {
     const hidden=safeRead('aurora-hidden-books',[]);
@@ -221,6 +215,13 @@
   const localState=readLocalBooks();
   const {saved,txtCategories,hiddenTitles}=localState;
   const texts=Object.assign({},saved);
+  window.addEventListener('libria:genres-changed',()=>{
+    const next=window.LibriaGenres?.list(sampleBooks)||[];
+    categories.splice(0,categories.length,...next);
+    knownCategories.clear();
+    categories.forEach(cat=>cat.books.forEach(([title])=>knownCategories.set(normalize(title),cat.id)));
+    draw();
+  });
 
   const importTrigger=$('importTrigger'),importMenu=$('importMenu'),importCategory=$('importCategory');
   function toggleMenu(open) {
@@ -287,7 +288,7 @@
   $('txtFile').addEventListener('change',async event=>{
     const file=event.target.files?.[0];
     if (!file) return;
-    const category=importCategory.value;
+    const category=window.LibriaGenres?.selectedImportCategory()||importCategory.value;
     const status=$('pdfImportStatus');
     if(!category){
       status.hidden=false;

@@ -12,7 +12,7 @@
   <script src="./libria-perfis.js?v=1"></script>
   <link rel="apple-touch-icon" href="./icons/aurora-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/aurora-192.png">
-  <link rel="manifest" href="./manifest.webmanifest?v=133">
+  <link rel="manifest" href="./manifest.webmanifest?v=134">
   <link rel="stylesheet" href="./aurora-estante.css?v=23">
   <link rel="stylesheet" href="./aurora-livros-estante.css?v=1">
   <link rel="stylesheet" href="./aurora-avancado.css?v=5">
@@ -45,17 +45,17 @@
           <button class="import-trigger libria-icon-button" type="button" id="importTrigger" aria-label="Importar livros" title="Importar livros" aria-expanded="false" aria-controls="importMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <div class="import-menu" id="importMenu" hidden>
         <label class="menu-label" for="importCategory">Escolha o gênero do livro</label>
-        <select id="importCategory" required>
+        <select id="importCategory" required aria-label="Gênero do livro">
           <option value="" selected disabled>Selecione o gênero...</option>
-          <option value="romance">Romances</option>
-          <option value="adulto">Romance hot</option>
-          <option value="ficcao">Ficção e aventuras</option>
-          <option value="brasileiros">Autores brasileiros</option>
-          <option value="filmes">Filmes inspirado em livros</option>
-          <option value="veterinaria">Medicina Veterinária</option>
         </select>
+        <div id="courseAreaWrap" hidden>
+          <label class="menu-label" for="courseArea">Área ou curso</label>
+          <select id="courseArea" aria-label="Área ou curso">
+            <option value="">Selecione a área ou o curso...</option>
+          </select>
+        </div>
+        <button type="button" class="import-option" id="libriaAddGenreButton">＋ Adicionar gênero ou área de curso</button>
         <label for="pdfFile" class="import-option" id="pdfLink"><span aria-hidden="true">▤</span> Importar livro PDF <span aria-hidden="true">›</span></label>
-        <label for="pdfFile" class="import-option" id="vetAtlasPilot" title="Teste apenas com seu PDF do Atlas de Citologia Clínica de Cães e Gatos"><span aria-hidden="true">♧</span> Testar Atlas veterinário <span aria-hidden="true">›</span></label>
         <input id="pdfFile" type="file" accept=".pdf,application/pdf">
         <label class="import-option" for="txtFile"><span aria-hidden="true">≡</span> Importar livro TXT <span aria-hidden="true">›</span></label>
         <input id="txtFile" type="file" accept=".txt,text/plain">
@@ -255,12 +255,7 @@
       <button type="button" id="auroraShowBack">← Estante</button>
       <label class="aurora-category-control"><span class="visually-hidden">Categoria do livro</span>
         <select id="auroraShowCategory" aria-label="Categoria do livro">
-          <option value="romance">Romances</option>
-          <option value="adulto">Romance hot</option>
-          <option value="ficcao">Ficção e aventuras</option>
-          <option value="brasileiros">Autores brasileiros</option>
-          <option value="filmes">Filmes inspirado em livros</option>
-          <option value="veterinaria">Medicina Veterinária</option>
+          <option value="">Selecione o gênero...</option>
         </select>
       </label>
     </nav>
@@ -319,6 +314,23 @@
       <button class="btn" id="next" type="button">Próxima →</button>
     </div>
   </section>
+  <dialog class="aurora-dialog" id="libriaGenreDialog" aria-labelledby="libriaGenreDialogTitle">
+    <form id="libriaGenreForm">
+      <h2 id="libriaGenreDialogTitle">Personalizar categorias</h2>
+      <label for="libriaGenreKind">O que deseja adicionar?</label>
+      <select id="libriaGenreKind">
+        <option value="genre">Um novo gênero</option>
+        <option value="course">Uma área ou curso dentro de Cursos</option>
+      </select>
+      <label for="libriaGenreName">Nome da categoria</label>
+      <input id="libriaGenreName" type="text" maxlength="48" placeholder="Ex.: História, Medicina, Agronomia" required>
+      <p id="libriaGenreStatus" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" id="libriaGenreCancel">Cancelar</button>
+        <button type="submit">Salvar categoria</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="libria-welcome" id="libriaWelcome" aria-labelledby="libriaWelcomeTitle">
     <form class="libria-welcome-form" id="libriaWelcomeForm">
       <div class="libria-welcome-brand"><strong>LIBRIA<span> - BOOK</span></strong><small>SEU UNIVERSO DE LEITURA</small></div>
@@ -335,7 +347,8 @@
   <script src="./aurora-sinopses.js?v=3" defer></script>
   <script src="./aurora-som-folhas.js?v=2" defer></script>
   <script src="./aurora-acoes-livro.js?v=4" defer></script>
-  <script src="./aurora-estante.js?v=35" defer></script>
+  <script src="./libria-generos.js?v=1" defer></script>
+  <script src="./aurora-estante.js?v=36" defer></script>
   <script src="./aurora-edition-surfaces.js?v=12" defer></script>
   <script src="./aurora-lombadas.js?v=9" defer></script>
   <script src="./aurora-sala-3d.js?v=38" defer></script>
@@ -346,10 +359,10 @@
   <script src="./aurora-artes.js?v=1" defer></script>
   <script src="./aurora-formatos.js?v=13" defer></script>
   <script src="./aurora-catalogos.js?v=11" defer></script>
-  <script src="./aurora-novos-formatos.js?v=8" defer></script>
+  <script src="./aurora-novos-formatos.js?v=9" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="./aurora-pdf-covers.js?v=2" defer></script>
-  <script src="./aurora-pdf-import.js?v=9" defer></script>
+  <script src="./aurora-pdf-import.js?v=10" defer></script>
   <script src="./aurora-importados.js?v=32" defer></script>
   <script src="./aurora-estante-3d.js?v=6" defer></script>
   <script src="./aurora-livro-3d-loader.js?v=1" defer></script>

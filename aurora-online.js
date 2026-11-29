@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const STORE='aurora-online-books-v1';
-  const shelves=[['romance','Romances'],['adulto','Romance hot'],['ficcao','Ficção e aventuras'],['brasileiros','Autores brasileiros'],['filmes','Filmes inspirado em livros'],['veterinaria','Medicina Veterinária']];
+  const shelves=()=>((window.AuroraShelf?.categories||window.LibriaGenres?.list()||[]).map(item=>[item.id,item.name]));
   const titleAliases={'persuasao':'Persuasion','orgulho e preconceito':'Pride and Prejudice','razao e sensibilidade':'Sense and Sensibility','a maquina do tempo':'The Time Machine'};
   const allowedWikis=['pt.wikisource.org','pt.wikibooks.org','en.wikisource.org'];
   let mode='book',token=0,results=[],shown=12;
@@ -116,7 +116,7 @@
     const label=element('label','result-category-label','Gênero no catálogo: '),selector=element('select');
     const placeholder=element('option','','Selecione o gênero');
     placeholder.value='';placeholder.disabled=true;placeholder.selected=true;selector.append(placeholder);
-    for(const [id,name] of shelves){const option=element('option','',name);option.value=id;selector.append(option);}
+    for(const [id,name] of shelves()){const option=element('option','',name);option.value=id;selector.append(option);}
     label.append(selector);body.append(label);
     const actions=element('div','result-actions'),open=element('a','',item.kind==='audio'?'♫ Ouvir na Aurora':'▤ Ler na Aurora');
     open.href=readerURL(item);
