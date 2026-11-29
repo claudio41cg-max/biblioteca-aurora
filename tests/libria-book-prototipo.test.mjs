@@ -112,7 +112,7 @@ test('cada estante abre o catálogo geral filtrado pelo gênero e permite adicio
 });
 
 test('toda importação exige gênero e a busca online não classifica automaticamente',()=>{
-  assert.ok(html.includes('<select id="importCategory" required>'));
+  assert.ok(html.includes('<select id="importCategory" required aria-label="Gênero do livro">'));
   assert.ok(html.includes('<option value="" selected disabled>Selecione o gênero...</option>'));
   assert.ok(html.includes('id="courseAreaWrap"'));
   assert.ok(html.includes('id="courseArea"'));
@@ -161,7 +161,7 @@ test('importações entram no catálogo e não abrem automaticamente a leitura',
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
   assert.equal(sw.includes("const CACHE = 'libria-v134';"),true);
-  assert.ok(sw.includes("const HOME = './index.html?v=133';"));
+  assert.ok(sw.includes("const HOME = './index.html?v=134';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=133';"));
   assert.ok(html.includes('./manifest.webmanifest?v=133'));
 });

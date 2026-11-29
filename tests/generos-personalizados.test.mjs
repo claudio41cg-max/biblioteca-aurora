@@ -20,7 +20,7 @@ function createLibrary(){
 
 test('o catálogo inicial contém exatamente os 15 gêneros escolhidos',()=>{
   const {genres}=createLibrary();
-  assert.deepEqual(genres.topLevel().map(item=>item.name),[
+  assert.deepEqual(Array.from(genres.topLevel(),item=>item.name),[
     'Romance','Romance adulto','Drama','Suspense','Terror','Fantasia','Aventura','Ficção',
     'Literatura brasileira','Literatura estrangeira','Desenvolvimento pessoal','Psicologia',
     'Religioso','Cursos','Outros'
@@ -48,7 +48,7 @@ test('Cursos aceita áreas criadas pelo usuário e mantém a relação com a cat
   assert.equal(history.parentId,'cursos');
   assert.equal(medicine.parentId,'cursos');
   assert.equal(agronomy.parentId,'cursos');
-  assert.deepEqual(genres.courseAreas().map(item=>item.label),['História','Medicina','Agronomia']);
+  assert.deepEqual(Array.from(genres.courseAreas(),item=>item.label),['História','Medicina','Agronomia']);
   assert.ok(genres.list().some(item=>item.id===history.id&&item.name==='Cursos · História'));
   assert.equal(genres.topLevel().length,15);
 });
