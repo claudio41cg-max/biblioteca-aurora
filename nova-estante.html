@@ -46,7 +46,38 @@
     <div class="dock-foot"><span id="dockStatus" role="status">Rascunho da estante</span><button id="undoButton" class="dock-undo" type="button">↶ Desfazer</button></div>
   </section>
 </main>
-<dialog id="nameDialog" class="aurora-dialog"><form method="dialog"><label for="shelfNameInput">Nome da estante</label><input id="shelfNameInput" maxlength="36" placeholder="Ex.: Meu cantinho" required><label for="shelfGenreInput">Gênero literário desta estante</label><select id="shelfGenreInput" required><option value="">Escolha um gênero</option></select><p class="genre-dialog-help">Todos os livros desta estante seguirão este único gênero. O catálogo geral continuará com todos os gêneros.</p><div class="dialog-actions"><button value="cancel">Cancelar</button><button id="saveShelfName" value="default">Salvar</button></div></form></dialog>
+<dialog id="nameDialog" class="aurora-dialog">
+  <form id="shelfNameForm" method="dialog">
+    <div class="dialog-heading"><label for="shelfNameInput">Nome da estante</label><button id="closeNameDialog" class="dialog-close" type="button" aria-label="Fechar">×</button></div>
+    <input id="shelfNameInput" maxlength="36" placeholder="Ex.: Meu cantinho" required>
+    <label for="shelfGenreInput">Gênero literário desta estante</label>
+    <select id="shelfGenreInput" required><option value="">Escolha um gênero</option></select>
+    <div class="genre-dialog-actions">
+      <button id="addShelfGenre" type="button">＋ Adicionar gênero</button>
+      <button id="manageShelfGenres" type="button">⚙ Gerenciar gêneros</button>
+    </div>
+    <p class="genre-dialog-help">Todos os livros desta estante seguirão este único gênero. O catálogo geral continuará com todos os gêneros.</p>
+    <div class="dialog-actions"><button id="cancelShelfName" type="button">Cancelar</button><button id="saveShelfName" type="button">Salvar</button></div>
+  </form>
+</dialog>
+<dialog id="genreEditDialog" class="aurora-dialog genre-edit-dialog">
+  <form id="genreEditForm" method="dialog">
+    <div class="dialog-heading"><h2 id="genreEditTitle">Adicionar gênero</h2><button id="closeGenreEdit" class="dialog-close" type="button" aria-label="Fechar">×</button></div>
+    <div id="genreKindWrap"><label for="genreKind">Tipo de categoria</label><select id="genreKind"><option value="genre">Gênero</option><option value="course">Área ou curso dentro de Cursos</option></select></div>
+    <label for="genreName">Nome do gênero</label>
+    <input id="genreName" type="text" maxlength="48" placeholder="Ex.: Pedagogia, História, Medicina" required>
+    <p id="genreEditStatus" class="genre-dialog-help" role="status" aria-live="polite"></p>
+    <div class="dialog-actions"><button id="cancelGenreEdit" type="button">Cancelar</button><button id="saveGenreEdit" type="button">Salvar</button></div>
+  </form>
+</dialog>
+<dialog id="genreManageDialog" class="aurora-dialog genre-manage-dialog">
+  <div class="genre-manager-shell">
+    <div class="dialog-heading"><h2>Gerenciar gêneros</h2><button id="closeGenreManagerX" class="dialog-close" type="button" aria-label="Fechar">×</button></div>
+    <p class="genre-manager-note">Edite o nome sem alterar livros ou estantes. Ao excluir, os livros e estantes vinculados passam para Outros; nenhum arquivo é apagado.</p>
+    <div id="genreManagerList" class="genre-manager-list" aria-live="polite"></div>
+    <div class="dialog-actions"><button id="closeGenreManager" type="button">Fechar</button><button id="managerAddGenre" type="button">＋ Adicionar gênero</button></div>
+  </div>
+</dialog>
 <dialog id="settingsDialog" class="aurora-dialog"><form method="dialog"><h2>Ajustes da estante</h2><label class="switch-row"><span>Brilho ambiente</span><input id="lightRange" type="range" min="35" max="120" value="85"></label><label class="switch-row"><span>Mostrar ajuda inicial</span><input id="helpToggle" type="checkbox" checked></label><div class="dialog-actions"><button value="cancel">Fechar</button><button id="resetShelf" value="default">Recomeçar</button></div></form></dialog>
 <dialog id="layersDialog" class="aurora-dialog"><form method="dialog"><h2>Camadas da estante</h2><div id="layersContent" class="layers-content"></div><div class="dialog-actions"><button value="cancel">Fechar</button></div></form></dialog>
 <script src="./aurora-titulos.js?v=1" defer></script>
