@@ -170,16 +170,16 @@ test('o visor 3D aceita gêneros personalizados ao abrir e reclassificar livros'
   assert.ok(viewer.includes('const categoryIds=()=>'));
   assert.ok(viewer.includes('window.AuroraShelf?.categories?.length'));
   assert.ok(viewer.includes('window.LibriaGenres?.list()'));
-  assert.ok(viewer.includes('categoryIds().includes(book.category)'));
+  assert.ok(viewer.includes('availableCategories.includes(book.category)'));
   assert.ok(viewer.includes('categoryIds().includes(category)'));
   assert.equal(viewer.includes("const categories=['romance','adulto'"),false);
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
   assert.equal(sw.includes("const CACHE = 'libria-v136';"),true);
-  assert.ok(sw.includes("const HOME = './index.html?v=135';"));
-  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=135';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=135'));
+  assert.ok(sw.includes("const HOME = './index.html?v=136';"));
+  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=136';"));
+  assert.ok(html.includes('./manifest.webmanifest?v=136'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{

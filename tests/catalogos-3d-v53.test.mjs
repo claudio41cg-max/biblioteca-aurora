@@ -28,5 +28,5 @@ assert.match(html,/Arraste a capa para ver a lombada e a contracapa/);
 assert.match(html,/aurora-catalogos\.css\?v=6/);
 assert.match(html,/aurora-catalogos\.js\?v=11/);
 assert.match(sw,/libria-v136/);
-assert.match(sw,/const HOME = '\.\/index\.html\?v=135'/);
+assert.match(sw,/const HOME = '\.\/index\.html\?v=136'/);
 console.log('V53: capas em 3D, contracapa original ou ilustrativa, gesto, acessibilidade e cache.');
