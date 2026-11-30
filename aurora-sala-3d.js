@@ -8,7 +8,12 @@
   const cssBook=$('book3d');
   const cover=$('cover3d');
   if(!showcase||!scene||!cssBook||!cover)return;
-  const categories=['romance','adulto','ficcao','brasileiros','filmes','veterinaria'];
+  const categoryIds=()=> {
+    const entries=window.AuroraShelf?.categories?.length
+      ?window.AuroraShelf.categories
+      :window.LibriaGenres?.list()||[];
+    return entries.map(item=>typeof item==='string'?item:item?.id).filter(Boolean);
+  };
   let active=null;
   const actions=window.AuroraBookActions;
   const actionPanel=actions?.mount(showcase,()=>{
@@ -216,7 +221,10 @@
     const displayTitle=niceTitle(window.AuroraBookInfo?.find(book.title||book.name)?.title||book.title||book.name);
     showBookDetails(session);
     $('auroraShowCategoryStatus').textContent='';
-    $('auroraShowCategory').value=categories.includes(book.category)?book.category:'ficcao';
+    const availableCategories=categoryIds();
+    $('auroraShowCategory').value=availableCategories.includes(book.category)
+      ?book.category
+      :(availableCategories.includes('ficcao')?'ficcao':availableCategories[0]||'');
     $('auroraShowCategory').disabled=book.format==='demo';
     // A sinopse já fica visível ao pegar o livro; pode ser recolhida ao toque.
     $('auroraShowDescription').open=true;
@@ -333,7 +341,7 @@
   $('auroraShowCategory').addEventListener('change',async event=>{
     const session=active;
     const select=event.target,category=select.value;
-    if(!session||!categories.includes(category)||session.categorySaving)return;
+    if(!session||!categoryIds().includes(category)||session.categorySaving)return;
     if(actionPanel?.isBusy()){select.value=session.book.category;return;}
     session.categorySaving=true;
     select.disabled=true;

@@ -10,6 +10,7 @@ const catalog=read('libria-catalogo.js');
 const catalog3d=read('aurora-catalogos.js');
 const catalogCss=read('aurora-catalogos.css');
 const onboarding=read('libria-onboarding.js');
+const viewer=read('aurora-sala-3d.js');
 const shelves=read('aurora-minhas-estantes.js');
 const shelfEditor=read('aurora-nova-estante.js');
 const shelfPicker=read('aurora-estante-exemplares.js');
@@ -31,6 +32,7 @@ test('scripts novos do protótipo têm sintaxe JavaScript válida',()=>{
   assert.doesNotThrow(()=>new Script(catalog));
   assert.doesNotThrow(()=>new Script(catalog3d));
   assert.doesNotThrow(()=>new Script(onboarding));
+  assert.doesNotThrow(()=>new Script(viewer));
   assert.doesNotThrow(()=>new Script(shelves));
   assert.doesNotThrow(()=>new Script(shelfEditor));
   assert.doesNotThrow(()=>new Script(shelfPicker));
@@ -164,11 +166,20 @@ test('importações entram no catálogo e não abrem automaticamente a leitura',
   assert.ok(catalog.includes("if(params.get('catalogo')==='1')"));
 });
 
+test('o visor 3D aceita gêneros personalizados ao abrir e reclassificar livros',()=>{
+  assert.ok(viewer.includes('const categoryIds=()=>'));
+  assert.ok(viewer.includes('window.AuroraShelf?.categories?.length'));
+  assert.ok(viewer.includes('window.LibriaGenres?.list()'));
+  assert.ok(viewer.includes('availableCategories.includes(book.category)'));
+  assert.ok(viewer.includes('categoryIds().includes(category)'));
+  assert.equal(viewer.includes("const categories=['romance','adulto'"),false);
+});
+
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v135';"),true);
-  assert.ok(sw.includes("const HOME = './index.html?v=135';"));
-  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=135';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=135'));
+  assert.equal(sw.includes("const CACHE = 'libria-v136';"),true);
+  assert.ok(sw.includes("const HOME = './index.html?v=136';"));
+  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=136';"));
+  assert.ok(html.includes('./manifest.webmanifest?v=136'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{
