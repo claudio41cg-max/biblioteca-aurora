@@ -114,7 +114,9 @@
     if(!current)throw new Error('Este gênero não está disponível.');
     if(id==='outros')throw new Error('O gênero Outros é necessário para receber livros quando outra categoria é excluída.');
     const ids=id==='cursos'?['cursos',...courseAreas().map(item=>item.id)]:[id];
-    const idSet=new Set(ids);
+    const legacyIds=Object.entries(LEGACY_IDS).filter(([,target])=>ids.includes(target)).map(([legacy])=>legacy);
+    const migrationIds=[...new Set([...ids,...legacyIds])];
+    const idSet=new Set(migrationIds);
     const formats=window.AuroraFormats;
     if(!formats?.reclassifyCategories)throw new Error('O armazenamento de livros ainda não está disponível. Reabra a biblioteca e tente novamente.');
     const oldValues={
@@ -151,7 +153,7 @@
     const updatedLegacy=legacyNext!==legacy?1:0;
     let movedBooks=[];
     try{
-      movedBooks=await formats.reclassifyCategories(ids,'outros');
+      movedBooks=await formats.reclassifyCategories(migrationIds,'outros');
       writeJSON(STORAGE_KEY,customNext);
       writeJSON(MANAGEMENT_KEY,management);
       writeJSON(TXT_CATEGORY_KEY,txt);
@@ -165,7 +167,7 @@
       throw new Error('Não foi possível excluir o gênero com segurança. Nenhum livro deve ser perdido. '+(error?.message||''));
     }
     emitChanged();
-    return {ids,movedBooks:movedBooks.length,movedText,updatedShelves:updatedShelves+updatedLegacy};
+    return {ids:migrationIds,movedBooks:movedBooks.length,movedText,updatedShelves:updatedShelves+updatedLegacy};
   }
   function readImportSelection(){
     try{const value=JSON.parse(sessionStorage.getItem(IMPORT_SESSION_KEY)||'null');return value&&typeof value.main==='string'?value:null;}catch{return null;}

@@ -133,7 +133,7 @@ test('excluir Cursos também transfere as áreas personalizadas e não apaga est
   };
   const {genres,store,calls}=createLibrary(seed);
   const result=await genres.remove('cursos');
-  assert.deepEqual(calls[0],{ids:['cursos','curso-historia-abc12'],target:'outros'});
+  assert.deepEqual(calls[0],{ids:['cursos','curso-historia-abc12','veterinaria'],target:'outros'});
   assert.equal(result.updatedShelves,1);
   assert.equal(genres.list().some(item=>item.id==='cursos'),false);
   assert.equal(genres.list().some(item=>item.id==='curso-historia-abc12'),false);
