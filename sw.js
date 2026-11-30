@@ -1,9 +1,9 @@
-const CACHE = 'libria-v139';
-const HOME = './index.html?v=139';
-const EDITOR = './nova-estante.html?v=139';
+const CACHE = 'libria-v140';
+const HOME = './index.html?v=140';
+const EDITOR = './nova-estante.html?v=140';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=139';
+const SETTINGS = './configuracoes.html?v=140';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -50,6 +50,12 @@ async function prepareHome() {
   resources.add(new URL('./aurora-livro-3d.mjs?v=25', SCOPE).href);
   resources.add(new URL('./aurora-reader-notes.js?v=1', SCOPE).href);
   resources.add(new URL('./libria-reader-return.js?v=2', SCOPE).href);
+  for (const asset of [
+    './assets/ambientes/parede-5.svg','./assets/ambientes/parede-6.svg',
+    './assets/ambientes/parede-7.svg','./assets/ambientes/parede-8.svg',
+    './assets/ambientes/prateleira-5.svg','./assets/ambientes/prateleira-6.svg',
+    './assets/ambientes/prateleira-7.svg','./assets/ambientes/prateleira-8.svg'
+  ]) resources.add(new URL(asset, SCOPE).href);
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);
   await cache.addAll([...resources]);

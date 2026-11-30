@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="120" viewBox="0 0 800 120">
+<defs>
+ <linearGradient id="olive" x2="0" y2="1"><stop stop-color="#d4a36b"/><stop offset=".2" stop-color="#9b6b3e"/><stop offset=".55" stop-color="#704b2e"/><stop offset=".82" stop-color="#b27d4a"/><stop offset="1" stop-color="#4d3322"/></linearGradient>
+ <pattern id="grain" width="260" height="120" patternUnits="userSpaceOnUse">
+  <path d="M0 18C55 4 90 30 150 16S210 8 260 20M0 39C60 25 100 52 160 37S215 30 260 41M0 78C55 63 105 93 160 76S215 70 260 82M0 102C70 87 120 113 180 99S230 91 260 105" fill="none" stroke="#f0c18a" stroke-opacity=".3" stroke-width="2"/>
+  <ellipse cx="95" cy="58" rx="25" ry="9" fill="none" stroke="#412a1b" stroke-opacity=".35" stroke-width="2"/>
+  <ellipse cx="95" cy="58" rx="13" ry="4" fill="none" stroke="#e0ad72" stroke-opacity=".3"/>
+ </pattern>
+</defs>
+<rect width="800" height="120" fill="url(#olive)"/>
+<rect width="800" height="120" fill="url(#grain)"/>
+<path d="M0 5H800M0 114H800" stroke="#f5d1a1" stroke-opacity=".3" stroke-width="2"/>
+</svg>

@@ -4,6 +4,10 @@
 :is(body, .shelf-canvas, .shelf-material-sample)[data-wall="reboco"]{--aurora-wall-image:url('./assets/ambientes/parede-2.webp')}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-wall="botanico"]{--aurora-wall-image:url('./assets/ambientes/parede-3.webp')}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-wall="rose"]{--aurora-wall-image:url('./assets/ambientes/parede-4.webp')}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-wall="cimento"]{--aurora-wall-image:url('./assets/ambientes/parede-5.svg')}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-wall="boiserie"]{--aurora-wall-image:url('./assets/ambientes/parede-6.svg')}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-wall="travertino"]{--aurora-wall-image:url('./assets/ambientes/parede-7.svg')}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-wall="linho"]{--aurora-wall-image:url('./assets/ambientes/parede-8.svg')}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-wall="original"]{--aurora-wall-image:linear-gradient(140deg,#16322c,#101d1a)}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-wall-tone="noite"]{--aurora-wall-wash:#070912b8}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-wall-tone="azul"]{--aurora-wall-wash:#233c8b88}
@@ -17,6 +21,10 @@
 :is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="mogno"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-2.webp');--aurora-shelf-top:#c79062}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="marmore"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-3.webp');--aurora-shelf-top:#f7e9d6}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="metal"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-4.webp');--aurora-shelf-top:#8b9398}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="marmore-nero"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-5.svg');--aurora-shelf-top:#c8a45c}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="ferro"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-6.svg');--aurora-shelf-top:#5a5650}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="oliveira"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-7.svg');--aurora-shelf-top:#b98349}
+:is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="bambu"]{--aurora-shelf-image:url('./assets/ambientes/prateleira-8.svg');--aurora-shelf-top:#d8a964}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-shelf="original"]{--aurora-shelf-image:url('./assets/prateleira-romances.webp');--aurora-shelf-top:#c18a55}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-shelf-tone="natural"]{--aurora-shelf-wash:#ffffff00}
 :is(body, .shelf-canvas, .shelf-material-sample)[data-shelf-tone="noite"]{--aurora-shelf-wash:#10131ab8}
@@ -130,12 +138,20 @@ body[data-shelf]:not([data-shelf="original"]) .category{margin-bottom:34px}
 .wall-option-reboco{background-image:url('./assets/ambientes/parede-2.webp')}
 .wall-option-botanico{background-image:url('./assets/ambientes/parede-3.webp')}
 .wall-option-rose{background-image:url('./assets/ambientes/parede-4.webp')}
+.wall-option-cimento{background-image:url('./assets/ambientes/parede-5.svg')}
+.wall-option-boiserie{background-image:url('./assets/ambientes/parede-6.svg')}
+.wall-option-travertino{background-image:url('./assets/ambientes/parede-7.svg')}
+.wall-option-linho{background-image:url('./assets/ambientes/parede-8.svg')}
 .wall-option-original{background-image:url('./assets/prateleira-romances.webp')}
 .shelf-option-nogueira{background-image:url('./assets/ambientes/prateleira-0.webp')}
 .shelf-option-carvalho{background-image:url('./assets/ambientes/prateleira-1.webp')}
 .shelf-option-mogno{background-image:url('./assets/ambientes/prateleira-2.webp')}
 .shelf-option-marmore{background-image:url('./assets/ambientes/prateleira-3.webp')}
 .shelf-option-metal{background-image:url('./assets/ambientes/prateleira-4.webp')}
+.shelf-option-marmore-nero{background-image:url('./assets/ambientes/prateleira-5.svg')}
+.shelf-option-ferro{background-image:url('./assets/ambientes/prateleira-6.svg')}
+.shelf-option-oliveira{background-image:url('./assets/ambientes/prateleira-7.svg')}
+.shelf-option-bambu{background-image:url('./assets/ambientes/prateleira-8.svg')}
 .shelf-option-original{background-image:url('./assets/prateleira-romances.webp')}
 .environment-tones{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 0}
 .environment-tones-label{color:#aeb2b0;font:11px system-ui,sans-serif;margin-right:1px}

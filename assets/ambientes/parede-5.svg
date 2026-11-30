@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="900" viewBox="0 0 680 900">
+<defs>
+ <linearGradient id="concrete" x2="1" y2="1"><stop stop-color="#777875"/><stop offset=".42" stop-color="#555a59"/><stop offset="1" stop-color="#292f31"/></linearGradient>
+ <radialGradient id="cloud"><stop stop-color="#a5a39a" stop-opacity=".25"/><stop offset="1" stop-color="#111719" stop-opacity="0"/></radialGradient>
+ <pattern id="pores" width="37" height="43" patternUnits="userSpaceOnUse"><circle cx="5" cy="9" r="1.2" fill="#d5d2c8" opacity=".18"/><circle cx="26" cy="28" r=".8" fill="#080d0f" opacity=".28"/><path d="M11 36l5-1M30 6l3-1" stroke="#e5e1d8" stroke-opacity=".12"/></pattern>
+</defs>
+<rect width="680" height="900" fill="url(#concrete)"/>
+<rect width="680" height="900" fill="url(#cloud)"/>
+<ellipse cx="170" cy="240" rx="260" ry="310" fill="url(#cloud)"/>
+<ellipse cx="560" cy="690" rx="250" ry="290" fill="url(#cloud)"/>
+<path d="M0 176Q180 150 350 180T680 168M0 540Q170 516 340 550T680 532" fill="none" stroke="#d4d0c5" stroke-opacity=".09" stroke-width="3"/>
+<rect width="680" height="900" fill="url(#pores)"/>
+</svg>

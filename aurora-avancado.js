@@ -33,9 +33,9 @@
   const environmentKey='aurora-environment-v1';
   const environmentDefaults={wall:'tijolos',wallTone:'noite',shelf:'nogueira',shelfTone:'natural'};
   const environmentValues={
-    wall:['tijolos','ripas','reboco','botanico','rose','original'],
+    wall:['tijolos','ripas','reboco','botanico','rose','cimento','boiserie','travertino','linho','original'],
     wallTone:['noite','azul','verde','petroleo','lilas','rosa','calor'],
-    shelf:['nogueira','carvalho','mogno','marmore','metal','original'],
+    shelf:['nogueira','carvalho','mogno','marmore','metal','marmore-nero','ferro','oliveira','bambu','original'],
     shelfTone:['natural','noite','azul','verde','lilas','rosa','calor']
   };
   const oldEnvironment=safeJSON(environmentKey,{});

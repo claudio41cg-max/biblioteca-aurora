@@ -1,3 +1,12 @@
+## LIBRIA - BOOK v140 — novas paredes e acabamentos de prateleira
+
+- Adiciona quatro paredes: Cimento queimado, Boiserie esmeralda, Pedra travertino e Linho dourado.
+- Adiciona quatro acabamentos de prateleira: Mármore Nero, Ferro forjado, Madeira oliveira e Bambu natural.
+- Inclui oito texturas vetoriais SVG locais, leves e disponíveis offline.
+- Atualiza o personalizador principal e o editor de estantes 3D, incluindo miniaturas, prévias e combinações de tema.
+- Preserva as opções e preferências anteriores já salvas.
+- Cache PWA: `libria-v140`.
+
 ## LIBRIA - BOOK v139 — gerenciamento de gêneros e criação de estantes
 
 - Na criação da estante, Cancelar, X e Voltar fecham o diálogo sem exigir preenchimento dos campos.
