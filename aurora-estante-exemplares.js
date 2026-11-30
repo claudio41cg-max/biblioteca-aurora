@@ -1145,6 +1145,7 @@
     const title=book?.title;
     if (!title || (add && !picker.section.options.length)) return;
     const snapshot=add?null:captureRemoval(bookKey);
+    const resume={x:window.scrollX||0,y:window.scrollY||0,dialogTop:picker.dialog.scrollTop||0,resultsTop:picker.results.scrollTop||0};
     picker.pending.add(bookKey);
     for(const button of picker.results.querySelectorAll("[data-book-key]"))if(button.dataset.bookKey===bookKey)button.disabled=true;
     try {
@@ -1171,7 +1172,15 @@
       if (active?.key === key) picker.status.textContent = 'Não foi possível salvar a alteração neste aparelho.';
     } finally {
       picker.pending.delete(bookKey);
-      if(active?.key===key && picker.dialog.open)updatePicker();
+      if(active?.key===key && picker.dialog.open){
+        updatePicker();
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(active?.key!==key||!picker.dialog.open)return;
+          picker.dialog.scrollTop=resume.dialogTop;
+          picker.results.scrollTop=resume.resultsTop;
+          window.scrollTo(resume.x,resume.y);
+        }));
+      }
     }
   }
 

@@ -68,6 +68,7 @@
         selectedAudioCover=null;$('audioCoverFile').value='';
         if(!book)return;
         report('“'+book.name+'” foi adicionado ao catálogo. Escolha uma estante quando quiser.');
+        window.LibriaCatalogo?.rememberPosition?.();
         location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
       }catch(error){
         report('Não foi possível importar: '+(error?.message||String(error)));

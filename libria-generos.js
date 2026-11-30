@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY='libria-custom-genres-v1';
+  const IMPORT_SESSION_KEY='libria-import-category-session-v1';
   const DEFAULTS=[
     {id:'romance',name:'Romance'},
     {id:'romance-adulto',name:'Romance adulto'},
@@ -27,6 +28,32 @@
   };
   const normalizeName=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const slug=value=>normalizeName(value).replace(/\s+/g,'-').slice(0,34)||'genero';
+  function readImportSelection(){
+    try{
+      const value=JSON.parse(sessionStorage.getItem(IMPORT_SESSION_KEY)||'null');
+      return value&&typeof value.main==='string'?value:null;
+    }catch{return null;}
+  }
+  function rememberImportSelection(){
+    const main=document.getElementById('importCategory');
+    if(!main)return false;
+    try{
+      if(!main.value){sessionStorage.removeItem(IMPORT_SESSION_KEY);return true;}
+      const area=document.getElementById('courseArea');
+      sessionStorage.setItem(IMPORT_SESSION_KEY,JSON.stringify({
+        main:normalizeId(main.value),courseArea:area?.value||''
+      }));
+      return true;
+    }catch{return false;}
+  }
+  function restoreImportSelection(){
+    const saved=readImportSelection();
+    if(!saved)return;
+    const main=document.getElementById('importCategory');
+    const area=document.getElementById('courseArea');
+    if(main&&Array.from(main.options||[]).some(option=>option.value===saved.main))main.value=saved.main;
+    if(area&&saved.courseArea&&Array.from(area.options||[]).some(option=>option.value===saved.courseArea))area.value=saved.courseArea;
+  }
   function readCustom(){
     try{
       const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
@@ -76,6 +103,7 @@
   function selectedImportCategory(){
     const main=document.getElementById('importCategory');
     if(!main)return '';
+    rememberImportSelection();
     if(main.value==='cursos'){
       const area=document.getElementById('courseArea');
       const hasAreaPicker=!!document.getElementById('courseAreaWrap');
@@ -105,6 +133,7 @@
     const importItems=courseWrap?topLevel():list();
     if(main)fillSelect(main,importItems,'Selecione o gênero...');
     if(courseArea)fillSelect(courseArea,courseAreas(),'Selecione a área ou o curso...');
+    restoreImportSelection();
     for(const id of ['auroraShowCategory','bookCategory','shelfGenreInput']){
       const select=document.getElementById(id);
       if(select)fillSelect(select,list(),'Selecione o gênero...');
@@ -126,7 +155,8 @@
   function setupUI(){
     populate();
     const main=document.getElementById('importCategory');
-    main?.addEventListener('change',updateCourseVisibility);
+    main?.addEventListener('change',()=>{updateCourseVisibility();rememberImportSelection();});
+    document.getElementById('courseArea')?.addEventListener('change',rememberImportSelection);
     const addButton=document.getElementById('libriaAddGenreButton');
     const dialog=document.getElementById('libriaGenreDialog');
     const form=document.getElementById('libriaGenreForm');
@@ -154,6 +184,7 @@
           if(area)area.value=record.id;
           updateCourseVisibility();
         }else if(main)main.value=record.id;
+        rememberImportSelection();
         if(status)status.textContent='Categoria “'+record.displayName+'” adicionada à sua biblioteca.';
         dialog?.close();
       }catch(error){
@@ -162,7 +193,7 @@
     });
     window.addEventListener('libria:genres-changed',populate);
   }
-  window.LibriaGenres={defaults:DEFAULTS,list,topLevel,courseAreas,add,normalizeId,selectedImportCategory,populate};
+  window.LibriaGenres={defaults:DEFAULTS,list,topLevel,courseAreas,add,normalizeId,selectedImportCategory,populate,rememberImportSelection};
   if(typeof document!=='undefined'){
     setupUI();
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',populate,{once:true});

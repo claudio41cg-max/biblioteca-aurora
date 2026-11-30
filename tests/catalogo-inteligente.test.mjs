@@ -11,11 +11,12 @@ const formats=read('aurora-formatos.js');
 const pdf=read('aurora-pdf-import.js');
 const epubAudio=read('aurora-novos-formatos.js');
 const shelf=read('aurora-estante.js');
+const genres=read('libria-generos.js');
 const sw=read('sw.js');
 const manifest=JSON.parse(read('manifest.webmanifest'));
 
 test('scripts de pesquisa e importação mantêm sintaxe válida',()=>{
-  for(const source of [catalog,formats,pdf,epubAudio,shelf])assert.doesNotThrow(()=>new Script(source));
+  for(const source of [catalog,formats,pdf,epubAudio,shelf,genres])assert.doesNotThrow(()=>new Script(source));
 });
 
 test('a pesquisa avançada fica recolhida e não acrescenta botões ao cabeçalho',()=>{
@@ -36,6 +37,17 @@ test('o catálogo filtra por formato e ordena por título, autor ou data',()=>{
   assert.match(catalog,/new Intl\.Collator\('pt-BR'/);
   assert.match(shelf,/created:Number\(book\.created\)\|\|0/);
   assert.match(shelf,/button\.dataset\.created=String\(Number\(item\.created\|\|item\.addedAt\)\|\|0\)/);
+});
+
+test('a sessão preserva o gênero de importação e a posição do catálogo após importar',()=>{
+  assert.match(genres,/libria-import-category-session-v1/);
+  assert.match(genres,/restoreImportSelection\(\)/);
+  assert.match(genres,/rememberImportSelection\(\)/);
+  assert.match(catalog,/libria-catalog-position-session-v1/);
+  assert.match(catalog,/rememberPosition/);
+  assert.match(catalog,/takeRememberedPosition/);
+  assert.match(pdf,/LibriaCatalogo\?\.rememberPosition/);
+  assert.match(epubAudio,/LibriaCatalogo\?\.rememberPosition/);
 });
 
 test('identificação de duplicados compara assinatura do arquivo e metadados',()=>{
@@ -61,10 +73,11 @@ test('duplicado exato é bloqueado sem apagar o registro existente',()=>{
   assert.doesNotMatch(formats,/objectStore\(['"]books['"]\)\.clear\(/);
 });
 
-test('a versão PWA e os arquivos principais estão atualizados para v136',()=>{
-  assert.match(sw,/const CACHE = 'libria-v136'/);
-  assert.match(sw,/const HOME = '\.\/index\.html\?v=136'/);
-  assert.equal(manifest.start_url,'./index.html?v=136');
-  assert.match(html,/libria-catalogo\.js\?v=8/);
+test('a versão PWA e os arquivos principais estão atualizados para v137',()=>{
+  assert.match(sw,/const CACHE = 'libria-v137'/);
+  assert.match(sw,/const HOME = '\.\/index\.html\?v=137'/);
+  assert.equal(manifest.start_url,'./index.html?v=137');
+  assert.match(html,/libria-catalogo\.js\?v=9/);
   assert.match(html,/aurora-formatos\.js\?v=13/);
+  assert.match(html,/libria-generos\.js\?v=2/);
 });

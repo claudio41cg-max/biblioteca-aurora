@@ -1,3 +1,12 @@
+## LIBRIA - BOOK v137 — continuidade de sessão e posição de leitura
+
+- O gênero escolhido no menu de importação fica selecionado durante a sessão, inclusive depois de importar PDF, EPUB ou audiolivro e retornar ao catálogo.
+- Quando o usuário escolhe Cursos, a área personalizada selecionada também é mantida.
+- Ao concluir uma importação, o catálogo restaura o gênero em exibição, pesquisa, filtros, paginação e posição vertical da página.
+- Ao adicionar ou retirar livros no Catálogo da estante, a rolagem da página e a posição interna do diálogo são preservadas.
+- A seleção de gênero usa sessionStorage, sem gravar essa preferência permanentemente no perfil.
+- Cache PWA: `libria-v137`.
+
 ## LIBRIA - BOOK v136 — reclassificação com gêneros personalizados
 
 - O seletor de categoria do visor 3D consulta os gêneros ativos no perfil, incluindo gêneros criados pelo usuário.
