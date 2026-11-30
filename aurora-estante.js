@@ -240,7 +240,7 @@
     const button=makeSpine(book);
     const imported=source==='txt';
     const readBook=()=>imported
-      ?location.href='./ler-epub.html?txt='+encodeURIComponent(title)+'&v=8'
+      ?location.href=(window.LibriaReaderReturn?.decorate('./ler-epub.html?txt='+encodeURIComponent(title)+'&v=8')||'./ler-epub.html?txt='+encodeURIComponent(title)+'&v=8')
       :openText(title);
     button.addEventListener('click',()=>{
       if(!window.AuroraShelfViewer?.open){readBook();return;}

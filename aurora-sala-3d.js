@@ -101,6 +101,7 @@
     :book.format==='audio'?'./ouvir-livro.html?livro='+encodeURIComponent(book.id)+'&v=1'
     :'./meus-livros.html?livro='+encodeURIComponent(book.id)+'&open=1&v=33';
   const editionURL=book=>['epub','txt','audio','online'].includes(book.format)?readerURL(book):'./meus-livros.html?livro='+encodeURIComponent(book.id)+'&v=33';
+  const withShelfReturn=url=>window.LibriaReaderReturn?.decorate(url)||url;
   let fallbackPose={x:-.09,y:.28};
 
   function setPose(x,y){
@@ -142,7 +143,7 @@
       action();
       return;
     }
-    location.href=readerURL(session.book);
+    location.href=withShelfReturn(readerURL(session.book));
   }
 
   function finishFlight(session){
@@ -207,7 +208,7 @@
       book.cover=window.AuroraFormats.createDigitalCover(window.AuroraTitles?.display(book.title||book.name)||book.title||book.name,book.author,book.format);
       book.coverSource='generated';
     }
-    if(!book?.cover){location.href=editionURL(book);return;}
+    if(!book?.cover){location.href=withShelfReturn(editionURL(book));return;}
     const origin=button.getBoundingClientRect();
     const session={button,sourceButton,book,catalogFocus,origin:catalogOrigin||(origin.width&&origin.height?origin:{left:innerWidth/2-30,top:innerHeight/2-60,width:60,height:120}),started:false,finished:false};
     active=session;

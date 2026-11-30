@@ -11,6 +11,9 @@ const catalog3d=read('aurora-catalogos.js');
 const catalogCss=read('aurora-catalogos.css');
 const onboarding=read('libria-onboarding.js');
 const viewer=read('aurora-sala-3d.js');
+const readerReturn=read('libria-reader-return.js');
+const epubReaderHtml=read('ler-epub.html');
+const pdfReaderHtml=read('meus-livros.html');
 const shelves=read('aurora-minhas-estantes.js');
 const shelfEditor=read('aurora-nova-estante.js');
 const shelfPicker=read('aurora-estante-exemplares.js');
@@ -34,6 +37,7 @@ test('scripts novos do protótipo têm sintaxe JavaScript válida',()=>{
   assert.doesNotThrow(()=>new Script(catalog3d));
   assert.doesNotThrow(()=>new Script(onboarding));
   assert.doesNotThrow(()=>new Script(viewer));
+  assert.doesNotThrow(()=>new Script(readerReturn));
   assert.doesNotThrow(()=>new Script(shelves));
   assert.doesNotThrow(()=>new Script(shelfEditor));
   assert.doesNotThrow(()=>new Script(shelfPicker));
@@ -167,6 +171,17 @@ test('importações entram no catálogo e não abrem automaticamente a leitura',
   assert.ok(catalog.includes("if(params.get('catalogo')==='1')"));
 });
 
+test('o retorno do leitor preserva a estante de origem e não inventa estante para livros do catálogo',()=>{
+  assert.ok(viewer.includes('LibriaReaderReturn?.decorate'));
+  assert.ok(shelfCore.includes('LibriaReaderReturn?.decorate'));
+  assert.ok(readerReturn.includes('retornoEstante'));
+  assert.ok(readerReturn.includes('estanteOrigem'));
+  assert.ok(readerReturn.includes('libria-reader-origin-shelf-v1'));
+  assert.ok(readerReturn.includes('restoreShelfPosition'));
+  assert.ok(epubReaderHtml.includes('data-libria-reader-back'));
+  assert.ok(pdfReaderHtml.includes('LibriaReaderReturn?.backURL()'));
+});
+
 test('o visor 3D aceita gêneros personalizados ao abrir e reclassificar livros',()=>{
   assert.ok(viewer.includes('const categoryIds=()=>'));
   assert.ok(viewer.includes('window.AuroraShelf?.categories?.length'));
@@ -183,7 +198,8 @@ test('o seletor de livros preserva a rolagem da página e do catálogo aberto',(
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v137';"),true);
+  assert.equal(sw.includes("const CACHE = 'libria-v138';"),true);
+  assert.ok(sw.includes('libria-reader-return.js?v=1'));
   assert.ok(sw.includes("const HOME = './index.html?v=137';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=137';"));
   assert.ok(html.includes('./manifest.webmanifest?v=137'));

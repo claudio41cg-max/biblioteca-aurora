@@ -73,11 +73,12 @@ test('duplicado exato é bloqueado sem apagar o registro existente',()=>{
   assert.doesNotMatch(formats,/objectStore\(['"]books['"]\)\.clear\(/);
 });
 
-test('a versão PWA e os arquivos principais estão atualizados para v137',()=>{
-  assert.match(sw,/const CACHE = 'libria-v137'/);
+test('a versão PWA e os arquivos principais estão atualizados para v138',()=>{
+  assert.match(sw,/const CACHE = 'libria-v138'/);
   assert.match(sw,/const HOME = '\.\/index\.html\?v=137'/);
   assert.equal(manifest.start_url,'./index.html?v=137');
   assert.match(html,/libria-catalogo\.js\?v=9/);
   assert.match(html,/aurora-formatos\.js\?v=13/);
   assert.match(html,/libria-generos\.js\?v=2/);
+  assert.match(html,/libria-reader-return\.js\?v=1/);
 });
