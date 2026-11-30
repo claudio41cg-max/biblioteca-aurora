@@ -1,9 +1,9 @@
-const CACHE = 'libria-v137';
-const HOME = './index.html?v=137';
-const EDITOR = './nova-estante.html?v=137';
+const CACHE = 'libria-v138';
+const HOME = './index.html?v=138';
+const EDITOR = './nova-estante.html?v=138';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=137';
+const SETTINGS = './configuracoes.html?v=138';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -49,6 +49,7 @@ async function prepareHome() {
   // O módulo 3D é importado dinamicamente pelo loader, então precisa entrar no cache offline explicitamente.
   resources.add(new URL('./aurora-livro-3d.mjs?v=25', SCOPE).href);
   resources.add(new URL('./aurora-reader-notes.js?v=1', SCOPE).href);
+  resources.add(new URL('./libria-reader-return.js?v=1', SCOPE).href);
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);
   await cache.addAll([...resources]);

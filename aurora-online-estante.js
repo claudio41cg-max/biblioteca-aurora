@@ -36,7 +36,7 @@
       button.setAttribute('aria-label','Abrir '+book.title+' no leitor da Aurora');
       button.addEventListener('click',()=>{
         const url=readerURL(book);
-        if(!window.AuroraShelfViewer?.open){location.href=url;return;}
+        if(!window.AuroraShelfViewer?.open){location.href=window.LibriaReaderReturn?.decorate(url)||url;return;}
         window.AuroraShelfViewer.open(button,{
           id:'online:'+book.key,format:'online',title:book.title,name:book.title,
           author:book.author||'',cover:book.cover||'',coverSource:book.cover?'source':'generated',

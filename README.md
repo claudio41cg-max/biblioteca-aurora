@@ -1,3 +1,12 @@
+## LIBRIA - BOOK v138 — retorno à estante de origem
+
+- Ao abrir um livro a partir de uma estante pessoal, o aplicativo transporta o identificador dessa estante até o leitor.
+- O botão "Estante" dos leitores EPUB, PDF, audiolivro e online retorna à mesma estante, em vez de abrir o catálogo geral.
+- A posição de rolagem da estante é guardada temporariamente na sessão e restaurada no retorno.
+- Livros abertos diretamente pelo catálogo geral continuam retornando ao catálogo, sem receber uma estante artificial.
+- A navegação de retorno também contempla livros TXT, edições sem capa e livros públicos.
+- Cache PWA: `libria-v138`.
+
 ## LIBRIA - BOOK v137 — continuidade de sessão e posição de leitura
 
 - O gênero escolhido no menu de importação fica selecionado durante a sessão, inclusive depois de importar PDF, EPUB ou audiolivro e retornar ao catálogo.

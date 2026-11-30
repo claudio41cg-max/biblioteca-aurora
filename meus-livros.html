@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
-  <script src="./libria-perfis.js?v=1"></script>
-  <link rel="manifest" href="./manifest.webmanifest?v=134">
+  <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=1"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=138">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace('./index.html?v=134');
+      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=138');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -379,7 +379,7 @@
       const book=catalog.find(item=>item.id===selectedId);if(!book)return null;
       const source=book.format||'pdf';
       return {session:book,source,id:book.id,title:book.name,key:actions.keyOf(source,book.id,book.name)};
-    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace('./index.html');}});
+    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=138');}});
     function showBook(id) {
       const book = catalog.find(item => item.id === id);
       if (!book) { $('hint').textContent = 'Este livro não está mais disponível neste navegador.'; return; }
@@ -490,7 +490,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = './index.html?v=134';
+      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=138';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -1165,7 +1165,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace('./index.html?v=134');
+      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=138');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();
