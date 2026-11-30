@@ -1,3 +1,10 @@
+## LIBRIA - BOOK v136 — reclassificação com gêneros personalizados
+
+- O seletor de categoria do visor 3D consulta os gêneros ativos no perfil, incluindo gêneros criados pelo usuário.
+- Permite mover um livro de "Outros" para uma categoria personalizada, como "Filmes inspirados em livros", sem reimportar o arquivo.
+- A reclassificação move o livro entre as categorias do catálogo geral e preserva seus vínculos com estantes pessoais.
+- Cache PWA: `libria-v136`.
+
 ## LIBRIA - BOOK v135 — seleção de livros de todos os gêneros nas estantes
 
 - O seletor de livros da estante agora mostra o acervo completo, agrupado por gênero, independentemente do gênero principal da estante.
