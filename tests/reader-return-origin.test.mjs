@@ -8,7 +8,8 @@ const KEY='libria-reader-origin-shelf-v1';
 
 function create(url,{x=0,y=0,stored=null}={}){
   const data=new Map(stored?[[KEY,JSON.stringify(stored)]]:[]);
-  const location={href:url};
+  const parsedURL=new URL(url);
+  const location={href:url,search:parsedURL.search,pathname:parsedURL.pathname,origin:parsedURL.origin};
   const window={
     scrollX:x,scrollY:y,
     scrollTo:(nextX,nextY)=>{window.restored=[nextX,nextY];},
@@ -33,7 +34,7 @@ function create(url,{x=0,y=0,stored=null}={}){
 
 test('abrir um livro a partir de uma estante transporta o id e a posição',()=>{
   const app=create('https://example.test/biblioteca/index.html?estantes=1&estante=estante-4',{x:0,y:1240});
-  const target=new URL(app.api.decorate('./ler-epub.html?livro=livro-1'));
+  const target=new URL(app.api.decorate('./ler-epub.html?livro=livro-1'),'https://example.test/biblioteca/index.html');
   assert.equal(target.searchParams.get('retornoEstante'),'1');
   assert.equal(target.searchParams.get('estanteOrigem'),'estante-4');
   const saved=JSON.parse(app.data.get(KEY));
@@ -44,7 +45,7 @@ test('abrir um livro a partir de uma estante transporta o id e a posição',()=>
 
 test('o botão Estante retorna à mesma estante e preserva o identificador',()=>{
   const reader=create('https://example.test/biblioteca/ler-epub.html?livro=livro-1&retornoEstante=1&estanteOrigem=estante-4');
-  const target=new URL(reader.api.backURL());
+  const target=new URL(reader.api.backURL(),'https://example.test/biblioteca/');
   assert.equal(target.pathname,'/biblioteca/index.html');
   assert.equal(target.searchParams.get('estantes'),'1');
   assert.equal(target.searchParams.get('estante'),'estante-4');
