@@ -1,9 +1,9 @@
-const CACHE = 'libria-v140';
-const HOME = './index.html?v=140';
-const EDITOR = './nova-estante.html?v=140';
+const CACHE = 'libria-v141';
+const HOME = './index.html?v=141';
+const EDITOR = './nova-estante.html?v=141';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=140';
+const SETTINGS = './configuracoes.html?v=141';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -54,7 +54,12 @@ async function prepareHome() {
     './assets/ambientes/parede-5.svg','./assets/ambientes/parede-6.svg',
     './assets/ambientes/parede-7.svg','./assets/ambientes/parede-8.svg',
     './assets/ambientes/prateleira-5.svg','./assets/ambientes/prateleira-6.svg',
-    './assets/ambientes/prateleira-7.svg','./assets/ambientes/prateleira-8.svg'
+    './assets/ambientes/prateleira-7.svg','./assets/ambientes/prateleira-8.svg',
+    './assets/customizador/coruja-mensageira.png',
+    './assets/customizador/chapeu-bruxo.png',
+    './assets/customizador/pocoes-magicas.png',
+    './assets/customizador/caldeirao-magico.png',
+    './assets/customizador/ampulheta-celestial.png'
   ]) resources.add(new URL(asset, SCOPE).href);
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);
