@@ -88,3 +88,31 @@ button.shelf-object:active{cursor:grabbing}
 
 /* Campos de identificação da estante LIBRIA BOOK. */
 .aurora-dialog select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #5d513e;border-radius:12px;background:#161719;color:#f4e6cf;font:inherit}.aurora-dialog select:focus-visible,.aurora-dialog input:focus-visible{outline:2px solid #e4bd7c;outline-offset:2px}.genre-dialog-help{margin:-5px 0 0;color:#b9b0a2;font-size:12px;line-height:1.45}
+
+
+/* Gestão de gêneros e controles de saída dos diálogos da estante. */
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dialog-heading>label{margin:0}
+.dialog-heading h2{margin:0}
+.dialog-close{flex:none;width:36px;height:36px;border:1px solid #62553f;border-radius:50%;background:#292a2c;color:#f3dfbd;font-size:25px;line-height:1;display:grid;place-items:center}
+.genre-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.genre-dialog-actions button,.genre-manager-row button{min-height:42px;border:1px solid #5a503f;border-radius:11px;background:#2b2d2f;color:#f1d5a5;padding:9px 10px;font:600 12px/1.25 'DM Sans',system-ui,sans-serif}
+.genre-dialog-actions button:active,.genre-manager-row button:active{background:#4a3b2a}
+.genre-manager-shell{display:grid;gap:12px}
+.genre-manager-note{margin:0;color:#bdb5a8;font-size:12px;line-height:1.5}
+.genre-manager-list{display:grid;gap:7px;max-height:min(52svh,470px);overflow:auto;overscroll-behavior:contain;padding:2px}
+.genre-manager-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;padding:9px;border:1px solid #3d3f42;border-radius:12px;background:#27292b}
+.genre-manager-row strong{display:block;min-width:0;overflow-wrap:anywhere;color:#f1e5d3;font-size:13px}
+.genre-manager-row small{display:block;margin-top:3px;color:#a9a49c;font-size:10px}
+.genre-manager-row button{min-height:38px;min-width:42px;padding:7px 9px}
+.genre-manager-row button[data-delete-genre]{color:#f2b7a7;border-color:#68463d}
+.genre-manager-row button:disabled{opacity:.38;cursor:not-allowed}
+.genre-manage-dialog{max-height:88svh;overflow:hidden}
+.genre-manage-dialog .genre-manager-shell{max-height:calc(88svh - 44px)}
+.genre-edit-dialog{max-width:420px}
+#nameDialog .dialog-actions button[type=button],#genreEditDialog .dialog-actions button[type=button],#genreManageDialog .dialog-actions button[type=button]{cursor:pointer}
+@media(max-width:360px){
+  .genre-dialog-actions{grid-template-columns:1fr}
+  .genre-manager-row{grid-template-columns:minmax(0,1fr) auto auto;gap:5px;padding:7px}
+  .genre-manager-row button{min-width:36px;padding:6px}
+}

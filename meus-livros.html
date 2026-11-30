@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
-  <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=1"></script>
-  <link rel="manifest" href="./manifest.webmanifest?v=138">
+  <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=2"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=139">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=138');
+      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=139');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -185,13 +185,13 @@
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
   <script src="./aurora-artes.js?v=1"></script>
-  <script src="./aurora-formatos.js?v=13"></script>
+  <script src="./aurora-formatos.js?v=14"></script>
   <script src="./aurora-exclusao-particulas.js?v=10"></script>
   <script src="./aurora-acoes-livro.js?v=4"></script>
   <script src="./aurora-pdf-covers.js?v=2"></script>
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
   <script src="./aurora-edition-surfaces.js?v=12"></script>
-  <script src="./libria-generos.js?v=1"></script>
+  <script src="./libria-generos.js?v=3"></script>
   <script>
   (async () => {
     'use strict';
@@ -379,7 +379,7 @@
       const book=catalog.find(item=>item.id===selectedId);if(!book)return null;
       const source=book.format||'pdf';
       return {session:book,source,id:book.id,title:book.name,key:actions.keyOf(source,book.id,book.name)};
-    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=138');}});
+    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=139');}});
     function showBook(id) {
       const book = catalog.find(item => item.id === id);
       if (!book) { $('hint').textContent = 'Este livro não está mais disponível neste navegador.'; return; }
@@ -490,7 +490,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=138';
+      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=139';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -1165,7 +1165,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=138');
+      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=139');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();

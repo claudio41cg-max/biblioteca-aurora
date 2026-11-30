@@ -20,6 +20,7 @@ const shelfPicker=read('aurora-estante-exemplares.js');
 const shelfEditorHtml=read('nova-estante.html');
 const shelfCore=read('aurora-estante.js');
 const genres=read('libria-generos.js');
+const formatsCore=read('aurora-formatos.js');
 const pdfImport=read('aurora-pdf-import.js');
 const epubAudioImport=read('aurora-novos-formatos.js');
 const txt=shelfCore;
@@ -43,6 +44,7 @@ test('scripts novos do protótipo têm sintaxe JavaScript válida',()=>{
   assert.doesNotThrow(()=>new Script(shelfPicker));
   assert.doesNotThrow(()=>new Script(shelfCore));
   assert.doesNotThrow(()=>new Script(genres));
+  assert.doesNotThrow(()=>new Script(formatsCore));
   assert.doesNotThrow(()=>new Script(pdfImport));
   assert.doesNotThrow(()=>new Script(epubAudioImport));
   assert.doesNotThrow(()=>new Script(onlineSearch));
@@ -94,7 +96,20 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelves.includes('shelf.id !== LEGACY_DEFAULT_SHELF_ID'));
   assert.ok(shelfEditor.includes("const DEFAULT_SHELF_ID='libria-estante-principal-v2'"));
   assert.ok(shelfEditorHtml.includes('id="shelfGenreInput"'));
-  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=1') < shelfEditorHtml.indexOf('aurora-estante.js?v=36'));
+  assert.ok(shelfEditorHtml.includes('id="closeNameDialog"'));
+  assert.ok(shelfEditorHtml.includes('id="cancelShelfName" type="button"'));
+  assert.ok(shelfEditorHtml.includes('id="addShelfGenre"'));
+  assert.ok(shelfEditorHtml.includes('id="manageShelfGenres"'));
+  assert.ok(shelfEditorHtml.includes('id="genreManageDialog"'));
+  assert.ok(shelfEditorHtml.includes('id="genreEditDialog"'));
+  assert.ok(shelfEditorHtml.includes('id="genreManagerList"'));
+  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante.js?v=17'));
+  assert.ok(shelfEditorHtml.includes('aurora-formatos.js?v=14'));
+  assert.ok(shelfEditor.includes('window.LibriaGenres.rename'));
+  assert.ok(shelfEditor.includes('window.LibriaGenres.remove'));
+  assert.ok(shelfEditor.includes('window.confirm('));
+  assert.ok(formatsCore.includes('reclassifyCategories'));
+  assert.ok(formatsCore.includes('restoreBookRecords'));
   assert.ok(shelfEditor.includes("genreInput.replaceChildren"));
   assert.ok(shelfEditor.includes("if(!state.name?.trim()||!state.genre)"));
   assert.ok(shelfPicker.includes('Todos os gêneros estão disponíveis.'));
@@ -198,8 +213,8 @@ test('o seletor de livros preserva a rolagem da página e do catálogo aberto',(
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v138';"),true);
-  assert.ok(sw.includes('libria-reader-return.js?v=1'));
+  assert.equal(sw.includes("const CACHE = 'libria-v139';"),true);
+  assert.ok(sw.includes('libria-reader-return.js?v=2'));
   assert.ok(sw.includes("const HOME = './index.html?v=138';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=138';"));
   assert.ok(html.includes('./manifest.webmanifest?v=138'));

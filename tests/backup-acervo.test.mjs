@@ -42,7 +42,7 @@ test('configurações e backup ficam acessíveis offline depois de instalados',(
   assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=138'/);
   assert.match(sw,/settingsResponse/);
   assert.match(sw,/url\.pathname === settings\.pathname \? settings/);
-  assert.match(sw,/const CACHE = 'libria-v138'/);
+  assert.match(sw,/const CACHE = 'libria-v139'/);
 });
 
 new Function(script);

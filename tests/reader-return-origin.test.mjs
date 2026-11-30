@@ -63,7 +63,7 @@ test('livros abertos diretamente pelo catálogo continuam voltando ao catálogo'
   const app=create('https://example.test/biblioteca/index.html');
   assert.equal(app.api.decorate('./ler-epub.html?livro=livro-1'),'./ler-epub.html?livro=livro-1');
   const reader=create('https://example.test/biblioteca/ler-epub.html?livro=livro-1');
-  assert.equal(reader.api.backURL(),'./index.html?v=138');
+  assert.equal(reader.api.backURL(),'./index.html?v=139');
 });
 
 test('a rolagem da estante é restaurada ao retornar à rota de origem',()=>{

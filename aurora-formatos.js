@@ -407,6 +407,36 @@
     const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(item);
     tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};
   }));}
+  // Reclassifica livros em lote sem tocar no arquivo binário, progresso ou metadados.
+  function reclassifyCategories(fromIds,toId){
+    const ids=new Set(Array.from(fromIds||[],String));
+    return database().then(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('books','readwrite'),store=tx.objectStore('books'),request=store.getAll();
+      const changed=[];
+      request.onsuccess=()=>{
+        for(const record of request.result||[]){
+          if(!ids.has(String(record.category||'')))continue;
+          changed.push({...record});
+          store.put({...record,category:String(toId)});
+        }
+      };
+      request.onerror=()=>{try{tx.abort();}catch{};};
+      tx.oncomplete=()=>{db.close();resolve(changed);};
+      tx.onabort=()=>{db.close();reject(tx.error||request.error||new Error('Não foi possível reclassificar os livros.'));};
+      tx.onerror=()=>{db.close();reject(tx.error||new Error('Não foi possível reclassificar os livros.'));};
+    }));
+  }
+  function restoreBookRecords(records){
+    const list=Array.from(records||[]);
+    if(!list.length)return Promise.resolve();
+    return database().then(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('books','readwrite'),store=tx.objectStore('books');
+      for(const record of list)store.put(record);
+      tx.oncomplete=()=>{db.close();resolve();};
+      tx.onabort=()=>{db.close();reject(tx.error||new Error('Não foi possível restaurar as categorias anteriores.'));};
+      tx.onerror=()=>{db.close();reject(tx.error||new Error('Não foi possível restaurar as categorias anteriores.'));};
+    }));
+  }
   // Aplica somente as faces, sobre a versão atual do registro e na mesma transação.
   function updateBookArt(id,update){return database().then(db=>new Promise((resolve,reject)=>{
     const tx=db.transaction('books','readwrite');
@@ -419,7 +449,7 @@
     tx.oncomplete=()=>{db.close();resolve(current);};
     tx.onabort=()=>{db.close();reject(tx.error);};
   }));}
-  window.AuroraFormats={updateBookArt,openEpub,epubChapter,epubChapterContent,audioMetadata,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
+  window.AuroraFormats={updateBookArt,reclassifyCategories,restoreBookRecords,openEpub,epubChapter,epubChapterContent,audioMetadata,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
   if(document.body?.classList.contains('epub-reader')||document.getElementById('reader')){
     const notebook=document.createElement('script');notebook.src='./aurora-reader-notes.js?v=1';notebook.async=false;document.head.append(notebook);
   }

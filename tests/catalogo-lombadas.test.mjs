@@ -61,9 +61,9 @@ test('o catálogo atualiza textura e identificação sem reconstruir o cartão d
   assert.match(source,/new MutationObserver\(\(\)=>\{if\(current&&!overlay\.hidden\)render\(\);\}\)/);
 });
 
-test('service worker abre a v138 e guarda os recursos do catálogo',()=>{
+test('service worker abre a v139 e guarda os recursos do catálogo',()=>{
   const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-  assert.ok(sw.includes("const CACHE = 'libria-v138';"));
+  assert.ok(sw.includes("const CACHE = 'libria-v139';"));
   assert.ok(sw.includes("const HOME = './index.html?v=138';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=138';"));
   assert.match(sw,/html\.matchAll/);
