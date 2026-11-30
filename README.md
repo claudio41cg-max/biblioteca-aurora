@@ -1,3 +1,12 @@
+## LIBRIA - BOOK v139 — gerenciamento de gêneros e criação de estantes
+
+- Na criação da estante, Cancelar, X e Voltar fecham o diálogo sem exigir preenchimento dos campos.
+- É possível adicionar um gênero ou uma área de curso sem sair do formulário de criação da estante.
+- O gerenciador permite editar gêneros padrão e personalizados sem alterar seus identificadores, livros ou estantes.
+- Ao excluir um gênero, livros PDF/EPUB/audiolivros e arquivos TXT são reclassificados para Outros; estantes vinculadas também passam para Outros, preservando nome, decoração, livros e arquivos.
+- O gênero Outros é protegido como destino de segurança. Excluir Cursos também transfere suas áreas personalizadas.
+- Cache PWA: `libria-v139`.
+
 ## LIBRIA - BOOK v138 — retorno à estante de origem
 
 - Ao abrir um livro a partir de uma estante pessoal, o aplicativo transporta o identificador dessa estante até o leitor.

@@ -406,14 +406,126 @@
   document.addEventListener('aurora:shelf-books-changed',()=>{if($('layersDialog').open)showLayers();});
   function labelFor(v){return ({noite:'Noite',azul:'Azul',verde:'Verde',petroleo:'Petróleo',lilas:'Lilás',rosa:'Rosa',calor:'Âmbar',natural:'Natural',tijolos:'Tijolos escuros',ripas:'Madeira ripada',reboco:'Reboco vintage',botanico:'Botânico',rose:'Rosé clássico',original:'Original',nogueira:'Nogueira',carvalho:'Carvalho claro',mogno:'Mogno',marmore:'Mármore',metal:'Metal escovado'})[v]||v}
   const genreInput=$('shelfGenreInput');
-  const shelfCategories=window.LibriaGenres?.list()||window.AuroraShelf?.categories||[];
-  genreInput.replaceChildren(new Option('Escolha um gênero',''),...shelfCategories.map(category=>new Option(category.name,category.id)));
-  $('shelfNameButton').addEventListener('click',()=>{$('shelfNameInput').value=state.name;$('shelfGenreInput').value=state.genre;$('nameDialog').showModal()});
+  const genreManagerList=$('genreManagerList');
+  let editingGenreId=null;
+  function refreshShelfGenres(preferred=genreInput.value||state.genre){
+    const shelfCategories=window.LibriaGenres?.list()||window.AuroraShelf?.categories||[];
+    genreInput.replaceChildren(new Option('Escolha um gênero',''),...shelfCategories.map(category=>new Option(category.name,category.id)));
+    const selected=shelfCategories.some(category=>category.id===preferred)?preferred:(preferred?'outros':'');
+    genreInput.value=shelfCategories.some(category=>category.id===selected)?selected:'';
+    return shelfCategories;
+  }
+  function openGenreEditor(id=null,kind='genre'){
+    editingGenreId=id;
+    const item=id?window.LibriaGenres?.list().find(category=>category.id===id):null;
+    if(id&&!item){notify('Este gênero não está mais disponível.');return;}
+    $('genreEditTitle').textContent=id?'Editar gênero':'Adicionar gênero';
+    $('genreKindWrap').hidden=!!id;
+    $('genreKind').value=kind;
+    $('genreName').value=item?(item.label||item.name):'';
+    $('genreEditStatus').textContent='';
+    $('genreEditDialog').showModal();
+    $('genreName').focus();
+  }
+  function renderGenreManager(){
+    const categories=window.LibriaGenres?.list()||[];
+    genreManagerList.replaceChildren();
+    if(!categories.length){
+      const empty=document.createElement('p');empty.className='genre-manager-note';empty.textContent='Nenhum gênero disponível.';genreManagerList.append(empty);return;
+    }
+    for(const category of categories){
+      const row=document.createElement('div');row.className='genre-manager-row';
+      const info=document.createElement('div');
+      const title=document.createElement('strong');title.textContent=category.name;
+      const meta=document.createElement('small');meta.textContent=category.custom?(category.parentId==='cursos'?'Área personalizada de Cursos':'Gênero personalizado'):'Gênero padrão';
+      info.append(title,meta);
+      const edit=document.createElement('button');edit.type='button';edit.dataset.editGenre=category.id;edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+category.name);
+      const remove=document.createElement('button');remove.type='button';remove.dataset.deleteGenre=category.id;remove.textContent='Excluir';remove.setAttribute('aria-label','Excluir '+category.name);
+      if(category.id==='outros'){remove.disabled=true;remove.title='Outros é necessário como destino de segurança.';}
+      row.append(info,edit,remove);genreManagerList.append(row);
+    }
+  }
+  $('shelfNameButton').addEventListener('click',()=>{
+    $('shelfNameInput').value=state.name;
+    refreshShelfGenres(state.genre);
+    $('nameDialog').showModal();
+  });
+  const closeNameDialog=()=>{if($('nameDialog').open)$('nameDialog').close();};
+  $('closeNameDialog').addEventListener('click',closeNameDialog);
+  $('cancelShelfName').addEventListener('click',closeNameDialog);
+  $('nameDialog').addEventListener('cancel',()=>{});
+  $('addShelfGenre').addEventListener('click',()=>{
+    const selected=window.LibriaGenres?.list().find(item=>item.id===genreInput.value);
+    openGenreEditor(null,selected?.id==='cursos'||selected?.parentId==='cursos'?'course':'genre');
+  });
+  $('manageShelfGenres').addEventListener('click',()=>{
+    renderGenreManager();
+    $('genreManageDialog').showModal();
+  });
+  $('closeGenreManagerX').addEventListener('click',()=>$('genreManageDialog').close());
+  $('closeGenreManager').addEventListener('click',()=>$('genreManageDialog').close());
+  $('managerAddGenre').addEventListener('click',()=>openGenreEditor());
+  $('closeGenreEdit').addEventListener('click',()=>$('genreEditDialog').close());
+  $('cancelGenreEdit').addEventListener('click',()=>$('genreEditDialog').close());
+  $('genreName').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('saveGenreEdit').click();}});
+  $('saveGenreEdit').addEventListener('click',()=>{
+    const name=$('genreName').value.trim();
+    try{
+      const result=editingGenreId
+        ?window.LibriaGenres.rename(editingGenreId,name)
+        :window.LibriaGenres.add(name,$('genreKind').value);
+      refreshShelfGenres(result.id);
+      genreInput.value=result.id;
+      if($('genreManageDialog').open)renderGenreManager();
+      $('genreEditDialog').close();
+      notify(editingGenreId?'Nome do gênero atualizado':'Novo gênero adicionado');
+      editingGenreId=null;
+    }catch(error){
+      $('genreEditStatus').textContent=error.message||'Não foi possível salvar o gênero.';
+      $('genreName').focus();
+    }
+  });
+  genreManagerList.addEventListener('click',async event=>{
+    const edit=event.target.closest('[data-edit-genre]');
+    if(edit){openGenreEditor(edit.dataset.editGenre);return;}
+    const remove=event.target.closest('[data-delete-genre]');
+    if(!remove||remove.disabled)return;
+    const id=remove.dataset.deleteGenre;
+    const category=window.LibriaGenres?.list().find(item=>item.id===id);
+    if(!category)return;
+    const confirmed=window.confirm('Excluir “'+category.name+'”? Os livros e as estantes vinculados serão mantidos e transferidos para Outros. Nenhum arquivo será apagado.');
+    if(!confirmed)return;
+    remove.disabled=true;
+    try{
+      const result=await window.LibriaGenres.remove(id);
+      const previousSelection=genreInput.value;
+      refreshShelfGenres(result.ids.includes(previousSelection)?'outros':previousSelection);
+      if(result.ids.includes(state.genre)){
+        remember();state.genre='outros';genreInput.value='outros';
+        const saved=paint();
+        if(!saved)notify($('dockStatus').textContent);
+      }
+      renderGenreManager();
+      const moved=result.movedBooks+result.movedText;
+      notify('Gênero excluído. '+moved+' livro(s) e '+result.updatedShelves+' estante(s) preservados em Outros.');
+    }catch(error){
+      remove.disabled=false;
+      notify(error.message||'Não foi possível excluir o gênero.');
+    }
+  });
+  window.addEventListener('libria:genres-changed',()=>{
+    const previous=genreInput.value||state.genre;
+    const categories=refreshShelfGenres(previous);
+    if(state.genre&&!categories.some(item=>item.id===state.genre)){
+      state.genre='outros';genreInput.value='outros';paint();
+    }
+    if($('genreManageDialog').open)renderGenreManager();
+  });
   $('saveShelfName').addEventListener('click',e=>{
     e.preventDefault();
-    const name=$('shelfNameInput').value.trim(),genre=$('shelfGenreInput').value;
-    if(!name){notify('Digite um nome para a estante.');$('shelfNameInput').focus();return;}
-    if(!genre){notify('Escolha um gênero literário para a estante.');$('shelfGenreInput').focus();return;}
+    const name=$('shelfNameInput').value.trim(),genre=genreInput.value;
+    if(!name){notify('Digite o nome da estante.');$('shelfNameInput').focus();return;}
+    if(!genre||!window.LibriaGenres?.list().some(item=>item.id===genre)){notify('Escolha um gênero disponível.');genreInput.focus();return;}
     remember();state.name=name;state.genre=genre;
     const saved=paint();$('nameDialog').close();notify(saved?'Nome e gênero salvos':$('dockStatus').textContent);
   });
@@ -485,7 +597,7 @@
   });
   $('shelfNameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('saveShelfName').click()}});
     paint();renderNav();renderTray();
-  if(!state.name?.trim()||!state.genre)requestAnimationFrame(()=>$('nameDialog').showModal());
+  if(!state.name?.trim()||!state.genre)requestAnimationFrame(()=>{$('shelfNameInput').value=state.name;refreshShelfGenres(state.genre);$('nameDialog').showModal();});
   window.AuroraObjectEditor={
     items:()=>state.objects,
     commit(changes,removed=new Set()){

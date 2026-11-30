@@ -21,7 +21,7 @@
   }
   function backURL(){
     const params=new URLSearchParams(location.search);
-    if(params.get('retornoEstante')!=='1')return './index.html?v=138';
+    if(params.get('retornoEstante')!=='1')return './index.html?v=139';
     const target=new URL('./index.html',location.href);
     target.searchParams.set('v','138');
     target.searchParams.set('estantes','1');
