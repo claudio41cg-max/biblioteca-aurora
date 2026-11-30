@@ -20,7 +20,8 @@
   const preview=window.AuroraCatalogPreview;
   if(!home||!tabs||!books||!search||!window.AuroraShelf||!preview)return;
   const PAGE_SIZE=preview.homePageSize;
-  let genre='',tabSignature='',view='',lastShelfId='',frame=0;
+  const SESSION_POSITION_KEY='libria-catalog-position-session-v1';
+  let genre='',tabSignature='',view='',lastShelfId='',frame=0,pendingResume=null;
   const visibleByGenre=new Map();
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const collator=new Intl.Collator('pt-BR',{sensitivity:'base',numeric:true});
@@ -28,6 +29,51 @@
   let cardObserver=null;
   const countText=n=>n===1?'1 livro':n+' livros';
   const categories=()=>window.AuroraShelf.categories||[];
+  function rememberPosition(){
+    try{
+      sessionStorage.setItem(SESSION_POSITION_KEY,JSON.stringify({
+        x:window.scrollX||0,y:window.scrollY||0,genre,
+        search:search.value||'',searchOpen:!searchWrap.hidden,
+        format:formatFilter?.value||'',sort:sortOrder?.value||'title',
+        visibleByGenre:Array.from(visibleByGenre.entries())
+      }));
+      return true;
+    }catch{return false;}
+  }
+  function takeRememberedPosition(){
+    try{
+      const value=JSON.parse(sessionStorage.getItem(SESSION_POSITION_KEY)||'null');
+      sessionStorage.removeItem(SESSION_POSITION_KEY);
+      return value&&Number.isFinite(Number(value.y))?value:null;
+    }catch{return null;}
+  }
+  function restorePosition(value){
+    if(!value)return;
+    genre=categories().some(item=>item.id===value.genre)?value.genre:'';
+    search.value=String(value.search||'');
+    if(formatFilter)formatFilter.value=String(value.format||'');
+    if(sortOrder)sortOrder.value=String(value.sort||'title');
+    searchWrap.hidden=!value.searchOpen;
+    searchToggle?.setAttribute('aria-expanded',String(!!value.searchOpen));
+    visibleByGenre.clear();
+    if(Array.isArray(value.visibleByGenre)){
+      for(const entry of value.visibleByGenre){
+        if(Array.isArray(entry)&&typeof entry[0]==='string'&&Number.isFinite(Number(entry[1])))
+          visibleByGenre.set(entry[0],Math.max(PAGE_SIZE,Number(entry[1])));
+      }
+    }
+    render();
+    pendingResume=value;
+  }
+  function applyRememberedPosition(){
+    const value=pendingResume;
+    if(!value)return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(pendingResume!==value)return;
+      window.scrollTo(Number(value.x)||0,Number(value.y)||0);
+      pendingResume=null;
+    }));
+  }
   function booksIn(category){
     const row=$('shelf-'+category);
     return row?[...row.querySelectorAll('.book-spine')]:[];
@@ -144,7 +190,7 @@
       if(refreshShelf)window.AuroraMinhasEstantes?.refresh();
       if(changed||refreshShelf)requestAnimationFrame(()=>window.AuroraEstanteExemplares?.layout());
     }else render();
-    if(changed)window.scrollTo(0,0);
+    if(changed&&!pendingResume)window.scrollTo(0,0);
   }
   function goCatalog(reset=false){
     const url=new URL(location.href);
@@ -205,13 +251,16 @@
   }
   window.addEventListener('popstate',()=>syncView());
   window.addEventListener('pageshow',()=>syncView());
-  window.LibriaCatalogo={open:()=>goCatalog(true),close:goShelves,refresh:render};
+  window.LibriaCatalogo={open:()=>goCatalog(true),close:goShelves,refresh:render,rememberPosition};
   const params=new URLSearchParams(location.search);
   if(params.get('catalogo')==='1'){
     const url=new URL(location.href);
     for(const key of ['catalogo','importado','estantes','estante','livros'])url.searchParams.delete(key);
     history.replaceState(history.state,'',url);
-    genre='';search.value='';if(formatFilter)formatFilter.value='';if(sortOrder)sortOrder.value='title';visibleByGenre.clear();
+    const remembered=takeRememberedPosition();
+    if(remembered)restorePosition(remembered);
+    else {genre='';search.value='';if(formatFilter)formatFilter.value='';if(sortOrder)sortOrder.value='title';visibleByGenre.clear();}
   }
   syncView();
+  applyRememberedPosition();
 })();

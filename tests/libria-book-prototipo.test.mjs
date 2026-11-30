@@ -29,6 +29,7 @@ const sw=read('sw.js');
 const settings=read('configuracoes.html');
 
 test('scripts novos do protótipo têm sintaxe JavaScript válida',()=>{
+  assert.doesNotThrow(()=>new Script(read('libria-catalogo.js')));
   assert.doesNotThrow(()=>new Script(catalog));
   assert.doesNotThrow(()=>new Script(catalog3d));
   assert.doesNotThrow(()=>new Script(onboarding));
@@ -175,11 +176,17 @@ test('o visor 3D aceita gêneros personalizados ao abrir e reclassificar livros'
   assert.equal(viewer.includes("const categories=['romance','adulto'"),false);
 });
 
+test('o seletor de livros preserva a rolagem da página e do catálogo aberto',()=>{
+  assert.ok(shelfPicker.includes('dialogTop:picker.dialog.scrollTop'));
+  assert.ok(shelfPicker.includes('resultsTop:picker.results.scrollTop'));
+  assert.ok(shelfPicker.includes('window.scrollTo(resume.x,resume.y)'));
+});
+
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v136';"),true);
-  assert.ok(sw.includes("const HOME = './index.html?v=136';"));
-  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=136';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=136'));
+  assert.equal(sw.includes("const CACHE = 'libria-v137';"),true);
+  assert.ok(sw.includes("const HOME = './index.html?v=137';"));
+  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=137';"));
+  assert.ok(html.includes('./manifest.webmanifest?v=137'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{

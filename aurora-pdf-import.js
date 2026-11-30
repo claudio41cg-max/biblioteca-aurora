@@ -96,7 +96,8 @@
     try{
       const id=await importPDF(file,chosenCategory);
       if(!id)return;
-      // O livro fica no catálogo central; a pessoa decide depois em qual estante colocá-lo.
+      // Preserva gênero, filtros e posição do catálogo ao retornar da importação.
+      window.LibriaCatalogo?.rememberPosition?.();
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(id);
     }catch(error){
       report('Não foi possível importar o PDF: '+(error.message||String(error)));
