@@ -76,6 +76,11 @@
       ['Madeira ripada','ripas','url("./assets/ambientes/parede-1.webp")','carvalho','noite','natural'],
       ['Botânico','botanico','url("./assets/ambientes/parede-3.webp")','mogno','verde','calor'],
       ['Rosé clássico','rose','url("./assets/ambientes/parede-4.webp")','mogno','rosa','natural'],
+      ['Luxo Nero','cimento','url("./assets/ambientes/parede-5.svg")','marmore-nero','noite','natural'],
+      ['Biblioteca Clássica','boiserie','url("./assets/ambientes/parede-6.svg")','oliveira','verde','natural'],
+      ['Industrial Forjado','cimento','url("./assets/ambientes/parede-5.svg")','ferro','noite','natural'],
+      ['Refúgio Natural','travertino','url("./assets/ambientes/parede-7.svg")','bambu','calor','natural'],
+      ['Linho Dourado','linho','url("./assets/ambientes/parede-8.svg")','oliveira','calor','natural'],
       ['Aurora original','original','linear-gradient(145deg,#21443b,#111b19)','original','noite','natural']
     ],
     fundo:[
@@ -84,6 +89,10 @@
       ['Reboco vintage','reboco','url("./assets/ambientes/parede-2.webp")'],
       ['Botânico','botanico','url("./assets/ambientes/parede-3.webp")'],
       ['Rosé clássico','rose','url("./assets/ambientes/parede-4.webp")'],
+      ['Cimento queimado','cimento','url("./assets/ambientes/parede-5.svg")'],
+      ['Boiserie esmeralda','boiserie','url("./assets/ambientes/parede-6.svg")'],
+      ['Pedra travertino','travertino','url("./assets/ambientes/parede-7.svg")'],
+      ['Linho dourado','linho','url("./assets/ambientes/parede-8.svg")'],
       ['Aurora original','original','linear-gradient(145deg,#21443b,#111b19)']
     ],
     madeira:[
@@ -92,6 +101,10 @@
       ['Mogno','mogno','url("./assets/ambientes/prateleira-2.webp")'],
       ['Mármore','marmore','url("./assets/ambientes/prateleira-3.webp")'],
       ['Metal escovado','metal','url("./assets/ambientes/prateleira-4.webp")'],
+      ['Mármore Nero','marmore-nero','url("./assets/ambientes/prateleira-5.svg")'],
+      ['Ferro forjado','ferro','url("./assets/ambientes/prateleira-6.svg")'],
+      ['Madeira oliveira','oliveira','url("./assets/ambientes/prateleira-7.svg")'],
+      ['Bambu natural','bambu','url("./assets/ambientes/prateleira-8.svg")'],
       ['Original','original','url("./assets/prateleira-romances.webp")']
     ]
   };
@@ -404,7 +417,7 @@
     if(!$('layersDialog').open)$('layersDialog').showModal();
   }
   document.addEventListener('aurora:shelf-books-changed',()=>{if($('layersDialog').open)showLayers();});
-  function labelFor(v){return ({noite:'Noite',azul:'Azul',verde:'Verde',petroleo:'Petróleo',lilas:'Lilás',rosa:'Rosa',calor:'Âmbar',natural:'Natural',tijolos:'Tijolos escuros',ripas:'Madeira ripada',reboco:'Reboco vintage',botanico:'Botânico',rose:'Rosé clássico',original:'Original',nogueira:'Nogueira',carvalho:'Carvalho claro',mogno:'Mogno',marmore:'Mármore',metal:'Metal escovado'})[v]||v}
+  function labelFor(v){return ({noite:'Noite',azul:'Azul',verde:'Verde',petroleo:'Petróleo',lilas:'Lilás',rosa:'Rosa',calor:'Âmbar',natural:'Natural',tijolos:'Tijolos escuros',ripas:'Madeira ripada',reboco:'Reboco vintage',botanico:'Botânico',rose:'Rosé clássico',cimento:'Cimento queimado',boiserie:'Boiserie esmeralda',travertino:'Pedra travertino',linho:'Linho dourado',original:'Original',nogueira:'Nogueira',carvalho:'Carvalho claro',mogno:'Mogno',marmore:'Mármore',metal:'Metal escovado','marmore-nero':'Mármore Nero',ferro:'Ferro forjado',oliveira:'Madeira oliveira',bambu:'Bambu natural'})[v]||v}
   const genreInput=$('shelfGenreInput');
   const genreManagerList=$('genreManagerList');
   let editingGenreId=null;

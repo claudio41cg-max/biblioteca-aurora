@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="120" viewBox="0 0 800 120">
+<defs>
+ <linearGradient id="bamboo" x2="0" y2="1"><stop stop-color="#e6c184"/><stop offset=".2" stop-color="#c18b4b"/><stop offset=".58" stop-color="#a87338"/><stop offset=".86" stop-color="#d6a96b"/><stop offset="1" stop-color="#80532b"/></linearGradient>
+ <pattern id="nodes" width="200" height="120" patternUnits="userSpaceOnUse">
+  <path d="M0 0V120M198 0V120" stroke="#6d431f" stroke-opacity=".65" stroke-width="4"/>
+  <path d="M5 0V120M194 0V120" stroke="#f4d39b" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M0 28Q100 34 200 28M0 92Q100 86 200 92" fill="none" stroke="#70451e" stroke-opacity=".4" stroke-width="3"/>
+  <path d="M22 0Q30 60 24 120M75 0Q83 60 76 120M132 0Q140 60 134 120" fill="none" stroke="#f7dca8" stroke-opacity=".2" stroke-width="2"/>
+ </pattern>
+</defs>
+<rect width="800" height="120" fill="url(#bamboo)"/>
+<rect width="800" height="120" fill="url(#nodes)"/>
+<path d="M0 7H800M0 112H800" stroke="#fff0c8" stroke-opacity=".38" stroke-width="2"/>
+</svg>

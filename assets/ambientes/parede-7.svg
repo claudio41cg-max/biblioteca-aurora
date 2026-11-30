@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="900" viewBox="0 0 680 900">
+<defs>
+ <linearGradient id="travertine" x2="0" y2="1"><stop stop-color="#d8c7aa"/><stop offset=".45" stop-color="#bca88b"/><stop offset="1" stop-color="#e2d3b9"/></linearGradient>
+ <pattern id="stone" width="680" height="150" patternUnits="userSpaceOnUse">
+  <path d="M0 18C130 8 210 28 330 17S540 8 680 23M0 58C150 42 230 67 380 53S560 44 680 62M0 112C110 100 250 125 390 108S560 103 680 116" fill="none" stroke="#8f785b" stroke-opacity=".24" stroke-width="2"/>
+  <path d="M0 34C160 26 270 46 430 31S570 27 680 39M0 88C170 76 290 96 430 84S570 80 680 93" fill="none" stroke="#f8edda" stroke-opacity=".55" stroke-width="4"/>
+  <path d="M0 139Q190 128 360 140T680 133" fill="none" stroke="#967d5f" stroke-opacity=".2"/>
+ </pattern>
+</defs>
+<rect width="680" height="900" fill="url(#travertine)"/>
+<rect width="680" height="900" fill="url(#stone)"/>
+<rect width="680" height="900" fill="#d7c5a7" opacity=".08"/>
+</svg>

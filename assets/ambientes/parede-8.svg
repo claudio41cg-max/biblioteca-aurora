@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="900" viewBox="0 0 680 900">
+<defs>
+ <linearGradient id="linen" x2="1" y2="1"><stop stop-color="#d8c7a4"/><stop offset=".48" stop-color="#bca77f"/><stop offset="1" stop-color="#8d7959"/></linearGradient>
+ <pattern id="weave" width="12" height="12" patternUnits="userSpaceOnUse">
+  <path d="M0 2H12M0 8H12" stroke="#fff2d6" stroke-opacity=".22" stroke-width="1.5"/>
+  <path d="M2 0V12M8 0V12" stroke="#665338" stroke-opacity=".24" stroke-width="1.5"/>
+  <path d="M0 5H12M5 0V12" stroke="#e8d9b9" stroke-opacity=".12"/>
+ </pattern>
+ <radialGradient id="light"><stop stop-color="#fff2cf" stop-opacity=".32"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="680" height="900" fill="url(#linen)"/>
+<rect width="680" height="900" fill="url(#weave)"/>
+<ellipse cx="180" cy="180" rx="420" ry="330" fill="url(#light)"/>
+<path d="M0 0L680 900M680 0L0 900" stroke="#fff5dc" stroke-opacity=".035" stroke-width="18"/>
+</svg>
