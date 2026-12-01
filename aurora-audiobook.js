@@ -6,7 +6,7 @@
   const id=new URLSearchParams(location.search).get('livro');
   const formats=window.AuroraFormats;
   let book=null,parts=[],partIndex=0,objectURL='',lastSaved=0;
-  let pendingSeek=null,pendingAutoplay=false,playbackSpeed=1;
+  let pendingSeek=null,pendingAutoplay=false,playbackSpeed=1,resumeMessage='';
   const status=text=>$('audioStatus').textContent=text;
   const time=value=>{
     const seconds=Math.max(0,Math.floor(Number(value)||0));
@@ -41,7 +41,6 @@
   };
   const setPart=(index,{seekTo=null,autoplay=false}={})=>{
     if(index<0||index>=parts.length)return;
-    audio.pause();
     if(objectURL)URL.revokeObjectURL(objectURL);
     partIndex=index;
     const part=currentPart();
@@ -79,9 +78,10 @@
       pendingAutoplay=false;
       try{await audio.play();}catch{status('A próxima parte está pronta. Toque em reproduzir para continuar.');}
     }else{
-      status(parts.length>1
+      status(resumeMessage||(parts.length>1
         ?'Pronto para ouvir. As partes serão reproduzidas em sequência e o progresso será salvo.'
-        :'Pronto para ouvir. Seu progresso será salvo automaticamente.');
+        :'Pronto para ouvir. Seu progresso será salvo automaticamente.'));
+      resumeMessage='';
     }
   });
   ['timeupdate','play','pause','seeked'].forEach(event=>audio.addEventListener(event,()=>{
@@ -125,10 +125,8 @@
       const saved=await formats.readRecord('progress',id).catch(()=>null);
       const savedIndex=Math.max(0,Math.min(parts.length-1,Number(saved?.partIndex)||0));
       const savedSeconds=Number(saved?.seconds)||0;
+      if(saved&&(savedIndex>0||savedSeconds>0))resumeMessage='Continuando na parte '+(savedIndex+1)+' de '+parts.length+', de onde você parou.';
       setPart(savedIndex,{seekTo:savedSeconds});
-      if(saved&&(savedIndex>0||savedSeconds>0)){
-        status('Continuando na parte '+(savedIndex+1)+' de '+parts.length+', de onde você parou.');
-      }
     }catch(error){status('Não foi possível abrir o audiolivro: '+error.message);}
   })();
 })();
