@@ -84,6 +84,6 @@ assert.ok(worker.includes("const HOME = './index.html?v=150'"));
 assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=150'"));
 assert.ok(worker.includes('editorResponse'));
 assert.ok(worker.includes('[editorResponse,editorURL]'));
-assert.equal(manifest.start_url,'./index.html?v=149');
+assert.equal(manifest.start_url,'./index.html?v=150');
 
 console.log('Estante LED 3 níveis: modelo, três prateleiras iniciais, troca de madeira, salvamento, cena e cache offline verificados.');
