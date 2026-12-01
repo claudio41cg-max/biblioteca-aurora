@@ -66,13 +66,14 @@
     const board = section?.querySelector('.shelf-board');
     if (!board) return;
     const enabled = model === 'led-3';
+    section.dataset.shelfModel = enabled ? 'led-3' : 'classic';
     board.dataset.shelfModel = enabled ? 'led-3' : 'classic';
-    let led = board.querySelector('.shelf-led');
+    let led = Array.from(section.children).find(child => child.classList?.contains('shelf-led'));
     if (enabled && !led) {
       led = document.createElement('span');
       led.className = 'shelf-led';
       led.setAttribute('aria-hidden','true');
-      board.append(led);
+      section.append(led);
     } else if (!enabled && led) {
       led.remove();
     }

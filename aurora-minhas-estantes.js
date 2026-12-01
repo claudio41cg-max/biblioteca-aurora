@@ -80,7 +80,8 @@
       canvas.dataset.shelfTone = shelf.shelfTone || 'natural';
       canvas.dataset.shelfModel = shelf.shelfModel || 'classic';
       const light = Math.max(.55, Math.min(1.18, (Number(shelf.light) || 85) / 85));
-      canvas.style.filter = 'brightness(' + light + ')';
+      canvas.style.setProperty('--environment-brightness', light);
+      canvas.style.setProperty('--led-intensity', Math.max(0,Math.min(100,Number(shelf.ledIntensity??70)))/100);
       canvas.querySelector('.canvas-light').style.opacity = Math.min(1, light);
       const sections = Math.max(0, Math.min(8, Number(shelf.sections) || 0));
       addBook.hidden = !sections || !shelf.genre;

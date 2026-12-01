@@ -10,6 +10,7 @@
   background-size:100% 100%,680px auto;
   background-repeat:no-repeat,repeat;
   background-position:center,center top;
+  filter:brightness(var(--environment-brightness,1));
 }
 :is(body,.shelf-canvas)[data-wall="original"] .shelf-canvas::before,
 .shelf-canvas[data-wall="original"]::before { background-size:100% 100%,cover; }
@@ -26,6 +27,7 @@
 .shelf-section:last-child { margin-bottom:0; }
 .shelf-board {
   position:absolute;left:-18px;right:-18px;bottom:0;height:var(--board-height);z-index:3;
+  filter:brightness(var(--environment-brightness,1));
   background-color:#966945;
   background-image:linear-gradient(var(--aurora-shelf-wash,#ffffff00),var(--aurora-shelf-wash,#ffffff00)),var(--aurora-shelf-image,none);
   background-repeat:no-repeat,repeat-x;
@@ -40,7 +42,7 @@
   box-shadow:0 -3px 9px #0008;
 }
 .shelf-board::after { content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(180deg,#0000,#000a); }
-.shelf-object-layer { position:absolute;inset:0 0 var(--board-height);z-index:auto;pointer-events:none; }
+.shelf-object-layer { position:absolute;inset:0 0 var(--board-height);z-index:auto;pointer-events:none;filter:brightness(var(--environment-brightness,1)); }
 .shelf-object {
   position:absolute;
   width:min(100%,var(--object-size,88px));height:var(--object-size,88px);
@@ -61,14 +63,15 @@
 
 
 /* LED embutido: a fonte fica discreta e a luz se espalha pela parede abaixo da prateleira. */
-.shelf-board[data-shelf-model="led-3"]{isolation:isolate}
-.shelf-board[data-shelf-model="led-3"] .shelf-led{
-  position:absolute;left:7%;right:7%;bottom:-1px;z-index:2;height:1px;
+.shelf-section[data-shelf-model="led-3"]{isolation:isolate}
+.shelf-section[data-shelf-model="led-3"] .shelf-led{
+  position:absolute;left:7%;right:7%;bottom:-1px;z-index:4;height:1px;
   border-radius:999px;pointer-events:none;
   background:rgba(255,229,194,.48);
   box-shadow:0 0 2px rgba(255,232,202,.42),0 1px 4px rgba(242,190,128,.22);
+  opacity:var(--led-intensity,.7);
 }
-.shelf-board[data-shelf-model="led-3"] .shelf-led::before{
+.shelf-section[data-shelf-model="led-3"] .shelf-led::before{
   content:"";position:absolute;left:-5%;right:-5%;top:0;
   height:clamp(52px,9vh,96px);pointer-events:none;
   background:

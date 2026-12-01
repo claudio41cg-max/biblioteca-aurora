@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const isNew=params.get('nova')==='1';
   const DEFAULT_SHELF_ID='libria-estante-principal-v2';
-  const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',shelfModel:'classic',light:85,sections:1,showHelp:true,objects:[]};
+  const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',shelfModel:'classic',light:85,ledIntensity:70,sections:1,showHelp:true,objects:[]};
   const makeId=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   let shelves=[];
   try{shelves=savedShelves.read();}catch{/* O aviso de gravação permanece visível no editor. */}
@@ -198,7 +198,9 @@
     document.body.dataset.wallTone=state.wallTone;
     document.body.dataset.shelf=state.wood;
     document.body.dataset.shelfTone=state.shelfTone;
-    canvas.style.filter='brightness('+Math.max(.55,Math.min(1.18,state.light/85))+')';
+    const environmentBrightness=Math.max(.55,Math.min(1.18,state.light/85));
+    canvas.style.setProperty('--environment-brightness',environmentBrightness);
+    canvas.style.setProperty('--led-intensity',Math.max(0,Math.min(100,Number(state.ledIntensity??70)))/100);
     canvas.classList.toggle('has-sections',state.sections>0);
     $('shelfNameLabel').textContent=state.name;
     $('shelfSummary').textContent=state.sections+' '+(state.sections===1?'prateleira':'prateleiras')+(state.published?'':' · rascunho');
@@ -392,7 +394,18 @@
       if(split){materialRow.scrollLeft=offsets[0]||0;toneRow.scrollLeft=offsets[1]||0}
     }
     else if(activeTool==='secao'){const b=document.createElement('button');b.type='button';b.className='tray-card';b.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:26px;color:#e5bb7d">＋</span><strong>Adicionar prateleira</strong>';b.addEventListener('click',()=>{remember();if(state.sections<8){state.sections++;targetSection=state.sections-1;paint();notify('Prateleira adicionada')}else notify('Limite de 8 prateleiras atingido')});tray.append(b);if(state.sections>0){const r=document.createElement('button');r.type='button';r.className='tray-card';r.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:24px;color:#df9c89">−</span><strong>Remover última</strong>';r.addEventListener('click',()=>{remember();state.sections=Math.max(0,state.sections-1);state.objects.forEach(item=>item.section=Math.min(item.section,Math.max(0,state.sections-1)));targetSection=Math.max(0,Math.min(targetSection,Math.max(0,state.sections-1)));paint();renderTray();notify('Prateleira removida')});tray.append(r)}}
-    else if(activeTool==='luz'){const c=document.createElement('label');c.className='tray-card';c.innerHTML='<span class="swatch" style="background:radial-gradient(circle,#ffdc9a,#9c7140 32%,#30261e)">✦</span><strong>Brilho do ambiente</strong>';const range=document.createElement('input');range.type='range';range.min='35';range.max='120';range.value=state.light;range.setAttribute('aria-label','Brilho do ambiente');range.style.width='72px';range.addEventListener('input',()=>{state.light=+range.value;paint()});c.append(range);tray.append(c)}
+    else if(activeTool==='luz'){
+      const addLightControl=(label,icon,min,max,value,update,aria)=>{
+        const card=document.createElement('label');card.className='tray-card light-control-card';
+        const swatch=document.createElement('span');swatch.className='swatch';swatch.textContent=icon;
+        const title=document.createElement('strong');title.textContent=label;
+        const range=document.createElement('input');range.type='range';range.min=String(min);range.max=String(max);range.value=String(value);range.setAttribute('aria-label',aria);range.style.width='72px';
+        range.addEventListener('input',()=>{update(+range.value);paint()});
+        card.append(swatch,title,range);tray.append(card);
+      };
+      addLightControl('Brilho do ambiente','☼',35,120,state.light,value=>state.light=value,'Brilho do ambiente');
+      if(state.shelfModel==='led-3')addLightControl('Intensidade do LED','✦',0,100,state.ledIntensity??70,value=>state.ledIntensity=value,'Intensidade do LED');
+    }
     else if(['flores','vasos','velas','decoracao','foto'].includes(activeTool))renderDecorTray();
     else if(activeTool==='camadas'){const b=document.createElement('button');b.type='button';b.className='tray-card';b.innerHTML='<span class="swatch" style="display:grid;place-items:center;color:#e4bd7c;font-size:22px">☷</span><strong>Ver camadas</strong>';b.addEventListener('click',showLayers);tray.append(b)}
     else if(activeTool==='livro'){
@@ -405,7 +418,7 @@
   function selectTool(id){activeTool=id;renderNav();renderTray();if(id==='secao')notify('Adicione prateleiras à sua nova estante');if(id==='camadas')showLayers()}
   function showLayers(){
     const content=$('layersContent');
-    const rows=[['Modelo',state.shelfModel==='led-3'?'LED · 3 prateleiras':'Padrão'],['Fundo',labelFor(state.wall)],['Madeira',labelFor(state.wood)],['Prateleiras',String(state.sections)],['Iluminação',state.light+'%'],['Tom da parede',labelFor(state.wallTone)],['Tom do acabamento',labelFor(state.shelfTone)]];
+    const rows=[['Modelo',state.shelfModel==='led-3'?'LED · 3 prateleiras':'Padrão'],['Fundo',labelFor(state.wall)],['Madeira',labelFor(state.wood)],['Prateleiras',String(state.sections)],['Brilho do ambiente',state.light+'%'],...(state.shelfModel==='led-3'?[['Intensidade do LED',Math.round(Number(state.ledIntensity??70))+'%']]:[]),['Tom da parede',labelFor(state.wallTone)],['Tom do acabamento',labelFor(state.shelfTone)]];
     content.innerHTML=rows.map(([a,b])=>'<div class="layer-row"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');
     const toolbar=document.createElement('div');toolbar.className='object-layer-tools';
     const selected=state.objects.find(item=>item.id===selectedObjectId);
@@ -578,8 +591,9 @@
     remember();state.name=name;state.genre=genre;
     const saved=paint();$('nameDialog').close();notify(saved?'Nome e gênero salvos':$('dockStatus').textContent);
   });
-  $('editorSettingsButton').addEventListener('click',()=>{$('lightRange').value=state.light;$('helpToggle').checked=state.showHelp;$('settingsDialog').showModal()});
+  $('editorSettingsButton').addEventListener('click',()=>{$('lightRange').value=state.light;$('ledLightRange').value=state.ledIntensity??70;$('ledLightRow').hidden=state.shelfModel!=='led-3';$('helpToggle').checked=state.showHelp;$('settingsDialog').showModal()});
   $('lightRange').addEventListener('input',e=>{state.light=+e.target.value;paint()});
+  $('ledLightRange').addEventListener('input',e=>{state.ledIntensity=+e.target.value;paint()});
   $('helpToggle').addEventListener('change',e=>{state.showHelp=e.target.checked;$('emptyHint').hidden=!state.showHelp||state.sections===0;save()});
   $('resetShelf').addEventListener('click',e=>{e.preventDefault();remember();state={...defaults,objects:[],id:shelfId,published:state.published};paint();renderTray();$('settingsDialog').close();notify('Prévia reiniciada')});
   $('importBooksButton').addEventListener('click',()=>selectTool('livro'));
