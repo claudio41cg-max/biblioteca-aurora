@@ -27,7 +27,7 @@ assert.match(player,/partsCount:parts\.length/);
 assert.match(player,/formats\.saveRecord\('progress'/);
 assert.match(reader,/id="audioPart"/);
 assert.match(reader,/aurora-audiobook\.js\?v=3/);
-assert.match(worker,/const CACHE = 'libria-v145'/);
+assert.match(worker,/const CACHE = 'libria-v146'/);
 assert.match(worker,/assets\/customizador\/ampulheta-celestial\.png/);
 assert.match(css,/\.audio-parts-dialog/);
 new Function(importer);
