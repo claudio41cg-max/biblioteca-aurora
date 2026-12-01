@@ -133,7 +133,7 @@ body.libria-shell.libria-catalog-view{background:#101916}
 @media(min-width:650px){.libria-catalog-nav{padding-left:20px}.libria-shell .libria-catalog-panel{padding:24px 20px 0}}
 @media(max-width:350px){.libria-shell .tophead{padding-left:10px;padding-right:10px}.libria-topbar .libria-brand{font-size:20px}.libria-header-actions{gap:0}.libria-shell .libria-icon-button{width:36px}.libria-shell .libria-catalog-panel{padding-left:10px;padding-right:10px}.libria-go-shelves{padding:0 8px}}
 
-/* v125 — ações da estante em linha, sem o botão grande destacado. */
+/* v147 — ações da estante com contraste e área de toque acessível. */
 #shelfSwitcher .shelf-actions{
   display:flex!important;
   flex-direction:row;
@@ -155,28 +155,34 @@ body.libria-shell.libria-catalog-view{background:#101916}
   justify-content:center;
   width:auto!important;
   min-width:0!important;
-  min-height:0!important;
+  min-height:44px!important;
   margin:0!important;
-  padding:2px 0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  color:#f0dfc1!important;
-  box-shadow:none!important;
-  font:600 13px/1.35 system-ui,sans-serif!important;
+  padding:9px 14px!important;
+  box-sizing:border-box;
+  border:1px solid #bd9b6c!important;
+  border-radius:10px!important;
+  background:linear-gradient(180deg,#fffaf2 0%,#eadbc6 100%)!important;
+  color:#4c3527!important;
+  box-shadow:inset 0 1px 0 #fff9,0 2px 6px #65482a18!important;
+  font:600 13px/1.2 system-ui,sans-serif!important;
   letter-spacing:0!important;
-  text-decoration:underline!important;
-  text-decoration-color:#e3c99d!important;
-  text-underline-offset:4px;
+  text-decoration:none!important;
   white-space:nowrap;
   cursor:pointer;
 }
 #shelfSwitcher .shelf-actions #addShelfBook:hover,
 #shelfSwitcher .shelf-actions #editPersonalShelf:hover,
 #shelfSwitcher .shelf-actions #createShelf:hover{
-  color:#f7d69e!important;
-  background:transparent!important;
+  color:#3d291c!important;
+  background:linear-gradient(180deg,#fffaf2 0%,#e3cfb1 100%)!important;
+  border-color:#9d7545!important;
   filter:none;
+}
+#shelfSwitcher .shelf-actions #addShelfBook:focus-visible,
+#shelfSwitcher .shelf-actions #editPersonalShelf:focus-visible,
+#shelfSwitcher .shelf-actions #createShelf:focus-visible{
+  outline:2px solid #8c6237!important;
+  outline-offset:3px;
 }
 #shelfSwitcher .shelf-actions #addShelfBook[hidden],
 #shelfSwitcher .shelf-actions #editPersonalShelf[hidden],
