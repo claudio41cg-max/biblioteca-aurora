@@ -253,13 +253,15 @@
   window.addEventListener('pageshow',()=>syncView());
   window.LibriaCatalogo={open:()=>goCatalog(true),close:goShelves,refresh:render,rememberPosition};
   const params=new URLSearchParams(location.search);
-  if(params.get('catalogo')==='1'){
+  const importedReturn=params.get('catalogo')==='1';
+  const readerReturn=params.get('retornoCatalogo')==='1';
+  if(importedReturn||readerReturn){
     const url=new URL(location.href);
-    for(const key of ['catalogo','importado','estantes','estante','livros'])url.searchParams.delete(key);
+    for(const key of ['catalogo','importado','estantes','estante','livros','retornoCatalogo'])url.searchParams.delete(key);
     history.replaceState(history.state,'',url);
     const remembered=takeRememberedPosition();
     if(remembered)restorePosition(remembered);
-    else {genre='';search.value='';if(formatFilter)formatFilter.value='';if(sortOrder)sortOrder.value='title';visibleByGenre.clear();}
+    else if(importedReturn){genre='';search.value='';if(formatFilter)formatFilter.value='';if(sortOrder)sortOrder.value='title';visibleByGenre.clear();}
   }
   syncView();
   applyRememberedPosition();
