@@ -21,7 +21,8 @@ test('backup contempla os dados locais e os dois stores do IndexedDB',()=>{
   assert.match(script,/Array\.isArray\(record\.audioParts\)/);
   assert.match(script,/partDataPath/);
   assert.match(script,/record\.audioParts=parts/);
-  assert.match(script,/\[1,version\]\.includes\(value\.version\)/);\n});
+  assert.match(script,/\[1,version\]\.includes\(value\.version\)/);
+});
 
 test('restauração mescla dados e não apaga livros que já existem',()=>{
   assert.match(script,/booksStore\.put\(item\)/);
