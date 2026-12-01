@@ -213,11 +213,11 @@ test('o seletor de livros preserva a rolagem da página e do catálogo aberto',(
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v142';"),true);
+  assert.equal(sw.includes("const CACHE = 'libria-v143';"),true);
   assert.ok(sw.includes('libria-reader-return.js?v=2'));
   assert.ok(sw.includes("const HOME = './index\.html\?v=142';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante\.html\?v=142';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=142'));
+  assert.ok(html.includes('./manifest.webmanifest?v=143'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{
