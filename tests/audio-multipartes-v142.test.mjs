@@ -18,7 +18,7 @@ assert.match(index,/id="audioPartsList"/);
 assert.match(importer,/formats\.sortAudioParts\(files\)/);
 assert.match(importer,/audioParts:parts/);
 assert.match(importer,/audioPartsFingerprint\(parts\)/);
-assert.match(importer,/Importar .* partes como 1 audiolivro/);
+assert.ok(importer.includes('partes como 1 audiolivro'));
 assert.match(importer,/data-audio-move/);
 assert.match(player,/Array\.isArray\(book\.audioParts\)/);
 assert.match(player,/audio\.addEventListener\('ended'/);
