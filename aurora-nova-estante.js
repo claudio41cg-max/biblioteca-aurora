@@ -67,7 +67,12 @@
       {name:'Corações dourados',src:'./assets/customizador/coracoes-dourados.webp'},
       {name:'Aquário',src:'./assets/customizador/aquario.webp'},
       {name:'Abajur de latão',src:'./assets/customizador/abajur.webp'},
-      {name:'Abóbora',src:'./assets/customizador/abobora.webp'}
+      {name:'Abóbora',src:'./assets/customizador/abobora.webp'},
+      {name:'Coruja mensageira',src:'./assets/customizador/coruja-mensageira.png'},
+      {name:'Chapéu de bruxo',src:'./assets/customizador/chapeu-bruxo.png'},
+      {name:'Poções mágicas',src:'./assets/customizador/pocoes-magicas.png'},
+      {name:'Caldeirão mágico',src:'./assets/customizador/caldeirao-magico.png'},
+      {name:'Ampulheta celestial',src:'./assets/customizador/ampulheta-celestial.png'}
     ]
   };
   const palettes={
