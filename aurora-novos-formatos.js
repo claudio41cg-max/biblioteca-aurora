@@ -55,24 +55,150 @@
     await formats.saveRecord('books',item);
     return item;
   };
+  const audioMime=file=>{
+    if(file.type)return file.type;
+    const ext=String(file.name).split('.').pop().toLowerCase();
+    return ext==='m4a'||ext==='m4b'?'audio/mp4':'audio/mpeg';
+  };
+  const importAudioFiles=async(files,chosenCategory,titleOverride='')=>{
+    const selected=Array.from(files||[]);
+    if(!selected.length)return null;
+    if(selected.length>100)throw new Error('Selecione no máximo 100 partes por audiolivro.');
+    const totalBytes=selected.reduce((sum,file)=>sum+Number(file.size||0),0);
+    if(totalBytes>600*1024*1024)throw new Error('O conjunto ultrapassa 600 MB. Divida a importação em um audiolivro por vez.');
+    if(selected.some(file=>!/\.(mp3|m4a|m4b)$/i.test(file.name)))throw new Error('Todos os arquivos precisam ser MP3, M4A ou M4B.');
+    const parts=[];
+    let details=null;
+    for(let index=0;index<selected.length;index++){
+      const file=selected[index];
+      if(!file.size)throw new Error('O arquivo '+file.name+' está vazio.');
+      report('Lendo parte '+(index+1)+' de '+selected.length+': '+file.name);
+      const data=await file.arrayBuffer();
+      const part={name:file.name,mime:audioMime(file),size:file.size,data};
+      parts.push(part);
+      if(index===0)details=await formats.audioMetadata(data,file.name);
+    }
+    const suggested=selected.length>1?formats.audioPartsTitle(selected[0].name):formats.cleanName(selected[0].name);
+    const name=String(titleOverride||'').trim()||(selected.length===1?(details.title||suggested):suggested)||details.title||'Audiolivro';
+    const author=details.author||'';
+    const duplicateFingerprint=await formats.audioPartsFingerprint(parts);
+    const duplicate=await formats.inspectDuplicate({name,author,format:'audio',fingerprint:duplicateFingerprint});
+    if(duplicate?.kind==='exact'){
+      report('Este mesmo conjunto de partes já está no catálogo como “'+duplicate.existing.name+'”. Nenhuma cópia foi criada.');
+      return null;
+    }
+    if(duplicate?.kind==='possible'&&!window.confirm('Já existe “'+duplicate.existing.name+'” de '+(duplicate.existing.author||'autor não informado')+' no catálogo. Pode ser outra edição. Deseja importar este audiolivro mesmo assim?')){
+      report('Importação cancelada. O audiolivro que já estava no catálogo foi preservado.');
+      return null;
+    }
+    if(!details.cover&&selectedAudioCover){details.cover=await formats.blobToData(selectedAudioCover);details.coverSource='custom';}
+    const cover=details.cover||formats.createDigitalCover(name,author,'audio');
+    const panel=await window.AuroraEditionArt.decode(cover).catch(()=>null);
+    const ratio=panel?panel.naturalWidth/panel.naturalHeight:.72;
+    const item={
+      id:crypto.randomUUID(),name,author,description:'',format:'audio',
+      mime:parts[0].mime,data:parts[0].data,audioParts:parts,audioPartsVersion:1,
+      audioPartsCount:parts.length,cover,coverSource:details.coverSource||(details.cover?'original':'generated'),
+      back:details.back||'',editionArtVersion:1,coverCheckedVersion:52,backChecked:true,
+      spine:details.spine||'',spineAspect:details.spineAspect||0,
+      total:Math.max(130,Math.floor(totalBytes/50000)),ratio,category:chosenCategory,
+      status:'quero-ler',created:Date.now(),page:0,fingerprint:duplicate?.fingerprint||duplicateFingerprint
+    };
+    report('Guardando '+parts.length+' parte(s) como um único audiolivro…');
+    await formats.saveRecord('books',item);
+    return item;
+  };
+
+  const audioPartsDialog=$('audioPartsDialog');
+  const audioPartsList=$('audioPartsList');
+  let reviewFiles=[];
+  const renderAudioParts=()=>{
+    audioPartsList.replaceChildren();
+    reviewFiles.forEach((file,index)=>{
+      const row=document.createElement('li');
+      const name=document.createElement('span');
+      name.className='audio-part-name';name.textContent=file.name;
+      const controls=document.createElement('span');
+      controls.className='audio-part-controls';
+      const up=document.createElement('button');
+      up.type='button';up.textContent='↑';up.dataset.audioMove='up';up.dataset.audioIndex=String(index);
+      up.disabled=index===0;up.setAttribute('aria-label','Mover '+file.name+' para cima');
+      const down=document.createElement('button');
+      down.type='button';down.textContent='↓';down.dataset.audioMove='down';down.dataset.audioIndex=String(index);
+      down.disabled=index===reviewFiles.length-1;down.setAttribute('aria-label','Mover '+file.name+' para baixo');
+      controls.append(up,down);row.append(name,controls);audioPartsList.append(row);
+    });
+  };
+  audioPartsDialog.addEventListener('click',event=>{
+    const button=event.target.closest('[data-audio-move]');
+    if(!button)return;
+    const index=Number(button.dataset.audioIndex),next=index+(button.dataset.audioMove==='up'?-1:1);
+    if(next<0||next>=reviewFiles.length)return;
+    [reviewFiles[index],reviewFiles[next]]=[reviewFiles[next],reviewFiles[index]];
+    renderAudioParts();
+  });
+  const reviewAudioParts=files=>new Promise(resolve=>{
+    reviewFiles=formats.sortAudioParts(files);
+    const total=reviewFiles.reduce((sum,file)=>sum+Number(file.size||0),0);
+    $('audioPartsTitle').value=formats.audioPartsTitle(reviewFiles[0]?.name||'');
+    $('audioPartsCount').textContent=reviewFiles.length+' arquivos selecionados • '+(total/1024/1024).toFixed(1)+' MB. Confirme a ordem antes de importar.';
+    $('confirmAudioParts').textContent='Importar '+reviewFiles.length+' partes como 1 audiolivro';
+    renderAudioParts();
+    if(!audioPartsDialog?.showModal){
+      const accepted=window.confirm('Importar '+reviewFiles.length+' arquivos em um único audiolivro? A ordem será numérica pelo nome.');
+      resolve(accepted?{files:reviewFiles.slice(),title:$('audioPartsTitle').value.trim()}:null);
+      return;
+    }
+    let settled=false;
+    const finish=result=>{
+      if(settled)return;
+      settled=true;
+      $('cancelAudioParts').removeEventListener('click',cancel);
+      $('confirmAudioParts').removeEventListener('click',confirm);
+      audioPartsDialog.removeEventListener('cancel',cancel);
+      if(audioPartsDialog.open)audioPartsDialog.close();
+      resolve(result);
+    };
+    const cancel=()=>finish(null);
+    const confirm=()=>finish({files:reviewFiles.slice(),title:$('audioPartsTitle').value.trim()});
+    $('cancelAudioParts').addEventListener('click',cancel);
+    $('confirmAudioParts').addEventListener('click',confirm);
+    audioPartsDialog.addEventListener('cancel',cancel);
+    audioPartsDialog.showModal();
+  });
+
+  const handleImport=async(input,format)=>{
+    const files=Array.from(input.files||[]);
+    if(!files.length)return;
+    const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value;
+    if(!chosenCategory){
+      report('Escolha o gênero e, se selecionou Cursos, escolha também a área ou o curso.');
+      input.value='';return;
+    }
+    let selectedFiles=files,title='';
+    if(format==='audio'&&files.length>1){
+      const review=await reviewAudioParts(files);
+      if(!review){input.value='';return;}
+      selectedFiles=review.files;title=review.title;
+    }
+    trigger.disabled=true;
+    try{
+      const book=format==='audio'
+        ?await importAudioFiles(selectedFiles,chosenCategory,title)
+        :await importFile(files[0],format,chosenCategory);
+      if(!book)return;
+      selectedAudioCover=null;$('audioCoverFile').value='';
+      report('“'+book.name+'” foi adicionado ao catálogo como um único livro. Escolha uma estante quando quiser.');
+      window.LibriaCatalogo?.rememberPosition?.();
+      location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
+    }catch(error){
+      report('Não foi possível importar: '+(error?.message||String(error)));
+    }finally{
+      input.value='';trigger.disabled=false;
+    }
+  };
   [['epubFile','epub'],['audioFile','audio']].forEach(([inputId,format])=>{
     const input=$(inputId);
-    input?.addEventListener('change',async event=>{
-      const file=event.target.files?.[0];
-      if(!file)return;
-      const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value;
-      if(!chosenCategory){report('Escolha o gênero e, se selecionou Cursos, escolha também a área ou o curso.');input.value='';return;}
-      trigger.disabled=true;
-      try{
-        const book=await importFile(file,format,chosenCategory);
-        selectedAudioCover=null;$('audioCoverFile').value='';
-        if(!book)return;
-        report('“'+book.name+'” foi adicionado ao catálogo. Escolha uma estante quando quiser.');
-        window.LibriaCatalogo?.rememberPosition?.();
-        location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
-      }catch(error){
-        report('Não foi possível importar: '+(error?.message||String(error)));
-      }finally{input.value='';trigger.disabled=false;}
-    });
+    input?.addEventListener('change',()=>handleImport(input,format));
   });
 })();
