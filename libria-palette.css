@@ -239,3 +239,21 @@ body.config-page{
   .player-tools .audio-skip{flex-basis:60px;min-width:60px;width:60px;height:60px;border-radius:19px!important}
   .player-tools .primary{flex-basis:74px;min-width:74px;width:74px;height:74px;min-height:74px}
 }
+
+
+/* v145 — gêneros com leitura mais clara, sem competir com o catálogo. */
+.libria-shell .libria-genre-tab{
+  color:#674b34!important;
+  font-size:14px!important;
+  font-weight:650!important;
+  letter-spacing:.08px;
+}
+.libria-shell .libria-genre-tab[aria-pressed=true]{
+  color:#402b1d!important;
+  font-weight:750!important;
+  border-bottom-color:#a87943!important;
+  background:linear-gradient(180deg,transparent 0 70%,#d8bd9860 70% 100%)!important;
+}
+.libria-shell .libria-genre-tab:not([aria-pressed=true]):hover{
+  color:#4f3524!important;
+}
