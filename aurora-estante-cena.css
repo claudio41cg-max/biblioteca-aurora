@@ -60,12 +60,28 @@
 @media(min-width:700px){.shelf-section{height:220px}}
 
 
-/* LED embutido sob a borda frontal: luz quente, difusa e independente da madeira. */
+/* LED embutido: a fonte fica discreta e a luz se espalha pela parede abaixo da prateleira. */
 .shelf-board[data-shelf-model="led-3"]{isolation:isolate}
 .shelf-board[data-shelf-model="led-3"] .shelf-led{
-  position:absolute;left:4%;right:4%;bottom:-2px;z-index:2;height:3px;
+  position:absolute;left:7%;right:7%;bottom:-1px;z-index:2;height:1px;
   border-radius:999px;pointer-events:none;
-  background:linear-gradient(90deg,#ffe9bd 0%,#fff9e9 22%,#fff1ce 50%,#fff9e9 78%,#ffe9bd 100%);
-  box-shadow:0 0 2px 1px #fff3d7,0 0 7px 3px #ffd58d,
-    0 5px 12px 4px #efb35f8c,0 11px 18px 5px #e7a34b42;
+  background:rgba(255,229,194,.48);
+  box-shadow:0 0 2px rgba(255,232,202,.42),0 1px 4px rgba(242,190,128,.22);
+}
+.shelf-board[data-shelf-model="led-3"] .shelf-led::before{
+  content:"";position:absolute;left:-5%;right:-5%;top:0;
+  height:clamp(52px,9vh,96px);pointer-events:none;
+  background:
+    linear-gradient(180deg,
+      rgba(255,224,180,.28) 0%,
+      rgba(255,216,164,.21) 20%,
+      rgba(255,204,144,.12) 49%,
+      rgba(255,192,126,.045) 78%,
+      rgba(255,192,126,0) 100%),
+    radial-gradient(ellipse at 50% 0%,
+      rgba(255,229,190,.25) 0%,
+      rgba(255,215,166,.13) 38%,
+      rgba(255,199,140,0) 82%);
+  filter:blur(8px);
+  opacity:.88;
 }
