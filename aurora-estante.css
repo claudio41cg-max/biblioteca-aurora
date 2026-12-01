@@ -100,3 +100,25 @@ input[type=file]{display:none}
 @media(max-width:550px){
   .bookrow{min-height:195px;padding-top:19px}
 }
+
+
+/* Revisão e ordenação das partes de um audiolivro antes da importação. */
+.audio-parts-dialog{width:min(92vw,480px);max-width:480px;max-height:88vh;padding:0;border:1px solid #aa8150;border-radius:14px;background:#1a2520;color:#f7e5c6;box-shadow:0 20px 60px #000d}
+.audio-parts-dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+.audio-parts-review{display:grid;gap:12px;padding:20px;max-height:88vh;overflow:auto}
+.audio-parts-review h2{margin:0;color:#f4d8ac;font:700 19px/1.25 system-ui,sans-serif}
+.audio-parts-review p{margin:0;color:#d8c3a2;font:13px/1.5 system-ui,sans-serif}
+.audio-parts-review>label{color:#f4d8ac;font:600 13px system-ui,sans-serif}
+.audio-parts-review>input{width:100%;min-width:0;box-sizing:border-box;padding:11px;border:1px solid #806747;border-radius:8px;background:#26352e;color:#fff4df;font:14px system-ui,sans-serif}
+.audio-parts-count{padding:9px 10px;border-radius:8px;background:#27362f}
+.audio-parts-list{display:grid;gap:6px;max-height:34vh;overflow:auto;margin:0;padding:0;list-style:none;counter-reset:audio-part}
+.audio-parts-list li{display:flex;align-items:center;gap:9px;padding:7px 8px;border:1px solid #554b38;border-radius:8px;background:#24332c;counter-increment:audio-part}
+.audio-parts-list li::before{content:counter(audio-part);flex:0 0 22px;color:#d9b77f;font:600 12px system-ui,sans-serif}
+.audio-part-name{flex:1;min-width:0;overflow-wrap:anywhere;color:#f3e5cf;font:12px/1.35 system-ui,sans-serif}
+.audio-part-controls{display:flex;gap:5px}
+.audio-part-controls button{width:30px;height:30px;border:1px solid #8b714b;border-radius:7px;background:#39463b;color:#f7e5c6;font:700 16px system-ui,sans-serif}
+.audio-part-controls button:disabled{opacity:.3}
+.audio-parts-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.audio-parts-actions button{padding:10px 13px;border:1px solid #8b714b;border-radius:8px;background:#344139;color:#f7e5c6;font:600 13px system-ui,sans-serif}
+.audio-parts-actions .audio-parts-confirm{background:#b58a52;border-color:#d0aa70;color:#21180f}
+@media(max-width:420px){.audio-parts-review{padding:15px}.audio-parts-review h2{font-size:17px}}
