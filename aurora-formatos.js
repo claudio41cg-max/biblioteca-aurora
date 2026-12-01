@@ -156,7 +156,8 @@
         const doc=xml(await entry(path).async('text'));
         const body=byLocal(doc,'body')||doc.documentElement;
         const illustrations=Array.from(body.getElementsByTagName('*')).filter(el=>['img','image','object'].includes(el.localName));
-        if(illustrations.length!==1||(firstPage&&body.textContent.trim().length>45))return null;
+        // Na página inicial, uma capa ilustrada pode trazer título, subtítulo e autor junto da imagem.
+        if(illustrations.length!==1||(firstPage&&body.textContent.trim().length>420))return null;
         const node=illustrations[0];
         const href=node.getAttribute('src')||node.getAttribute('href')||node.getAttribute('xlink:href')||node.getAttribute('data');
         return href?imageAt(sibling(path,href)):null;

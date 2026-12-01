@@ -56,7 +56,7 @@
       try {if(!back)back=await window.AuroraPDFCovers?.extractBack(pdf,renderImage)||'';}
       catch(error){console.warn('Não foi possível verificar a contracapa:',error);}
       const {cover,coverSource}=faces.cover?{cover:faces.cover,coverSource:'original'}:await window.AuroraPDFCovers.front(pdf,name,known?.author||author);
-      const item={id:crypto.randomUUID(),name,data,cover,coverSource,back,spine:faces.spine||'',spineAspect:faces.spineAspect||0,editionArtVersion:1,backChecked:true,
+      const item={id:crypto.randomUUID(),name,data,cover,coverSource,back,spine:faces.spine||'',spineAspect:faces.spineAspect||0,editionArtVersion:1,coverCheckedVersion:53,backChecked:true,
         total:pdf.numPages,author:known?.author||(author.length<=120?author:''),
         description:subject.length>50?subject.slice(0,2800):'',
         created:Date.now(),page:0,category:chosenCategory,

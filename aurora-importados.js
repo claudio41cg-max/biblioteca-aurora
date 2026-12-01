@@ -43,8 +43,10 @@
   const tasks=new Map();
   function needsEdition(book){
     if(!['epub','pdf','audio'].includes(book.format))return false;
+    if(book.customCover||book.coverSource==='custom')return false;
     if(book.editionArtVersion!==1)return true;
-    if(book.coverSource==='generated'&&book.format==='epub')return book.coverCheckedVersion!==52;
+    if(['epub','pdf'].includes(book.format)&&(!book.cover||book.coverSource==='generated'))
+      return book.coverCheckedVersion!==53;
     return false;
   }
   async function recoverEdition(button,book){
@@ -68,7 +70,8 @@
           art=await window.AuroraPDFCovers.edition(pdf);
           if(!stored.back&&!stored.backChecked&&!art.back)
             art.back=await window.AuroraPDFCovers.extractBack(pdf,window.AuroraPDFCovers.renderImage);
-          if(!art.cover&&!stored.cover)Object.assign(art,await window.AuroraPDFCovers.front(pdf,book.title,book.author));
+          if(!art.cover&&(!stored.cover||stored.coverSource==='generated'))
+            Object.assign(art,await window.AuroraPDFCovers.front(pdf,book.title||book.name,book.author));
         }finally{await pdf.destroy();}
       }
       if(art.cover&&!art.ratio){
@@ -91,7 +94,7 @@
         if(art.ratio&&!current.customCover)current.ratio=art.ratio;
         current.backChecked=true;
         current.editionArtVersion=1;
-        current.coverCheckedVersion=current.coverSource==='generated'&&formats.catalogCoverURL?.(book.name,book.author)?51:52;
+        current.coverCheckedVersion=['pdf','epub'].includes(current.format)?53:52;
       });
       if(!latest)return;
       const changed=book.cover!==latest.cover||book.spine!==(latest.spine||'')||book.back!==(latest.back||'');
