@@ -376,13 +376,35 @@
     tx.oncomplete=()=>db.close();tx.onerror=()=>db.close();
   }));}
   const normalizeDuplicate=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  async function inspectDuplicate({name,author='',format='pdf',data}){
-    let fingerprint='';
+  const hexDigest=bytes=>Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+  const sortAudioParts=files=>Array.from(files||[]).sort((a,b)=>
+    String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{numeric:true,sensitivity:'base'}));
+  function audioPartsTitle(filename){
+    let value=String(filename||'').replace(/\.(mp3|m4a|m4b)$/i,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+    value=value.replace(/\s+(?:parte|part|pt|cap[ií]tulo|chapter|faixa|track|audio|áudio|cd|disc|disco)\s*\d{1,3}(?:\s*(?:de|of)\s*\d{1,3})?$/i,'');
+    value=value.replace(/\s+\(?\d{1,3}\)?(?:\s*(?:de|of)\s*\d{1,3})?$/i,'');
+    return value.trim()||cleanName(filename);
+  }
+  async function audioPartsFingerprint(parts){
+    if(!window.crypto?.subtle)return '';
+    const signatures=[];
+    for(const part of parts||[]){
+      const data=part.data;
+      if(!data)continue;
+      const bytes=data instanceof ArrayBuffer?data:ArrayBuffer.isView(data)?data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength):await data.arrayBuffer();
+      const digest=await window.crypto.subtle.digest('SHA-256',bytes);
+      signatures.push([String(part.name||''),Number(part.size)||bytes.byteLength,hexDigest(digest)].join(':'));
+    }
+    if(!signatures.length)return '';
+    return 'multipart:'+hexDigest(await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(signatures.join('|'))));
+  }
+  async function inspectDuplicate({name,author='',format='pdf',data,fingerprint:providedFingerprint=''}){
+    let fingerprint=providedFingerprint||'';
     try{
-      if(window.crypto?.subtle&&data){
+      if(!fingerprint&&window.crypto?.subtle&&data){
         const bytes=data instanceof ArrayBuffer?data:ArrayBuffer.isView(data)?data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength):await data.arrayBuffer();
         const digest=await window.crypto.subtle.digest('SHA-256',bytes);
-        fingerprint=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+        fingerprint=hexDigest(digest);
       }
     }catch(error){console.warn('Não foi possível calcular a assinatura do arquivo:',error);}
     const records=await readAllRecords('books');
@@ -449,7 +471,7 @@
     tx.oncomplete=()=>{db.close();resolve(current);};
     tx.onabort=()=>{db.close();reject(tx.error);};
   }));}
-  window.AuroraFormats={updateBookArt,reclassifyCategories,restoreBookRecords,openEpub,epubChapter,epubChapterContent,audioMetadata,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
+  window.AuroraFormats={updateBookArt,reclassifyCategories,restoreBookRecords,openEpub,epubChapter,epubChapterContent,audioMetadata,audioPartsFingerprint,audioPartsTitle,sortAudioParts,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
   if(document.body?.classList.contains('epub-reader')||document.getElementById('reader')){
     const notebook=document.createElement('script');notebook.src='./aurora-reader-notes.js?v=1';notebook.async=false;document.head.append(notebook);
   }
