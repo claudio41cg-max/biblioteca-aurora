@@ -62,7 +62,12 @@
     if(url.pathname.split('/').pop()!=='index.html'||url.searchParams.get('estantes')!=='1')return;
     let saved=null;
     try{saved=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch{}
-    if(!saved||saved.type==='catalog'||typeof saved.shelfId!=='string')return;
+    if(!saved)return;
+    if(saved.type==='catalog'){
+      if(url.searchParams.get('retornoCatalogo')==='1')try{sessionStorage.removeItem(KEY);}catch{}
+      return;
+    }
+    if(typeof saved.shelfId!=='string')return;
     if((url.searchParams.get('estante')||'')!==saved.shelfId)return;
     try{sessionStorage.removeItem(KEY);}catch{}
     requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(Number(saved.x)||0,Number(saved.y)||0)));
