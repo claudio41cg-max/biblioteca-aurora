@@ -1,17 +1,19 @@
-/* Reprodutor local de MP3, M4A e M4B, com continuação por posição. */
+/* Reprodutor contínuo de audiolivros divididos em partes, com retomada global. */
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
   const audio=$('audio'),seek=$('audioSeek');
   const id=new URLSearchParams(location.search).get('livro');
   const formats=window.AuroraFormats;
-  let url='',book=null,lastSaved=0;
+  let book=null,parts=[],partIndex=0,objectURL='',lastSaved=0;
+  let pendingSeek=null,pendingAutoplay=false,playbackSpeed=1,resumeMessage='';
   const status=text=>$('audioStatus').textContent=text;
   const time=value=>{
     const seconds=Math.max(0,Math.floor(Number(value)||0));
     const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
     return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s).padStart(2,'0');
   };
+  const currentPart=()=>parts[partIndex];
   const sync=()=>{
     if(Number.isFinite(audio.duration)){
       seek.max=String(audio.duration);seek.value=String(audio.currentTime||0);
@@ -20,14 +22,37 @@
     $('elapsed').textContent=time(audio.currentTime);
     $('play').textContent=audio.paused?'▶':'Ⅱ';
     $('play').setAttribute('aria-label',audio.paused?'Reproduzir':'Pausar');
+    const part=currentPart();
+    if($('audioPart'))$('audioPart').textContent=parts.length>1
+      ?'Parte '+(partIndex+1)+' de '+parts.length+' • '+(part?.name||'Arquivo de áudio')
+      :'Arquivo de áudio';
   };
-  const save=force=>{
+  const save=(force=false,completed=false)=>{
     if(!book||(!force&&Date.now()-lastSaved<3500))return;
     lastSaved=Date.now();
     const now=Date.now();
-    formats.saveRecord('progress',{id:book.id,seconds:audio.currentTime||0,
-      percent:Number.isFinite(audio.duration)&&audio.duration?Math.floor(audio.currentTime/audio.duration*100):0,
-      lastReadAt:now,updated:now}).catch(console.warn);
+    const duration=Number.isFinite(audio.duration)?audio.duration:0;
+    const withinPart=duration>0?Math.min(1,(audio.currentTime||0)/duration):0;
+    const percent=completed?100:Math.min(99,Math.floor(((partIndex+withinPart)/Math.max(1,parts.length))*100));
+    formats.saveRecord('progress',{
+      id:book.id,seconds:audio.currentTime||0,partIndex,partsCount:parts.length,
+      percent,lastReadAt:now,updated:now
+    }).catch(console.warn);
+  };
+  const setPart=(index,{seekTo=null,autoplay=false}={})=>{
+    if(index<0||index>=parts.length)return;
+    if(objectURL)URL.revokeObjectURL(objectURL);
+    partIndex=index;
+    const part=currentPart();
+    if(!part?.data){status('A parte '+(index+1)+' não foi encontrada no armazenamento deste aparelho.');return;}
+    objectURL=URL.createObjectURL(new Blob([part.data],{type:part.mime||book.mime||'audio/mpeg'}));
+    pendingSeek=Number.isFinite(seekTo)&&seekTo>0?seekTo:null;
+    pendingAutoplay=autoplay;
+    audio.src=objectURL;
+    audio.playbackRate=playbackSpeed;
+    audio.load();
+    sync();
+    status('Preparando parte '+(index+1)+' de '+parts.length+'…');
   };
   $('play').addEventListener('click',async()=>{
     if(!audio.src)return;
@@ -36,14 +61,51 @@
   });
   $('skipBack').addEventListener('click',()=>{audio.currentTime=Math.max(0,audio.currentTime-15);sync();save(true);});
   $('skipAhead').addEventListener('click',()=>{audio.currentTime=Math.min(Number.isFinite(audio.duration)?audio.duration:Infinity,audio.currentTime+15);sync();save(true);});
-  $('speed').addEventListener('change',event=>{audio.playbackRate=Number(event.target.value);try{localStorage.setItem('aurora-audio-speed',event.target.value);}catch{}});
-  seek.addEventListener('change',event=>{if(Number.isFinite(audio.duration)){audio.currentTime=Number(event.target.value);save(true);}});
-  ['timeupdate','loadedmetadata','play','pause','ended','seeked'].forEach(event=>audio.addEventListener(event,()=>{
-    sync();if(event==='timeupdate')save(false);if(event==='pause'||event==='ended'||event==='seeked')save(true);
+  $('speed').addEventListener('change',event=>{
+    playbackSpeed=Number(event.target.value)||1;audio.playbackRate=playbackSpeed;
+    try{localStorage.setItem('aurora-audio-speed',event.target.value);}catch{}
+  });
+  seek.addEventListener('change',event=>{
+    if(Number.isFinite(audio.duration)){audio.currentTime=Number(event.target.value);save(true);}
+  });
+  audio.addEventListener('loadedmetadata',async()=>{
+    if(pendingSeek!==null&&Number.isFinite(audio.duration)){
+      audio.currentTime=Math.min(pendingSeek,Math.max(0,audio.duration-.25));
+    }
+    pendingSeek=null;
+    sync();
+    if(pendingAutoplay){
+      pendingAutoplay=false;
+      try{await audio.play();}catch{status('A próxima parte está pronta. Toque em reproduzir para continuar.');}
+    }else{
+      status(resumeMessage||(parts.length>1
+        ?'Pronto para ouvir. As partes serão reproduzidas em sequência e o progresso será salvo.'
+        :'Pronto para ouvir. Seu progresso será salvo automaticamente.'));
+      resumeMessage='';
+    }
+  });
+  ['timeupdate','play','pause','seeked'].forEach(event=>audio.addEventListener(event,()=>{
+    sync();
+    if(event==='timeupdate')save(false);
+    if(event==='pause'||event==='seeked')save(true);
   }));
-  audio.addEventListener('error',()=>status('O formato de áudio não é compatível com este navegador. Experimente um arquivo MP3.'));
+  audio.addEventListener('ended',()=>{
+    save(true);
+    if(partIndex<parts.length-1){
+      setPart(partIndex+1,{autoplay:true});
+    }else{
+      save(true,true);
+      status('Audiolivro concluído. Todas as '+parts.length+' parte(s) foram reproduzidas.');
+    }
+  });
+  audio.addEventListener('error',()=>{
+    status('Não foi possível reproduzir a parte '+(partIndex+1)+' de '+parts.length+'. Verifique se o arquivo está íntegro e em formato compatível.');
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true);});
-  window.addEventListener('pagehide',()=>{save(true);if(url)URL.revokeObjectURL(url);});
+  window.addEventListener('pagehide',()=>{
+    save(true);
+    if(objectURL)URL.revokeObjectURL(objectURL);
+  });
   (async()=>{
     try{
       if(!id)throw new Error('Nenhum audiolivro foi selecionado.');
@@ -52,17 +114,19 @@
       $('audioTitle').textContent=book.name;
       $('audioAuthor').textContent=book.author?'por '+book.author:'';
       if(book.cover){$('audioCover').src=book.cover;$('audioCover').hidden=false;$('audioPlaceholder').hidden=true;}
-      url=URL.createObjectURL(new Blob([book.data],{type:book.mime||'audio/mpeg'}));
-      audio.src=url;
-      const speed=Number(localStorage.getItem('aurora-audio-speed'))||1;
-      if(Array.from($('speed').options).some(option=>Number(option.value)===speed)){$('speed').value=String(speed);audio.playbackRate=speed;}
+      parts=Array.isArray(book.audioParts)&&book.audioParts.length
+        ?book.audioParts.filter(part=>part?.data)
+        :book.data?[{name:book.name,mime:book.mime||'audio/mpeg',data:book.data}]:[];
+      if(!parts.length)throw new Error('Os arquivos de áudio deste livro não foram encontrados.');
+      playbackSpeed=Number(localStorage.getItem('aurora-audio-speed'))||1;
+      if(Array.from($('speed').options).some(option=>Number(option.value)===playbackSpeed)){
+        $('speed').value=String(playbackSpeed);audio.playbackRate=playbackSpeed;
+      }else playbackSpeed=1;
       const saved=await formats.readRecord('progress',id).catch(()=>null);
-      audio.addEventListener('loadedmetadata',()=>{
-        if(Number.isFinite(saved?.seconds)&&saved.seconds>0&&saved.seconds<audio.duration-1){audio.currentTime=saved.seconds;status('Continuando de onde você parou: '+time(saved.seconds)+'.');}
-        else status('Pronto para ouvir. Seu progresso será salvo automaticamente.');
-        sync();
-      },{once:true});
-      audio.load();
+      const savedIndex=Math.max(0,Math.min(parts.length-1,Number(saved?.partIndex)||0));
+      const savedSeconds=Number(saved?.seconds)||0;
+      if(saved&&(savedIndex>0||savedSeconds>0))resumeMessage='Continuando na parte '+(savedIndex+1)+' de '+parts.length+', de onde você parou.';
+      setPart(savedIndex,{seekTo:savedSeconds});
     }catch(error){status('Não foi possível abrir o audiolivro: '+error.message);}
   })();
 })();

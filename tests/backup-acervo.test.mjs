@@ -15,9 +15,13 @@ test('backup contempla os dados locais e os dois stores do IndexedDB',()=>{
   assert.match(script,/localStorage\.getItem\(key\)/);
   assert.match(script,/aurora-pdf-library/);
   assert.match(script,/libria-acervo-backup/);
-  assert.ok(script.includes("dataPath='books/'+String(index+1).padStart(6,'0')+'.bin'"));
-  assert.match(script,/zip\.file\(dataPath,bytes/);
+  assert.ok(script.includes("const basePath='books/'+String(index+1).padStart(6,'0')"));
+  assert.match(script,/zip\.file\(path,bytes/);
   assert.match(script,/zip\.file\('libria-backup\.json'/);
+  assert.match(script,/Array\.isArray\(record\.audioParts\)/);
+  assert.match(script,/partDataPath/);
+  assert.match(script,/record\.audioParts=parts/);
+  assert.match(script,/\[1,version\]\.includes\(value\.version\)/);
 });
 
 test('restauração mescla dados e não apaga livros que já existem',()=>{
@@ -39,10 +43,10 @@ test('tela Configurações apresenta exportação e restauração',()=>{
 });
 
 test('configurações e backup ficam acessíveis offline depois de instalados',()=>{
-  assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=141'/);
+  assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=142'/);
   assert.match(sw,/settingsResponse/);
   assert.match(sw,/url\.pathname === settings\.pathname \? settings/);
-  assert.match(sw,/const CACHE = 'libria-v141'/);
+  assert.match(sw,/const CACHE = 'libria-v142'/);
 });
 
 new Function(script);

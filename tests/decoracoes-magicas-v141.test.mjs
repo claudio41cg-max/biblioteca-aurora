@@ -27,6 +27,6 @@ for(const [name,file,width,height] of assets){
 }
 
 assert.match(html,/aurora-nova-estante\.js\?v=19/);
-assert.match(worker,/libria-v141/);
+assert.match(worker,/libria-v142/);
 new Function(studio);
-console.log('LIBRIA v141: cinco decorações mágicas, transparência, dimensões e cache offline validados.');
+console.log('LIBRIA v142: cinco decorações mágicas, transparência, dimensões e cache offline validados.');
