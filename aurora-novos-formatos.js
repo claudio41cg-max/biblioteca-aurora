@@ -9,9 +9,112 @@
   const category=$('importCategory');
   const report=message=>{status.hidden=false;status.textContent=message;};
   let selectedAudioCover=null;
-  $('audioCoverFile')?.addEventListener('change',event=>{
+  let selectedAudioCoverData='';
+  const coverDialog=$('audioCoverLinkDialog');
+  const coverTarget=$('audioCoverTarget');
+  const coverPreview=$('audioCoverPreview');
+  const coverApply=$('audioCoverApplyButton');
+  const coverInput=$('audioCoverFile');
+
+  const coverRatio=async data=>{
+    try{
+      const image=await window.AuroraEditionArt.decode(data);
+      return image.naturalWidth&&image.naturalHeight?image.naturalWidth/image.naturalHeight:.72;
+    }catch{return .72;}
+  };
+  const clearSelectedCover=()=>{
+    selectedAudioCover=null;
+    selectedAudioCoverData='';
+    if(coverInput)coverInput.value='';
+  };
+  const closeCoverDialog=()=>{
+    if(coverDialog?.open)coverDialog.close();
+  };
+  const loadExistingAudioBooks=async()=>{
+    const records=await formats.readAllRecords('books');
+    return records.filter(book=>book?.format==='audio'&&book.id!=null)
+      .sort((a,b)=>(Number(b.created)||0)-(Number(a.created)||0));
+  };
+  const fillExistingAudioBooks=books=>{
+    coverTarget.replaceChildren();
+    for(const book of books){
+      const option=document.createElement('option');
+      option.value=String(book.id);
+      const author=book.author?' — '+book.author:'';
+      const parts=Array.isArray(book.audioParts)&&book.audioParts.length>1
+        ?' ('+book.audioParts.length+' partes)':'';
+      option.textContent=(book.name||'Audiolivro sem título')+author+parts;
+      coverTarget.append(option);
+    }
+    if(books.length)coverTarget.value=String(books[0].id);
+  };
+  const applyCoverToExisting=async()=>{
+    const id=coverTarget.value;
+    if(!id||!selectedAudioCoverData)throw new Error('Escolha um audiolivro e uma imagem de capa.');
+    coverApply.disabled=true;
+    const ratio=await coverRatio(selectedAudioCoverData);
+    const updated=await formats.updateBookArt(id,current=>{
+      if(current.format!=='audio')throw new Error('O item selecionado não é um audiolivro.');
+      current.cover=selectedAudioCoverData;
+      current.coverSource='custom';
+      current.customCover=true;
+      current.ratio=ratio;
+      current.coverCheckedVersion=52;
+      current.editionArtVersion=1;
+    });
+    if(!updated)throw new Error('O audiolivro não foi encontrado no catálogo deste aparelho.');
+    document.dispatchEvent(new CustomEvent('aurora:book-cover-changed',{
+      detail:{id:String(updated.id),cover:updated.cover,coverSource:'custom',ratio:updated.ratio}
+    }));
+    clearSelectedCover();
+    closeCoverDialog();
+    report('Capa original aplicada a “'+updated.name+'”. O áudio, as partes e o progresso foram preservados.');
+  };
+  coverApply?.addEventListener('click',async()=>{
+    try{await applyCoverToExisting();}
+    catch(error){report('Não foi possível aplicar a capa: '+(error?.message||String(error)));}
+    finally{coverApply.disabled=false;}
+  });
+  $('audioCoverUseNextButton')?.addEventListener('click',()=>{
+    closeCoverDialog();
+    report('Capa selecionada para a próxima importação. Para um audiolivro já cadastrado, escolha “Aplicar capa ao livro existente”.');
+  });
+  $('audioCoverCancelButton')?.addEventListener('click',()=>{
+    clearSelectedCover();
+    closeCoverDialog();
+    report('Seleção de capa cancelada. Nenhum audiolivro foi alterado.');
+  });
+  coverDialog?.addEventListener('cancel',()=>{
+    clearSelectedCover();
+    report('Seleção de capa cancelada. Nenhum audiolivro foi alterado.');
+  });
+  coverInput?.addEventListener('change',async event=>{
     selectedAudioCover=event.target.files?.[0]||null;
-    report(selectedAudioCover?'Capa selecionada: '+selectedAudioCover.name+'. Agora importe o EPUB ou audiolivro.':'Nenhuma capa selecionada.');
+    selectedAudioCoverData='';
+    if(!selectedAudioCover){
+      report('Nenhuma capa selecionada.');
+      return;
+    }
+    try{
+      if(!/^image\/(jpeg|png|webp)$/i.test(selectedAudioCover.type||'')){
+        throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
+      }
+      selectedAudioCoverData=await formats.blobToData(selectedAudioCover);
+      const books=await loadExistingAudioBooks();
+      if(!books.length){
+        report('Capa selecionada: '+selectedAudioCover.name+'. Ainda não há audiolivros cadastrados para vincular; você pode usá-la na próxima importação.');
+        return;
+      }
+      fillExistingAudioBooks(books);
+      coverPreview.src=selectedAudioCoverData;
+      coverPreview.alt='Prévia da capa escolhida: '+selectedAudioCover.name;
+      $('audioCoverTargetInfo').textContent=books.length+' audiolivro(s) encontrado(s) neste aparelho. A aplicação altera somente a capa.';
+      if(coverDialog?.showModal)coverDialog.showModal();
+      else report('Capa pronta. Selecione o audiolivro no diálogo para vinculá-la.');
+    }catch(error){
+      selectedAudioCoverData='';
+      report('Não foi possível preparar a capa: '+(error?.message||String(error)));
+    }
   });
   const importFile=async(file,format,chosenCategory)=>{
     if(file.size>600*1024*1024)throw new Error('Este arquivo ultrapassa 600 MB. Escolha um arquivo menor.');
