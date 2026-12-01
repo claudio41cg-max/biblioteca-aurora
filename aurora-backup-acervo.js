@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const format='libria-acervo-backup';
-  const version=1;
+  const version=2;
   const DB_NAME='aurora-pdf-library';
   const DB_VERSION=2;
   const allowed=key=>/^(aurora-|libria-|shelf-)/i.test(String(key||''))&&!['libria-active-profile-v1','libria-profiles-v1'].includes(String(key||''));
@@ -76,17 +76,29 @@
         const data=record.data;
         delete record.data;
         let dataPath=null;
-        const bytes=bytesOf(data);
-        if(bytes){
-          dataPath='books/'+String(index+1).padStart(6,'0')+'.bin';
-          zip.file(dataPath,bytes,{binary:true,compression:'STORE'});
-          totalBytes+=bytes.byteLength;
-        }else if(data instanceof Blob){
-          dataPath='books/'+String(index+1).padStart(6,'0')+'.bin';
-          zip.file(dataPath,await data.arrayBuffer(),{binary:true,compression:'STORE'});
-          totalBytes+=data.size;
-        }else if(data!==undefined&&data!==null){
-          throw new Error('O formato binário de um livro não pôde ser incluído no backup: '+(item.name||item.id));
+        const basePath='books/'+String(index+1).padStart(6,'0');
+        const writeBinary=async(path,value)=>{
+          const bytes=bytesOf(value);
+          if(bytes){zip.file(path,bytes,{binary:true,compression:'STORE'});totalBytes+=bytes.byteLength;return path;}
+          if(value instanceof Blob){zip.file(path,await value.arrayBuffer(),{binary:true,compression:'STORE'});totalBytes+=value.size;return path;}
+          if(value!==undefined&&value!==null)throw new Error('O formato binário de um livro não pôde ser incluído no backup: '+(item.name||item.id));
+          return null;
+        };
+        if(data!==undefined&&data!==null)dataPath=await writeBinary(basePath+'.bin',data);
+        if(Array.isArray(record.audioParts)){
+          const parts=[];
+          for(let partIndex=0;partIndex<record.audioParts.length;partIndex++){
+            const part=record.audioParts[partIndex]||{};
+            const partRecord={...part};
+            const partData=partRecord.data;
+            delete partRecord.data;
+            let partDataPath=partIndex===0&&dataPath?dataPath:null;
+            if(!partDataPath&&partData!==undefined&&partData!==null){
+              partDataPath=await writeBinary(basePath+'-parte-'+String(partIndex+1).padStart(3,'0')+'.bin',partData);
+            }
+            parts.push({...partRecord,dataPath:partDataPath});
+          }
+          record.audioParts=parts;
         }
         books.push({record,dataPath});
         showProgress(5+Math.round(35*(index+1)/Math.max(1,storedBooks.length)));
@@ -115,7 +127,7 @@
     }
   }
   function validateManifest(value){
-    if(!value||value.format!==format||value.version!==version||!Array.isArray(value.books)||
+    if(!value||value.format!==format||![1,version].includes(value.version)||!Array.isArray(value.books)||
       !Array.isArray(value.progress)||!Array.isArray(value.localStorage)){
       throw new Error('Este arquivo não é um backup LIBRIA - BOOK compatível.');
     }
@@ -138,11 +150,24 @@
       const restoredBooks=[];
       for(let index=0;index<manifest.books.length;index++){
         const entry=manifest.books[index],record={...entry.record};
-        if(entry.dataPath){
-          const binary=zip.file(entry.dataPath);
-          if(!binary)throw new Error('Está faltando um arquivo de livro no backup: '+entry.dataPath);
+        const readBinary=async(path)=>{
+          const binary=path&&zip.file(path);
+          if(!binary)throw new Error('Está faltando um arquivo de livro no backup: '+path);
           const bytes=await binary.async('uint8array');
-          record.data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+          return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+        };
+        if(entry.dataPath)record.data=await readBinary(entry.dataPath);
+        if(Array.isArray(record.audioParts)){
+          const parts=[];
+          for(const savedPart of record.audioParts){
+            const part={...savedPart};
+            const partPath=part.dataPath;
+            delete part.dataPath;
+            if(partPath)part.data=await readBinary(partPath);
+            parts.push(part);
+          }
+          record.audioParts=parts;
+          if(parts[0]?.data)record.data=parts[0].data;
         }
         restoredBooks.push(record);
         showProgress(Math.round(35*(index+1)/Math.max(1,manifest.books.length)));
