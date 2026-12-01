@@ -89,7 +89,7 @@
       const latest=await formats.updateBookArt(book.id,current=>{
         if(art.cover&&!current.customCover&&current.coverSource!=='custom'){
           current.cover=art.cover;current.coverSource=art.coverSource||'original';
-        }else if(fallback&&(!current.cover||current.coverSource==='generated')){
+        }else if(fallback&&(!current.cover||current.coverSource==='generated'||!current.coverSource)){
           Object.assign(current,fallback);
         }
         if(art.back&&!current.back)current.back=art.back;
