@@ -183,7 +183,8 @@ test('importações entram no catálogo e não abrem automaticamente a leitura',
   assert.ok(txt.includes("window.LibriaCatalogo?.open()"));
   assert.ok(txt.includes("window.LibriaCatalogo?.open()"));
   assert.equal(txt.includes('draw();\n      toggleMenu(false);'),false);
-  assert.ok(catalog.includes("const importedReturn=params.get('catalogo')==='1'"));\n  assert.ok(catalog.includes("const readerReturn=params.get('retornoCatalogo')==='1'"));
+  assert.ok(catalog.includes("const importedReturn=params.get('catalogo')==='1'"));
+  assert.ok(catalog.includes("const readerReturn=params.get('retornoCatalogo')==='1'"));
 });
 
 test('o retorno do leitor preserva a estante de origem e não inventa estante para livros do catálogo',()=>{
