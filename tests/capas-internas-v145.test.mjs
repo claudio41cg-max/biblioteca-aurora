@@ -13,7 +13,7 @@ const worker=read('sw.js');
 
 assert.match(imported,/book\.coverSource==='generated'/);
 assert.match(imported,/if\(!book\.cover\|\|book\.coverSource==='unknown'\)return true/);
-assert.match(imported,/!art\.cover&&\(!stored\.cover\|\|stored\.coverSource==='generated'\)/);
+assert.match(imported,/!art\.cover&&\(!stored\.cover\|\|stored\.coverSource==='generated'\|\|!stored\.coverSource\)/);
 assert.match(imported,/current\.coverCheckedVersion=\['pdf','epub'\]\.includes\(current\.format\)\?54:52/);
 assert.match(pdfImport,/coverCheckedVersion:53/);
 assert.match(formats,/firstPage&&body\.textContent\.trim\(\)\.length>420/);
