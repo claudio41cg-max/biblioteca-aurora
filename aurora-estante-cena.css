@@ -58,3 +58,14 @@
   user-select:none;-webkit-user-drag:none;filter:drop-shadow(1px 2px 2px #0006);
 }
 @media(min-width:700px){.shelf-section{height:220px}}
+
+
+/* LED embutido sob a borda frontal: luz quente, difusa e independente da madeira. */
+.shelf-board[data-shelf-model="led-3"]{isolation:isolate}
+.shelf-board[data-shelf-model="led-3"] .shelf-led{
+  position:absolute;left:4%;right:4%;bottom:-2px;z-index:2;height:3px;
+  border-radius:999px;pointer-events:none;
+  background:linear-gradient(90deg,#ffe9bd 0%,#fff9e9 22%,#fff1ce 50%,#fff9e9 78%,#ffe9bd 100%);
+  box-shadow:0 0 2px 1px #fff3d7,0 0 7px 3px #ffd58d,
+    0 5px 12px 4px #efb35f8c,0 11px 18px 5px #e7a34b42;
+}

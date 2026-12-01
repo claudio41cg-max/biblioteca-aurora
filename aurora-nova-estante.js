@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const isNew=params.get('nova')==='1';
   const DEFAULT_SHELF_ID='libria-estante-principal-v2';
-  const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',light:85,sections:1,showHelp:true,objects:[]};
+  const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',shelfModel:'classic',light:85,sections:1,showHelp:true,objects:[]};
   const makeId=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   let shelves=[];
   try{shelves=savedShelves.read();}catch{/* O aviso de gravação permanece visível no editor. */}
@@ -206,10 +206,12 @@
     // As fileiras continuam no mesmo lugar, inclusive quando já foram roladas.
     while(scene.childElementCount>state.sections)scene.lastElementChild.remove();
     for(let i=0;i<state.sections;i++){
-      const options={editable:true,selectedId:selectedObjectId};
+      const options={editable:true,selectedId:selectedObjectId,shelfModel:state.shelfModel};
       const section=scene.children[i];
-      if(section)section.querySelector('.shelf-object-layer').replaceWith(window.AuroraShelfScene.objects(state.objects,i,options));
-      else scene.append(window.AuroraShelfScene.section(state.objects,i,options));
+      if(section){
+        window.AuroraShelfScene.setModel(section,state.shelfModel);
+        section.querySelector('.shelf-object-layer').replaceWith(window.AuroraShelfScene.objects(state.objects,i,options));
+      }else scene.append(window.AuroraShelfScene.section(state.objects,i,options));
     }
     window.AuroraEstanteExemplares.render(state,scene,{editor:true});
     updateSizeControls();
@@ -315,7 +317,7 @@
     if(items){
       items.forEach(([label,value,style,themeWood,themeWallTone,themeShelfTone])=>{
         const b=document.createElement('button');b.type='button';
-        const selected=activeTool==='madeira'?state.wood===value:activeTool==='tema'?state.wall===value&&state.wood===themeWood:state.wall===value;
+        const selected=activeTool==='madeira'?state.wood===value:activeTool==='tema'?state.shelfModel!=='led-3'&&state.wall===value&&state.wood===themeWood:state.wall===value;
         b.className='tray-card material-card'+(selected?' active':'');
         b.setAttribute('aria-pressed',String(selected));
         const swatch=document.createElement('span');
@@ -334,6 +336,7 @@
           remember();
           if(activeTool==='madeira')state.wood=value;
           else{
+            if(activeTool==='tema')state.shelfModel='classic';
             state.wall=value;
             if(activeTool==='tema'&&themeWood){
               state.wood=themeWood;state.wallTone=themeWallTone||'noite';state.shelfTone=themeShelfTone||'natural';
@@ -344,6 +347,34 @@
         });
         materialRow.append(b)
       });
+      if(activeTool==='tema'){
+        const b=document.createElement('button');b.type='button';
+        const selected=state.shelfModel==='led-3';
+        b.className='tray-card material-card shelf-model-card'+(selected?' active':'');
+        b.setAttribute('aria-pressed',String(selected));
+        const swatch=document.createElement('span');
+        swatch.className='swatch shelf-model-sample';
+        swatch.setAttribute('aria-hidden','true');
+        swatch.dataset.shelfModel='led-3';
+        for(let i=0;i<3;i++){
+          const board=document.createElement('span');
+          board.className='shelf-model-sample-board';
+          swatch.append(board);
+        }
+        const title=document.createElement('strong');
+        title.textContent='LED · 3 prateleiras';
+        b.append(swatch,title);
+        b.addEventListener('click',()=>{
+          remember();
+          state.shelfModel='led-3';
+          state.sections=Math.max(3,state.sections);
+          state.wood='nogueira';
+          state.shelfTone='natural';
+          paint();renderTray();
+          notify('Estante LED com três prateleiras aplicada');
+        });
+        materialRow.append(b);
+      }
       const toneOptions=activeTool==='fundo'
         ?[['Noite','noite','#16151d'],['Azul','azul','#29448d'],['Verde','verde','#2b694d'],['Petróleo','petroleo','#28757d'],['Lilás','lilas','#71529c'],['Rosa','rosa','#c16f94'],['Âmbar','calor','#98643d']]
         :activeTool==='madeira'
@@ -374,7 +405,7 @@
   function selectTool(id){activeTool=id;renderNav();renderTray();if(id==='secao')notify('Adicione prateleiras à sua nova estante');if(id==='camadas')showLayers()}
   function showLayers(){
     const content=$('layersContent');
-    const rows=[['Fundo',labelFor(state.wall)],['Madeira',labelFor(state.wood)],['Prateleiras',String(state.sections)],['Iluminação',state.light+'%'],['Tom da parede',labelFor(state.wallTone)],['Tom do acabamento',labelFor(state.shelfTone)]];
+    const rows=[['Modelo',state.shelfModel==='led-3'?'LED · 3 prateleiras':'Padrão'],['Fundo',labelFor(state.wall)],['Madeira',labelFor(state.wood)],['Prateleiras',String(state.sections)],['Iluminação',state.light+'%'],['Tom da parede',labelFor(state.wallTone)],['Tom do acabamento',labelFor(state.shelfTone)]];
     content.innerHTML=rows.map(([a,b])=>'<div class="layer-row"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');
     const toolbar=document.createElement('div');toolbar.className='object-layer-tools';
     const selected=state.objects.find(item=>item.id===selectedObjectId);

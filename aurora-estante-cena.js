@@ -62,6 +62,22 @@
     return layer;
   }
 
+  function setModel(section, model = 'classic') {
+    const board = section?.querySelector('.shelf-board');
+    if (!board) return;
+    const enabled = model === 'led-3';
+    board.dataset.shelfModel = enabled ? 'led-3' : 'classic';
+    let led = board.querySelector('.shelf-led');
+    if (enabled && !led) {
+      led = document.createElement('span');
+      led.className = 'shelf-led';
+      led.setAttribute('aria-hidden','true');
+      board.append(led);
+    } else if (!enabled && led) {
+      led.remove();
+    }
+  }
+
   function section(items, sectionIndex, options) {
     const section = document.createElement('div');
     section.className = 'shelf-section';
@@ -70,8 +86,9 @@
     board.className = 'shelf-board';
     board.setAttribute('aria-hidden','true');
     section.append(objects(items,sectionIndex,options),board);
+    setModel(section,options?.shelfModel);
     return section;
   }
 
-  window.AuroraShelfScene = {section,objects,position,onBoard};
+  window.AuroraShelfScene = {section,objects,position,onBoard,setModel};
 })();

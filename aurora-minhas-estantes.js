@@ -5,7 +5,7 @@
   const LEGACY_DEFAULT_SHELF_ID = 'libria-estante-principal-v1';
   const DEFAULT_SHELF = Object.freeze({
     id:DEFAULT_SHELF_ID,name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',
-    wood:'nogueira',shelfTone:'natural',light:85,sections:1,objects:[],published:true
+    wood:'nogueira',shelfTone:'natural',shelfModel:'classic',light:85,sections:1,objects:[],published:true
   });
   const byId = id => document.getElementById(id);
   const canvas = byId('personalCanvas');
@@ -78,6 +78,7 @@
       canvas.dataset.wallTone = shelf.wallTone || 'noite';
       canvas.dataset.shelf = shelf.wood || 'nogueira';
       canvas.dataset.shelfTone = shelf.shelfTone || 'natural';
+      canvas.dataset.shelfModel = shelf.shelfModel || 'classic';
       const light = Math.max(.55, Math.min(1.18, (Number(shelf.light) || 85) / 85));
       canvas.style.filter = 'brightness(' + light + ')';
       canvas.querySelector('.canvas-light').style.opacity = Math.min(1, light);
@@ -85,7 +86,7 @@
       addBook.hidden = !sections || !shelf.genre;
       addBook.textContent = 'Adicionar livros';
       const objects = Array.isArray(shelf.objects) ? shelf.objects : [];
-      for (let i = 0; i < sections; i++) scene.append(window.AuroraShelfScene.section(objects, i));
+      for (let i = 0; i < sections; i++) scene.append(window.AuroraShelfScene.section(objects, i, {shelfModel:shelf.shelfModel || 'classic'}));
       addBook.disabled = !sections || !shelf.genre;
       if (!sections) {
         const link = document.createElement('a');

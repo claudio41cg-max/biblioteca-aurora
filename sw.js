@@ -1,9 +1,9 @@
-const CACHE = 'libria-v148';
-const HOME = './index.html?v=148';
-const EDITOR = './nova-estante.html?v=148';
+const CACHE = 'libria-v149';
+const HOME = './index.html?v=149';
+const EDITOR = './nova-estante.html?v=149';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=148';
+const SETTINGS = './configuracoes.html?v=149';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -22,20 +22,23 @@ function localResource(url) {
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
+  const editorURL = new URL(EDITOR, SCOPE);
   const readerURLs = [
     './meus-livros.html','./ler-epub.html','./ouvir-livro.html',
     './ler-online.html','./explorar-livros.html','./minha-biblioteca-privada.html'
   ].map(path => new URL(path, SCOPE));
-  const [response, settingsResponse, ...readerResponses] = await Promise.all([
+  const [response, settingsResponse, editorResponse, ...readerResponses] = await Promise.all([
     fetchWithTimeout(homeURL, 12000),
     fetchWithTimeout(settingsURL, 12000),
+    fetchWithTimeout(editorURL, 12000),
     ...readerURLs.map(url => fetchWithTimeout(url, 12000))
   ]);
   if (!response.ok) throw new Error('Catálogo indisponível para instalação.');
   if (!settingsResponse.ok) throw new Error('Configurações indisponíveis para instalação.');
+  if (!editorResponse.ok) throw new Error('Editor de estantes indisponível para instalação.');
   if (readerResponses.some(page => !page.ok)) throw new Error('Uma das páginas de leitura está indisponível para instalação.');
   const pageResponses = [
-    [response,homeURL],[settingsResponse,settingsURL],
+    [response,homeURL],[settingsResponse,settingsURL],[editorResponse,editorURL],
     ...readerResponses.map((page,index) => [page,readerURLs[index]])
   ];
   const resources = new Set();

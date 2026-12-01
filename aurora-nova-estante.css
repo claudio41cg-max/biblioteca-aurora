@@ -116,3 +116,25 @@ button.shelf-object:active{cursor:grabbing}
   .genre-manager-row{grid-template-columns:minmax(0,1fr) auto auto;gap:5px;padding:7px}
   .genre-manager-row button{min-width:36px;padding:6px}
 }
+
+
+/* Prévia do novo modelo de três prateleiras com iluminação inferior. */
+.tray-card .shelf-model-sample{
+  position:relative;width:72px;height:45px;overflow:hidden;
+  border:1px solid #5c4936;border-radius:9px;
+  background:radial-gradient(ellipse at 50% 100%,#705035 0%,transparent 58%),linear-gradient(145deg,#26302d,#111715 72%);
+  box-shadow:inset 0 0 12px #0009;
+}
+.shelf-model-sample-board{
+  position:absolute;left:7px;right:7px;height:5px;border-top:1px solid #e0b77e;
+  border-radius:1px;background:linear-gradient(180deg,#b17d48 0%,#70452e 55%,#38251d 100%);
+  box-shadow:0 2px 3px #000b;
+}
+.shelf-model-sample-board:nth-child(1){top:7px}
+.shelf-model-sample-board:nth-child(2){top:20px}
+.shelf-model-sample-board:nth-child(3){top:33px}
+.shelf-model-sample-board::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+  background:#fff0c8;border-radius:3px;
+  box-shadow:0 1px 5px 2px #ffd38a,0 4px 8px 2px #d99a4d80;
+}
