@@ -1,0 +1,241 @@
+/* LIBRIA v144 — paleta editorial creme, areia, marrom e dourado. */
+:root{
+  color-scheme:light;
+  --libria-cream:#f5ecdf;
+  --libria-paper:#fbf7ef;
+  --libria-sand:#e9dcc9;
+  --libria-sand-deep:#d9c5aa;
+  --libria-ink:#4c382b;
+  --libria-brown:#684a35;
+  --libria-gold:#b58a53;
+  --libria-gold-light:#d5b47e;
+  --libria-line:#d2bea1;
+}
+body.libria-shell{
+  color-scheme:light!important;
+  color:var(--libria-ink)!important;
+  background:radial-gradient(ellipse at 50% 0%,#fffaf2 0%,#f2e7d8 55%,#e7d8c4 100%)!important;
+}
+body.libria-shell.libria-catalog-view{background:#f2e8da!important}
+.libria-shell .tophead{
+  background:linear-gradient(180deg,#fbf7ef 0%,#eee2d1 100%)!important;
+  border-bottom:1px solid #cdb18b80!important;
+  box-shadow:0 3px 14px #694a2b12;
+}
+.libria-shell .libria-brand>span:first-child{color:#4a3427!important}
+.libria-shell .libria-brand-book{color:#a77b48!important}
+.libria-shell .libria-icon-button{
+  color:#63462f!important;
+  background:#eadbc7!important;
+  border:1px solid #c9ad86!important;
+  box-shadow:inset 0 1px #fff9,0 3px 8px #60442612!important;
+}
+.libria-shell .libria-icon-button:hover,
+.libria-shell .libria-icon-button[aria-expanded=true]{
+  background:#dfc9aa!important;color:#563a28!important;
+}
+.libria-shell .libria-catalog-nav{
+  background:#eee2d1!important;
+  border-bottom:1px solid #c8ad8a!important;
+  box-shadow:0 3px 9px #654a2c10;
+}
+.libria-genre-tab{color:#765f4c!important}
+.libria-genre-tab[aria-pressed=true]{
+  color:#513725!important;border-bottom-color:#b68a53!important;
+}
+.libria-go-shelves{
+  background:#e4d2bb!important;color:#694a32!important;
+  border-left-color:#c7aa83!important;
+}
+.libria-shell .libria-catalog-panel{color:#4c382b!important}
+.libria-catalog-heading h2,
+.libria-home-genre-heading h3{color:#4b3527!important}
+.libria-catalog-heading>span,
+.libria-home-genre-heading span{color:#8b735d!important}
+.libria-shell .libria-home-search input,
+.libria-shell .libria-search-field input,
+.libria-shell .libria-catalog-filters select{
+  background:#fffaf3!important;color:#4b3528!important;
+  border:1px solid #c9b18e!important;
+  box-shadow:inset 0 1px 2px #62472b0a;
+}
+.libria-shell .libria-home-search input::placeholder,
+.libria-shell .libria-search-field input::placeholder{color:#9a8874!important}
+.libria-home-search>span,
+.libria-search-field>span,
+.libria-catalog-filters label>span{color:#765a40!important}
+.libria-shell .libria-home-book{
+  background:linear-gradient(155deg,#fffaf2 0%,#f0e4d3 100%)!important;
+  border:1px solid #d0b995!important;
+  color:#4b3528!important;
+  box-shadow:inset 0 1px 0 #fff,0 5px 14px #65482a16!important;
+}
+.libria-shell .libria-home-book:hover,
+.libria-shell .libria-home-book:focus-visible{
+  background:#fffaf2!important;border-color:#b68a53!important;
+}
+.libria-home-book-title{color:#4b3528!important}
+.libria-home-book-author{color:#806b56!important}
+.libria-home-book-type{color:#9b7447!important}
+.libria-home-more{
+  color:#65452d!important;background:#ead9c2!important;border-color:#b99464!important;
+}
+.libria-home-more:hover{background:#dfc7a7!important}
+.libria-catalog-empty{color:#806c57!important}
+.libria-shell .libria-app-menu{
+  background:linear-gradient(155deg,#fffaf2,#eaddc9)!important;
+  border:1px solid #b99a70!important;
+  box-shadow:0 18px 42px #50351e30!important;
+}
+.libria-shell .libria-app-menu a,
+.libria-shell .libria-app-menu button{color:#563d2c!important}
+.libria-shell .libria-app-menu a:hover,
+.libria-shell .libria-app-menu button:hover{background:#b68a5318!important}
+.libria-shell .libria-app-menu a:first-child{border-bottom-color:#b68a5340!important}
+.libria-shell .libria-app-menu .aurora-install-button:not([hidden]){
+  background:linear-gradient(180deg,#e4c48e,#c89d67)!important;color:#382719!important;
+}
+.libria-shell .import-menu{
+  background:linear-gradient(155deg,#fffaf2 0%,#eee1cf 100%)!important;
+  border:1px solid #b99569!important;
+  box-shadow:0 16px 40px #4e321d35!important;
+  color:#4b3528!important;
+}
+.libria-shell .menu-label{color:#735338!important}
+.libria-shell .import-menu select{
+  background:#fffaf3!important;color:#4b3528!important;border-color:#c7ad88!important;
+}
+.libria-shell .import-option{
+  background:linear-gradient(145deg,#f8f0e5,#e9d9c4)!important;
+  border:1px solid #c7ad89!important;color:#563d2b!important;
+}
+.libria-shell .import-option span:first-child,
+.libria-shell .import-option span:last-child{color:#a77b48!important}
+.libria-shell .import-option:hover{
+  background:linear-gradient(145deg,#fffaf2,#e5d0b4)!important;border-color:#b68a53!important;
+}
+.libria-shell .pdf-import-status{color:#765333!important}
+.libria-shell .libria-back-catalog{
+  background:#ead9c2!important;color:#60432e!important;border-color:#b99466!important;
+}
+.libria-shell .shelf-switcher,
+.libria-shell .shelf-heading,
+.libria-shell .shelf-actions{color:#4b3528}
+.libria-shell .shelf-switcher{background:#f1e6d7!important}
+.libria-shell .shelf-heading{color:#523a2a!important}
+.libria-shell .shelf-arrow{color:#65472f!important}
+.libria-shell .shelf-actions button,
+.libria-shell .shelf-actions a{
+  border-color:#bd9b6c!important;color:#5b3e2b!important;
+}
+.libria-shell .libria-catalog-main,
+.libria-shell .libria-link-main{box-shadow:0 4px 12px #67482a20!important}
+
+/* Página Configurações — mesma família cromática da biblioteca. */
+body.config-page{
+  color-scheme:light!important;
+  background:radial-gradient(ellipse at 50% 0%,#fffaf2 0%,#f0e4d3 58%,#e6d6c1 100%)!important;
+  color:#4c382b!important;
+}
+.config-page .config-header h1{color:#4c3527!important}
+.config-page .config-header p{color:#8b7259!important}
+.config-page .config-back{
+  border-color:#c4a57b!important;background:#ead9c3!important;color:#65472f!important;
+}
+.config-page .config-label{color:#98754d!important}
+.config-page .config-card{
+  background:linear-gradient(155deg,#fffaf3,#eee2d1)!important;
+  border-color:#d0b995!important;
+  box-shadow:0 7px 20px #67482a12!important;
+}
+.config-page .config-profile label,
+.config-page .profile-manager>label,
+.config-page .profile-create-form>label{color:#5c412e!important}
+.config-page .config-icon,
+.config-page .config-option-icon{background:#e7d4ba!important;color:#966b3e!important}
+.config-page .config-name-row input,
+.config-page .profile-switch-row select,
+.config-page .config-profile select{
+  background:#fffaf3!important;color:#4b3528!important;border-color:#cbb18b!important;
+}
+.config-page .config-name-row input::placeholder{color:#a08d77!important}
+.config-page .config-note,
+.config-page .config-header p,
+.config-page .config-option-text small,
+.config-page .backup-intro p,
+.config-page .profile-manager-note{color:#88735e!important}
+.config-page .config-option{color:#523a2a!important}
+.config-page .config-option+.config-option,
+.config-page .profile-create-form{border-color:#d8c5aa!important}
+.config-page .config-option-icon{background:#eadbc6!important}
+.config-page .config-arrow,
+.config-page .config-feedback{color:#9b7042!important}
+.config-page .backup-intro strong{color:#523a2a!important}
+.config-page .backup-icon{background:#eadbc6!important;color:#966b3e!important}
+.config-page .backup-action,
+.config-page .config-save,
+.config-page .config-done{
+  background:linear-gradient(180deg,#e5c795,#cba16c)!important;
+  border-color:#b48a55!important;color:#3d2a1b!important;
+}
+.config-page .backup-restore{
+  background:linear-gradient(180deg,#f4eadb,#e5d3ba)!important;
+  border-color:#c2a47b!important;color:#5b412e!important;
+}
+.config-page .config-option:hover{background:#b58a5310!important}
+.config-page .config-option:focus-visible,
+.config-page .config-save:focus-visible,
+.config-page .config-done:focus-visible,
+.config-page .config-back:focus-visible{
+  outline:2px solid #b68a53!important;outline-offset:3px;
+}
+
+/* Audiolivro — controles de reprodução com hierarquia e acabamento premium. */
+.audio-layout{max-width:560px!important;padding:18px 22px 38px!important}
+.audio-layout h2{color:#f4e5d0!important;font-size:clamp(27px,7vw,36px)!important;line-height:1.12!important}
+.audio-layout .author{color:#d7bea0!important}
+.audio-timeline{accent-color:#d0a66f!important;cursor:pointer}
+.audio-timeline::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#d6b47f,#a9875d)}
+.audio-timeline::-webkit-slider-thumb{margin-top:-6px}
+.times{color:#ead5b7!important;font-size:14px}
+.player-tools{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(12px,4vw,22px)!important;padding:22px 0 17px!important;flex-wrap:nowrap!important;
+}
+.player-tools .audio-skip{
+  flex:0 0 66px;min-width:66px;width:66px;height:66px;padding:7px 4px!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0!important;
+  border:1px solid #a98760!important;border-radius:22px!important;
+  background:linear-gradient(155deg,#59402f,#38271d)!important;color:#f1dfc5!important;
+  box-shadow:inset 0 1px #fff2,0 6px 15px #0004!important;
+}
+.player-tools .audio-skip span{font:25px/1 Georgia,serif;color:#e2c18f}
+.player-tools .audio-skip small{margin-top:3px;font:600 10px/1 system-ui,sans-serif;letter-spacing:.3px;color:#e8d2b2}
+.player-tools .audio-skip:active{transform:translateY(1px);background:#6b4c34!important}
+.player-tools .primary{
+  flex:0 0 82px;min-width:82px;width:82px;height:82px;min-height:82px;padding:0!important;
+  display:grid;place-items:center;border:1px solid #f0d5a4!important;border-radius:27px!important;
+  background:linear-gradient(145deg,#e4c18a,#bd915a)!important;color:#352416!important;
+  font:30px/1 system-ui,sans-serif!important;
+  box-shadow:inset 0 2px #fff8,0 9px 22px #0005!important;
+}
+.player-tools .primary:active{transform:scale(.97)}
+.speed{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:7px auto 0!important;color:#ead4b4!important;font:14px Georgia,serif;
+}
+.speed select{
+  min-width:100px;padding:10px 13px!important;
+  background:#3c2a20!important;color:#f6e5cd!important;
+  border:1px solid #aa865b!important;border-radius:12px!important;
+}
+.audio-notice{
+  max-width:370px!important;margin:18px auto 0!important;
+  color:#d6bea0!important;font-size:13px!important;line-height:1.6!important;
+}
+@media(max-width:360px){
+  .audio-layout{padding-left:16px!important;padding-right:16px!important}
+  .player-tools{gap:10px!important}
+  .player-tools .audio-skip{flex-basis:60px;min-width:60px;width:60px;height:60px;border-radius:19px!important}
+  .player-tools .primary{flex-basis:74px;min-width:74px;width:74px;height:74px;min-height:74px}
+}
