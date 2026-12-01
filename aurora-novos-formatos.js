@@ -96,7 +96,9 @@
       return;
     }
     try{
-      if(!/^image\/(jpeg|png|webp)$/i.test(selectedAudioCover.type||'')){
+      const imageType=String(selectedAudioCover.type||'').toLowerCase();
+      const imageExtension=String(selectedAudioCover.name||'').split('.').pop().toLowerCase();
+      if(!/^image\/(jpeg|png|webp)$/i.test(imageType)&&!['jpg','jpeg','png','webp'].includes(imageExtension)){
         throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
       }
       selectedAudioCoverData=await formats.blobToData(selectedAudioCover);
@@ -292,7 +294,7 @@
         ?await importAudioFiles(selectedFiles,chosenCategory,title)
         :await importFile(files[0],format,chosenCategory);
       if(!book)return;
-      selectedAudioCover=null;$('audioCoverFile').value='';
+      clearSelectedCover();
       report('“'+book.name+'” foi adicionado ao catálogo como um único livro. Escolha uma estante quando quiser.');
       window.LibriaCatalogo?.rememberPosition?.();
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
