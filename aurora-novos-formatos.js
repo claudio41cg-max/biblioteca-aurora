@@ -81,8 +81,10 @@
     const suggested=selected.length>1?formats.audioPartsTitle(selected[0].name):formats.cleanName(selected[0].name);
     const name=String(titleOverride||'').trim()||(selected.length===1?(details.title||suggested):suggested)||details.title||'Audiolivro';
     const author=details.author||'';
-    const duplicateFingerprint=await formats.audioPartsFingerprint(parts);
-    const duplicate=await formats.inspectDuplicate({name,author,format:'audio',fingerprint:duplicateFingerprint});
+    const duplicateFingerprint=selected.length===1?'':await formats.audioPartsFingerprint(parts);
+    const duplicate=selected.length===1
+      ?await formats.inspectDuplicate({name,author,format:'audio',data:parts[0].data})
+      :await formats.inspectDuplicate({name,author,format:'audio',fingerprint:duplicateFingerprint});
     if(duplicate?.kind==='exact'){
       report('Este mesmo conjunto de partes já está no catálogo como “'+duplicate.existing.name+'”. Nenhuma cópia foi criada.');
       return null;
