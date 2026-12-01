@@ -104,7 +104,7 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelfEditorHtml.includes('id="genreEditDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreManagerList"'));
   assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante\.js\?v=19'));
-  assert.ok(shelfEditorHtml.includes('aurora-formatos.js?v=14'));
+  assert.ok(shelfEditorHtml.includes('aurora-formatos.js?v=15'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.rename'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.remove'));
   assert.ok(shelfEditor.includes('window.confirm('));
@@ -217,7 +217,7 @@ test('a versão de cache do protótipo não substitui o aplicativo publicado',()
   assert.ok(sw.includes('libria-reader-return.js?v=2'));
   assert.ok(sw.includes("const HOME = './index\.html\?v=142';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante\.html\?v=142';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=140'));
+  assert.ok(html.includes('./manifest.webmanifest?v=142'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{
