@@ -59,14 +59,14 @@
   }
   function restoreShelfPosition(){
     const url=currentURL();
-    if(url.pathname.split('/').pop()!=='index.html'||url.searchParams.get('estantes')!=='1')return;
+    if(url.pathname.split('/').pop()!=='index.html')return;
     let saved=null;
     try{saved=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch{}
-    if(!saved)return;
-    if(saved.type==='catalog'){
+    if(saved?.type==='catalog'){
       if(url.searchParams.get('retornoCatalogo')==='1')try{sessionStorage.removeItem(KEY);}catch{}
       return;
     }
+    if(url.searchParams.get('estantes')!=='1'||!saved)return;
     if(typeof saved.shelfId!=='string')return;
     if((url.searchParams.get('estante')||'')!==saved.shelfId)return;
     try{sessionStorage.removeItem(KEY);}catch{}
