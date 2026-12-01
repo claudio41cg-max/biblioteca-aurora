@@ -27,7 +27,7 @@ assert.match(read('aurora-audiobook.js'),/lastReadAt:now/,'Audiolivro registra a
 assert.match(read('sw.js'),/\.\/ler-epub\.html/);
 assert.match(read('sw.js'),/\.\/ouvir-livro\.html/);
 
-const context={window:{},TextDecoder,Blob,Uint8Array,ArrayBuffer,indexedDB:{}};
+const context={window:{},TextDecoder,TextEncoder,Blob,Uint8Array,ArrayBuffer,indexedDB:{},document:{body:null,getElementById:()=>null}};
 vm.runInNewContext(read('aurora-formatos.js'),context);
 const name=context.window.AuroraFormats.cleanName;
 assert.equal(name('O_Morro-dos-Ventos-Uivantes.epub'),'O Morro dos Ventos Uivantes');
