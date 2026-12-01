@@ -13,8 +13,8 @@
   <script src="./libria-reader-return.js?v=2"></script>
   <link rel="apple-touch-icon" href="./icons/aurora-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/aurora-192.png">
-  <link rel="manifest" href="./manifest.webmanifest?v=142">
-  <link rel="stylesheet" href="./aurora-estante.css?v=24">
+  <link rel="manifest" href="./manifest.webmanifest?v=143">
+  <link rel="stylesheet" href="./aurora-estante.css?v=25">
   <link rel="stylesheet" href="./aurora-livros-estante.css?v=1">
   <link rel="stylesheet" href="./aurora-avancado.css?v=5">
   <link rel="stylesheet" href="./aurora-ambiente.css?v=4">
@@ -64,7 +64,7 @@
         <input id="epubFile" type="file" accept=".epub,application/epub+zip">
         <label class="import-option" for="audioFile"><span aria-hidden="true">♫</span> Importar audiolivro (uma ou várias partes) <span aria-hidden="true">›</span></label>
         <input id="audioFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
-        <label class="import-option" for="audioCoverFile"><span aria-hidden="true">▣</span> Capa original (opcional) <span aria-hidden="true">›</span></label>
+        <label class="import-option" for="audioCoverFile"><span aria-hidden="true">▣</span> Capa original / vincular a livro existente <span aria-hidden="true">›</span></label>
         <input id="audioCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
         <p id="pdfImportStatus" class="pdf-import-status" role="status" aria-live="polite" hidden></p>
       </div>
@@ -368,11 +368,11 @@
   <script src="./aurora-artes.js?v=1" defer></script>
   <script src="./aurora-formatos.js?v=15" defer></script>
   <script src="./aurora-catalogos.js?v=11" defer></script>
-  <script src="./aurora-novos-formatos.js?v=11" defer></script>
+  <script src="./aurora-novos-formatos.js?v=12" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="./aurora-pdf-covers.js?v=2" defer></script>
   <script src="./aurora-pdf-import.js?v=11" defer></script>
-  <script src="./aurora-importados.js?v=32" defer></script>
+  <script src="./aurora-importados.js?v=33" defer></script>
   <script src="./aurora-estante-3d.js?v=6" defer></script>
   <script src="./aurora-livro-3d-loader.js?v=1" defer></script>
   <script src="./aurora-chamas.js?v=1" defer></script>
@@ -400,6 +400,21 @@
         <button type="button" id="confirmAudioParts" class="audio-parts-confirm">Importar partes</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="audioCoverLinkDialog" class="audio-cover-dialog" aria-labelledby="audioCoverLinkHeading">
+    <section class="audio-cover-review">
+      <h2 id="audioCoverLinkHeading">Aplicar capa a um audiolivro existente</h2>
+      <p>Escolha o audiolivro que já está no seu catálogo. Somente a capa será alterada; os arquivos de áudio e o progresso continuarão intactos.</p>
+      <img id="audioCoverPreview" class="audio-cover-preview" alt="Prévia da capa escolhida">
+      <label for="audioCoverTarget">Audiolivro que receberá a capa</label>
+      <select id="audioCoverTarget" aria-label="Escolha o audiolivro existente"></select>
+      <p id="audioCoverTargetInfo" class="audio-cover-target-info"></p>
+      <div class="audio-cover-actions">
+        <button type="button" id="audioCoverCancelButton">Cancelar</button>
+        <button type="button" id="audioCoverUseNextButton">Usar na próxima importação</button>
+        <button type="button" id="audioCoverApplyButton" class="audio-cover-apply">Aplicar capa</button>
+      </div>
+    </section>
   </dialog>
 </body>
 </html>

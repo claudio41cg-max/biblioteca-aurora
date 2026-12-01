@@ -24,6 +24,22 @@
     document.dispatchEvent(new CustomEvent('aurora:book-cover-updated',{detail:{id:book.id,coverSource:book.coverSource}}));
   }
 
+  document.addEventListener('aurora:book-cover-changed',event=>{
+    const detail=event.detail||{};
+    const id=String(detail.id||'');
+    if(!id||!detail.cover)return;
+    const book=window.AuroraImportedBooks?.find(item=>String(item.id)===id);
+    if(!book)return; // Se a estante ainda estiver carregando, o IndexedDB já contém a capa.
+    Object.assign(book,{
+      cover:detail.cover,
+      coverSource:detail.coverSource||'custom',
+      ratio:Number(detail.ratio)||book.ratio||.72
+    });
+    const buttons=Array.from(document.querySelectorAll('.book-spine[data-book-id]'))
+      .filter(button=>button.dataset.bookId===id);
+    for(const button of buttons)showEdition(button,book);
+  });
+
   const tasks=new Map();
   function needsEdition(book){
     if(!['epub','pdf','audio'].includes(book.format))return false;
