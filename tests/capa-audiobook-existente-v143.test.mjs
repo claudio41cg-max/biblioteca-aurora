@@ -25,7 +25,7 @@ assert.match(importer,/current\.coverCheckedVersion=52/);
 assert.match(importer,/current\.editionArtVersion=1/);
 assert.match(importer,/aurora:book-cover-changed/);
 assert.match(importer,/O áudio, as partes e o progresso foram preservados/);
-assert.match(importer,/Usar na próxima importação/);
+assert.match(index,/Usar na próxima importação/);
 assert.match(imported,/aurora:book-cover-changed/);
 assert.match(imported,/Object\.assign\(book,/);
 assert.match(imported,/showEdition\(button,book\)/);
