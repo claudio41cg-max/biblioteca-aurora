@@ -18,7 +18,10 @@ test('backup contempla os dados locais e os dois stores do IndexedDB',()=>{
   assert.ok(script.includes("dataPath='books/'+String(index+1).padStart(6,'0')+'.bin'"));
   assert.match(script,/zip\.file\(dataPath,bytes/);
   assert.match(script,/zip\.file\('libria-backup\.json'/);
-  assert.match(script,/Array\.isArray\(record\.audioParts\)/);\n  assert.match(script,/partDataPath/);\n  assert.match(script,/record\.audioParts=parts/);\n  assert.match(script,/\[1,version\]\.includes\(value\.version\)/);\n});
+  assert.match(script,/Array\.isArray\(record\.audioParts\)/);
+  assert.match(script,/partDataPath/);
+  assert.match(script,/record\.audioParts=parts/);
+  assert.match(script,/\[1,version\]\.includes\(value\.version\)/);\n});
 
 test('restauração mescla dados e não apaga livros que já existem',()=>{
   assert.match(script,/booksStore\.put\(item\)/);
