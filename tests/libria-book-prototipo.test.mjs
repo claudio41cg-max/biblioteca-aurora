@@ -103,7 +103,7 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelfEditorHtml.includes('id="genreManageDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreEditDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreManagerList"'));
-  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante\.js\?v=20'));
+  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante\.js\?v=21'));
   assert.ok(shelfEditorHtml.includes('aurora-formatos.js?v=16'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.rename'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.remove'));
