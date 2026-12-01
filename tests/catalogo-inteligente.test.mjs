@@ -80,5 +80,5 @@ test('a versão PWA e os arquivos principais estão atualizados para v144',()=>{
   assert.match(html,/libria-catalogo\.js\?v=10/);
   assert.match(html,/aurora-formatos\.js\?v=15/);
   assert.match(html,/libria-generos\.js\?v=3/);
-  assert.match(html,/libria-reader-return\.js\?v=2/);
+  assert.match(html,/libria-reader-return\.js\?v=3/);
 });
