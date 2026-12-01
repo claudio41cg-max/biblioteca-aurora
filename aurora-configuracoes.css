@@ -2,8 +2,13 @@
 .settings-trigger{position:absolute;z-index:8;top:13px;right:14px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #8d704c;border-radius:50%;background:#10231f;color:#e4c28e;text-decoration:none;box-shadow:0 4px 14px #0005}
 .settings-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .settings-trigger:focus-visible{outline:2px solid #ffdb9e;outline-offset:3px}
-.config-page{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#2a3833 0,#171b1b 48%,#111314 100%);color:#f4ead8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.config-shell{width:min(100%,760px);min-height:100vh;margin:auto;padding:calc(env(safe-area-inset-top) + 17px) 18px calc(env(safe-area-inset-bottom) + 30px)}
+/* Dimensionamento responsivo: inclui padding e bordas na largura dos componentes. */
+.config-page,
+.config-page *,
+.config-page *::before,
+.config-page *::after{box-sizing:border-box}
+.config-page{width:100%;min-height:100vh;margin:0;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#2a3833 0,#171b1b 48%,#111314 100%);color:#f4ead8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.config-shell{width:min(100%,760px);max-width:100%;box-sizing:border-box;min-height:100vh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 17px) 18px calc(env(safe-area-inset-bottom) + 30px)}
 .config-header{display:flex;align-items:center;gap:13px;margin:0 0 28px}
 .config-back{width:43px;height:43px;flex:0 0 43px;border:1px solid #414346;border-radius:50%;background:#202326;color:#f2e8d7;font-size:24px;line-height:1;text-decoration:none;display:grid;place-items:center}
 .config-header h1{font:500 27px/1.1 Georgia,"Times New Roman",serif;letter-spacing:0;margin:0;color:#f4e8d4}
