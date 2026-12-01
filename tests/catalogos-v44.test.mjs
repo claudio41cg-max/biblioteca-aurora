@@ -30,7 +30,7 @@ assert.match(css,/#library \.section-title::after\{display:none\}/);
 assert.match(html,/id="auroraCatalogOverlay"[^>]*role="dialog"[^>]*aria-modal="true"/);
 assert.match(html,/aurora-catalogos\.js\?v=11/);
 assert.match(html,/aurora-catalogos\.css\?v=6/);
-assert.match(sw,/libria-v145/);
-assert.match(sw,/const HOME = '\.\/index\.html\?v=145'/);
+assert.match(sw,/libria-v146/);
+assert.match(sw,/const HOME = '\.\/index\.html\?v=146'/);
 
 console.log('V44/V53: catálogos, capas, volumes físicos e abertura do mesmo livro confirmados.');

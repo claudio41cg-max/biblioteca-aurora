@@ -44,9 +44,12 @@
   function needsEdition(book){
     if(!['epub','pdf','audio'].includes(book.format))return false;
     if(book.customCover||book.coverSource==='custom')return false;
+    // Ausência de capa sempre exige extração, mesmo que uma versão anterior
+    // tenha marcado o arquivo como verificado antes de conseguir salvar a imagem.
+    if(!book.cover||book.coverSource==='unknown')return true;
     if(book.editionArtVersion!==1)return true;
-    if(['epub','pdf'].includes(book.format)&&(!book.cover||book.coverSource==='generated'))
-      return book.coverCheckedVersion!==53;
+    if(['epub','pdf'].includes(book.format)&&book.coverSource==='generated')
+      return book.coverCheckedVersion!==54;
     return false;
   }
   async function recoverEdition(button,book){
@@ -70,7 +73,7 @@
           art=await window.AuroraPDFCovers.edition(pdf);
           if(!stored.back&&!stored.backChecked&&!art.back)
             art.back=await window.AuroraPDFCovers.extractBack(pdf,window.AuroraPDFCovers.renderImage);
-          if(!art.cover&&(!stored.cover||stored.coverSource==='generated'))
+          if(!art.cover&&(!stored.cover||stored.coverSource==='generated'||!stored.coverSource))
             Object.assign(art,await window.AuroraPDFCovers.front(pdf,book.title||book.name,book.author));
         }finally{await pdf.destroy();}
       }
@@ -79,14 +82,14 @@
         if(panel)art.ratio=panel.naturalWidth/panel.naturalHeight;
       }
       let fallback=null;
-      if(!art.cover&&(!stored.cover||stored.coverSource==='generated')){
+      if(!art.cover&&(!stored.cover||stored.coverSource==='generated'||!stored.coverSource)){
         if(book.format==='epub')fallback=await formats.catalogCover?.(book.name,book.author);
         if(!fallback)fallback={cover:stored.cover||formats.createDigitalCover(book.title,book.author,book.format),coverSource:'generated'};
       }
       const latest=await formats.updateBookArt(book.id,current=>{
         if(art.cover&&!current.customCover&&current.coverSource!=='custom'){
           current.cover=art.cover;current.coverSource=art.coverSource||'original';
-        }else if(fallback&&(!current.cover||current.coverSource==='generated')){
+        }else if(fallback&&(!current.cover||current.coverSource==='generated'||!current.coverSource)){
           Object.assign(current,fallback);
         }
         if(art.back&&!current.back)current.back=art.back;
@@ -94,7 +97,7 @@
         if(art.ratio&&!current.customCover)current.ratio=art.ratio;
         current.backChecked=true;
         current.editionArtVersion=1;
-        current.coverCheckedVersion=['pdf','epub'].includes(current.format)?53:52;
+        current.coverCheckedVersion=['pdf','epub'].includes(current.format)?54:52;
       });
       if(!latest)return;
       const changed=book.cover!==latest.cover||book.spine!==(latest.spine||'')||book.back!==(latest.back||'');
@@ -128,6 +131,7 @@
       const imported=books.map(book=>({
         ...shelf.importedItem(book,lastPages.get(book.id)),
         format:book.format||'pdf',
+        coverSource:book.coverSource||'unknown',
         country:book.country||'',
         year:book.year||'',
         description:book.description||'',

@@ -12,9 +12,9 @@ const index=read('index.html');
 const worker=read('sw.js');
 
 assert.match(imported,/book\.coverSource==='generated'/);
-assert.match(imported,/book\.coverCheckedVersion!==53/);
-assert.match(imported,/!art\.cover&&\(!stored\.cover\|\|stored\.coverSource==='generated'\)/);
-assert.match(imported,/current\.coverCheckedVersion=\['pdf','epub'\]\.includes\(current\.format\)\?53:52/);
+assert.match(imported,/if\(!book\.cover\|\|book\.coverSource==='unknown'\)return true/);
+assert.match(imported,/!art\.cover&&\(!stored\.cover\|\|stored\.coverSource==='generated'\|\|!stored\.coverSource\)/);
+assert.match(imported,/current\.coverCheckedVersion=\['pdf','epub'\]\.includes\(current\.format\)\?54:52/);
 assert.match(pdfImport,/coverCheckedVersion:53/);
 assert.match(formats,/firstPage&&body\.textContent\.trim\(\)\.length>420/);
 assert.match(pdfCovers,/text\.length>1800/);
@@ -23,10 +23,10 @@ assert.match(palette,/font-weight:750/);
 assert.match(index,/libria-palette\.css\?v=2/);
 assert.match(index,/aurora-pdf-covers\.js\?v=3/);
 assert.match(index,/aurora-pdf-import\.js\?v=12/);
-assert.match(index,/aurora-importados\.js\?v=34/);
+assert.match(index,/aurora-importados\.js\?v=35/);
 assert.match(index,/aurora-formatos\.js\?v=16/);
-assert.match(worker,/const CACHE = 'libria-v145'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=145'/);
+assert.match(worker,/const CACHE = 'libria-v146'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=146'/);
 
 const canvas={
   width:0,height:0,
@@ -50,4 +50,4 @@ assert.equal(cover.coverSource,'original');
 assert.equal(cover.cover,'data:image/jpeg;base64,internal-cover');
 new Function(imported);
 new Function(pdfImport);
-console.log('LIBRIA v145: recuperação de capas internas PDF/EPUB, atualização de livros existentes e destaque discreto dos gêneros verificados.');
+console.log('LIBRIA v146: recuperação de capas internas PDF/EPUB, atualização de livros existentes e destaque discreto dos gêneros verificados.');
