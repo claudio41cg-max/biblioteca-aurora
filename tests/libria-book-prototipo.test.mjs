@@ -103,7 +103,7 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelfEditorHtml.includes('id="genreManageDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreEditDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreManagerList"'));
-  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante.js?v=18'));
+  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante\.js\?v=19'));
   assert.ok(shelfEditorHtml.includes('aurora-formatos.js?v=14'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.rename'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.remove'));
@@ -213,10 +213,10 @@ test('o seletor de livros preserva a rolagem da página e do catálogo aberto',(
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v140';"),true);
+  assert.equal(sw.includes("const CACHE = 'libria-v141';"),true);
   assert.ok(sw.includes('libria-reader-return.js?v=2'));
-  assert.ok(sw.includes("const HOME = './index.html?v=140';"));
-  assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=140';"));
+  assert.ok(sw.includes("const HOME = './index\.html\?v=141';"));
+  assert.ok(sw.includes("const EDITOR = './nova-estante\.html\?v=141';"));
   assert.ok(html.includes('./manifest.webmanifest?v=140'));
 });
 
