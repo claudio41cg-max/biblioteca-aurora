@@ -15,8 +15,8 @@ test('backup contempla os dados locais e os dois stores do IndexedDB',()=>{
   assert.match(script,/localStorage\.getItem\(key\)/);
   assert.match(script,/aurora-pdf-library/);
   assert.match(script,/libria-acervo-backup/);
-  assert.ok(script.includes("dataPath='books/'+String(index+1).padStart(6,'0')+'.bin'"));
-  assert.match(script,/zip\.file\(dataPath,bytes/);
+  assert.ok(script.includes("const basePath='books/'+String(index+1).padStart(6,'0')"));
+  assert.match(script,/zip\.file\(path,bytes/);
   assert.match(script,/zip\.file\('libria-backup\.json'/);
   assert.match(script,/Array\.isArray\(record\.audioParts\)/);
   assert.match(script,/partDataPath/);
