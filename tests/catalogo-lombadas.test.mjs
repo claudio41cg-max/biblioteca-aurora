@@ -63,7 +63,7 @@ test('o catálogo atualiza textura e identificação sem reconstruir o cartão d
 
 test('service worker abre a v140 e guarda os recursos do catálogo',()=>{
   const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-  assert.ok(sw.includes("const CACHE = 'libria-v140';"));
+  assert.ok(sw.includes("const CACHE = 'libria-v141';"));
   assert.ok(sw.includes("const HOME = './index.html?v=140';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante.html?v=140';"));
   assert.match(sw,/html\.matchAll/);
