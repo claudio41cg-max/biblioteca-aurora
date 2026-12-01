@@ -124,8 +124,11 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelves.includes('addBook.hidden = !sections || !shelf.genre'));
   assert.ok(shelves.includes("addBook.textContent = 'Adicionar livros'"));
   assert.ok(css.includes('#shelfSwitcher .shelf-actions #addShelfBook'));
-  assert.ok(css.includes('background:transparent!important'));
-  assert.ok(css.includes('text-decoration:underline!important'));
+  assert.ok(css.includes('min-height:44px!important'));
+  assert.ok(css.includes('padding:9px 14px!important'));
+  assert.ok(css.includes('background:linear-gradient(180deg,#fffaf2 0%,#eadbc6 100%)!important'));
+  assert.ok(css.includes('color:#4c3527!important'));
+  assert.ok(css.includes(':focus-visible'));
 });
 
 test('cada estante permite escolher livros de qualquer gênero e adicionar ou retirar',()=>{
