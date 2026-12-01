@@ -102,7 +102,7 @@
   async function front(pdf,title,author){
     const first=await pdf.getPage(1);
     const text=(await first.getTextContent()).items.map(item=>item.str||'').join(' ').trim();
-    if(text.length>800||!text){
+    if(text.length>1800||!text){
       const ops=window.pdfjsLib.OPS;
       const graphics=[ops.paintImageXObject,ops.paintInlineImageXObject,ops.paintImageMaskXObject,
         ops.constructPath,ops.shadingFill,ops.paintFormXObjectBegin];
