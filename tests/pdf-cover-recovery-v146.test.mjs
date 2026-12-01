@@ -25,7 +25,7 @@ assert.match(importer,/coverSource:book\.coverSource\|\|'unknown'/);
 assert.match(importer,/!art\.cover&&\(!stored\.cover\|\|stored\.coverSource==='generated'\|\|!stored\.coverSource\)/);
 assert.match(importer,/current\.coverCheckedVersion=\['pdf','epub'\]\.includes\(current\.format\)\?54:52/);
 assert.match(importer,/await recoverEdition\(button,book\)/);
-assert.match(importer,/window\.AuroraShelfViewer\?\.open\(button,book\)/);
+assert.ok(importer.includes('if(window.AuroraShelfViewer?.open)window.AuroraShelfViewer.open(button,book);'));
 assert.match(importer,/if\(changed&&button\.isConnected\)showEdition\(button,book\)/);
 assert.match(index,/aurora-importados\.js\?v=35/);
 assert.match(index,/manifest\.webmanifest\?v=146/);
