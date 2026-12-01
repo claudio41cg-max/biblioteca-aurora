@@ -19,11 +19,17 @@ body.libria-shell{
 body.libria-shell.libria-catalog-view{background:#f2e8da!important}
 .libria-shell .tophead{
   background:linear-gradient(180deg,#fbf7ef 0%,#eee2d1 100%)!important;
-  border-bottom:1px solid #cdb18b80!important;
-  box-shadow:0 3px 14px #694a2b12;
+  border-bottom:1px solid #b58a53!important;
+  box-shadow:0 3px 14px #694a2b1f;
 }
-.libria-shell .libria-brand>span:first-child{color:#4a3427!important}
-.libria-shell .libria-brand-book{color:#a77b48!important}
+.libria-shell .libria-brand>span:first-child{
+  color:#3f2b20!important;
+  text-shadow:0 1px 0 #fff8;
+}
+.libria-shell .libria-brand-book{
+  color:#8f622f!important;
+  text-shadow:0 1px 0 #fff8;
+}
 .libria-shell .libria-icon-button{
   color:#63462f!important;
   background:#eadbc7!important;
@@ -123,7 +129,22 @@ body.libria-shell.libria-catalog-view{background:#f2e8da!important}
 .libria-shell .shelf-actions{color:#4b3528}
 .libria-shell .shelf-switcher{background:#f1e6d7!important}
 .libria-shell .shelf-heading{color:#523a2a!important}
-.libria-shell .shelf-arrow{color:#65472f!important}
+.libria-shell .shelf-arrow{
+  color:#f2d4a6!important;
+  background:#1d302b!important;
+  border-color:#9b794f!important;
+}
+.libria-shell .shelf-arrow:disabled{
+  opacity:.72!important;
+  color:#63472f!important;
+  background:#dfd0bb!important;
+  border-color:#b99a70!important;
+}
+.libria-shell #shelfPosition{
+  color:#8a6238!important;
+  font-weight:750!important;
+  letter-spacing:.02em;
+}
 .libria-shell .shelf-actions button,
 .libria-shell .shelf-actions a{
   border-color:#bd9b6c!important;color:#5b3e2b!important;
@@ -159,6 +180,21 @@ body.config-page{
   background:#fffaf3!important;color:#4b3528!important;border-color:#cbb18b!important;
 }
 .config-page .config-name-row input::placeholder{color:#a08d77!important}
+/* Campos de preferência: branco neutro para se distinguirem dos cartões creme. */
+.config-page .config-name-row input,
+.config-page .profile-switch-row select,
+.config-page .config-profile select{
+  background:#fff!important;
+  color:#493526!important;
+  border-color:#b99b72!important;
+  box-shadow:inset 0 1px 2px #4c382b0a;
+}
+.config-page .config-name-row input:focus-visible,
+.config-page .profile-switch-row select:focus-visible,
+.config-page .config-profile select:focus-visible{
+  outline:2px solid #b58a53!important;
+  outline-offset:2px;
+}
 .config-page .config-note,
 .config-page .config-header p,
 .config-page .config-option-text small,

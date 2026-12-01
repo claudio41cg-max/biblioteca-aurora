@@ -161,12 +161,13 @@ body.libria-shell.libria-catalog-view{background:#101916}
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
-  color:#f0dfc1!important;
+  color:#60452f!important;
   box-shadow:none!important;
-  font:600 13px/1.35 system-ui,sans-serif!important;
+  font:650 13px/1.35 system-ui,sans-serif!important;
   letter-spacing:0!important;
   text-decoration:underline!important;
-  text-decoration-color:#e3c99d!important;
+  text-decoration-color:#9b6b35!important;
+  text-decoration-thickness:1.5px;
   text-underline-offset:4px;
   white-space:nowrap;
   cursor:pointer;
@@ -174,8 +175,9 @@ body.libria-shell.libria-catalog-view{background:#101916}
 #shelfSwitcher .shelf-actions #addShelfBook:hover,
 #shelfSwitcher .shelf-actions #editPersonalShelf:hover,
 #shelfSwitcher .shelf-actions #createShelf:hover{
-  color:#f7d69e!important;
+  color:#3f2b20!important;
   background:transparent!important;
+  text-decoration-color:#865a2d!important;
   filter:none;
 }
 #shelfSwitcher .shelf-actions #addShelfBook[hidden],
