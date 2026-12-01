@@ -27,7 +27,7 @@ assert.match(player,/partsCount:parts\.length/);
 assert.match(player,/formats\.saveRecord\('progress'/);
 assert.match(reader,/id="audioPart"/);
 assert.match(reader,/aurora-audiobook\.js\?v=3/);
-assert.match(worker,/const CACHE = 'libria-v142'/);
+assert.match(worker,/const CACHE = 'libria-v143'/);
 assert.match(worker,/assets\/customizador\/ampulheta-celestial\.png/);
 assert.match(css,/\.audio-parts-dialog/);
 new Function(importer);
@@ -51,4 +51,4 @@ assert.deepEqual(Array.from(sorted,item=>item.name),[
 ]);
 assert.equal(api.audioPartsTitle('A História - Parte 01.mp3'),'A História');
 assert.equal(api.audioPartsTitle('A_Historia_02.mp3'),'A Historia');
-console.log('LIBRIA v142: seleção múltipla, ordem natural, agrupamento e reprodução contínua verificados.');
+console.log('LIBRIA v143: seleção múltipla, ordem natural, agrupamento e reprodução contínua verificados.');
