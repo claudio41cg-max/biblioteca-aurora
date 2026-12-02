@@ -34,6 +34,27 @@
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   const niceTitle=title=>window.AuroraTitles?.display(title)||String(title||'Livro sem título');
   const formatName={pdf:'PDF',epub:'EPUB',txt:'TXT',audio:'Audiolivro',online:'Leitura on-line',demo:'Demonstração'};
+  const changeCoverButton=$('auroraShowChangeCover');
+  const coverFileInput=$('auroraShowCoverFile');
+  const coverDialog=$('auroraShowCoverDialog');
+  const coverPreview=$('auroraShowCoverPreview');
+  const coverInfo=$('auroraShowCoverInfo');
+  const coverApplyButton=$('auroraShowCoverApply');
+  const coverStatus=$('auroraShowCoverStatus');
+  let pendingCoverData='',pendingCoverRatio=.72;
+  const coverableFormats=new Set(['pdf','epub','audio']);
+  function resetPendingCover(){
+    pendingCoverData='';pendingCoverRatio=.72;
+    if(coverFileInput)coverFileInput.value='';
+    if(coverApplyButton)coverApplyButton.disabled=true;
+  }
+  function closeCoverDialog(){
+    if(coverDialog?.open){
+      if(typeof coverDialog.close==='function')coverDialog.close();
+      else coverDialog.removeAttribute('open');
+    }
+    resetPendingCover();
+  }
   function showBookDetails(session){
     if(!session)return;
     const book=session.book;
@@ -130,6 +151,9 @@
     session.button.style.visibility='';
     document.body.classList.remove('aurora-showcase-open');
     window.__auroraSelectedBook=null;
+    if(changeCoverButton)changeCoverButton.hidden=true;
+    if(coverStatus)coverStatus.textContent='';
+    closeCoverDialog();
     if(!fromHistory && history.state?.auroraViewerId===session.book.id)history.back();
     (session.catalogFocus?.isConnected?session.catalogFocus:session.button).focus({preventScroll:true});
   }
@@ -212,6 +236,8 @@
     const origin=button.getBoundingClientRect();
     const session={button,sourceButton,book,catalogFocus,origin:catalogOrigin||(origin.width&&origin.height?origin:{left:innerWidth/2-30,top:innerHeight/2-60,width:60,height:120}),started:false,finished:false};
     active=session;
+    if(changeCoverButton)changeCoverButton.hidden=!coverableFormats.has(book.format)||book.id==null;
+    if(coverStatus)coverStatus.textContent='';
     showcase.hidden=false;
     showcase.classList.remove('arriving','settled');
     showcase.classList.add('preparing');
@@ -270,6 +296,84 @@
     try{history.pushState({auroraViewerId:book.id},'',location.href);}catch{}
   }
 
+  changeCoverButton?.addEventListener('click',()=>{
+    if(!active||!coverableFormats.has(active.book.format)||active.coverSaving)return;
+    coverFileInput?.click();
+  });
+  coverFileInput?.addEventListener('change',async event=>{
+    const file=event.target.files?.[0];
+    if(!file||!active)return;
+    try{
+      const extension=String(file.name||'').split('.').pop().toLowerCase();
+      const accepted=/^image\/(jpeg|png|webp)$/i.test(file.type||'')||['jpg','jpeg','png','webp'].includes(extension);
+      if(!accepted)throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
+      if(file.size>15*1024*1024)throw new Error('A imagem deve ter até 15 MB.');
+      if(!window.AuroraFormats?.blobToData||!window.AuroraEditionArt?.decode)
+        throw new Error('O módulo de imagens ainda está carregando. Feche e abra o livro novamente.');
+      pendingCoverData=await window.AuroraFormats.blobToData(file);
+      const image=await window.AuroraEditionArt.decode(pendingCoverData);
+      pendingCoverRatio=image.naturalWidth&&image.naturalHeight
+        ?image.naturalWidth/image.naturalHeight:.72;
+      coverPreview.src=pendingCoverData;
+      coverPreview.alt='Prévia da nova capa: '+file.name;
+      coverInfo.textContent='A nova capa será aplicada a “'+niceTitle(active.book.title||active.book.name)+'”. O arquivo e o progresso de leitura não serão alterados.';
+      coverApplyButton.disabled=false;
+      if(coverDialog?.showModal)coverDialog.showModal();
+      else coverDialog?.setAttribute('open','');
+    }catch(error){
+      resetPendingCover();
+      if(coverStatus)coverStatus.textContent='Não foi possível preparar a capa: '+(error?.message||String(error));
+    }
+  });
+  $('auroraShowCoverCancel')?.addEventListener('click',closeCoverDialog);
+  coverDialog?.addEventListener('cancel',resetPendingCover);
+  coverApplyButton?.addEventListener('click',async()=>{
+    const session=active,data=pendingCoverData,ratio=pendingCoverRatio;
+    if(!session||!data||session.coverSaving)return;
+    session.coverSaving=true;
+    coverApplyButton.disabled=true;
+    try{
+      const formats=window.AuroraFormats;
+      const id=session.book.id,expectedFormat=session.book.format;
+      const stored=await formats.readRecord('books',id);
+      if(!stored||stored.format!==expectedFormat||!coverableFormats.has(stored.format))
+        throw new Error('Não foi possível localizar este livro no acervo do aparelho.');
+      const updated=await formats.updateBookArt(id,current=>{
+        if(current.format!==expectedFormat)return;
+        current.cover=data;
+        current.coverSource='custom';
+        current.customCover=true;
+        current.ratio=ratio;
+        current.coverCheckedVersion=current.format==='pdf'?54:52;
+        current.editionArtVersion=1;
+      });
+      if(!updated||updated.cover!==data||updated.coverSource!=='custom')
+        throw new Error('O livro mudou durante a operação. Nenhuma outra informação foi alterada.');
+      Object.assign(session.book,{
+        cover:updated.cover,coverSource:'custom',customCover:true,
+        ratio:updated.ratio,coverCheckedVersion:updated.coverCheckedVersion,
+        editionArtVersion:updated.editionArtVersion
+      });
+      window.__auroraSelectedBook={
+        ...(window.__auroraSelectedBook||{}),
+        id:String(updated.id),cover:updated.cover,coverSource:'custom',ratio:updated.ratio
+      };
+      cover.alt='Capa personalizada de '+niceTitle(session.book.title||session.book.name);
+      scene.classList.add('cover-loading');
+      cover.src=updated.cover;
+      document.dispatchEvent(new CustomEvent('aurora:book-cover-changed',{
+        detail:{id:String(updated.id),cover:updated.cover,coverSource:'custom',ratio:updated.ratio}
+      }));
+      window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
+      closeCoverDialog();
+      if(coverStatus)coverStatus.textContent='Capa atualizada. O arquivo original e o progresso de leitura foram preservados.';
+    }catch(error){
+      coverApplyButton.disabled=false;
+      if(coverStatus)coverStatus.textContent='Não foi possível aplicar a capa: '+(error?.message||String(error));
+    }finally{
+      if(active===session)session.coverSaving=false;
+    }
+  });
   cover.addEventListener('load',()=>{
     if(!active || cover.getAttribute('src')!==active.book.cover)return;
     scene.classList.remove('cover-loading');

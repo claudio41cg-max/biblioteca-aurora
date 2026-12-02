@@ -117,3 +117,52 @@ body.aurora-showcase-open{overflow:hidden}
 @media(max-height:690px){.aurora-show-scene{height:clamp(285px,47svh,400px)}.aurora-show-controls{margin:8px auto}}
 @media(max-width:350px){.aurora-show-controls{gap:8px}.aurora-show-controls button,.aurora-show-controls select{padding:8px 7px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.aurora-showcase::before,.aurora-show-controls,.aurora-show-heading,.aurora-show-description{transition:none}}
+
+.aurora-change-cover{
+  flex:none;min-height:46px;min-width:168px;margin:0 auto 8px;padding:11px 22px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  border:1px solid #b88b55;border-radius:999px;
+  background:linear-gradient(180deg,#d9b77e,#bd925d);
+  color:#2f2117;font:600 14px/1.2 system-ui,sans-serif;
+  box-shadow:0 4px 12px #5c3c2526;cursor:pointer;
+}
+.aurora-change-cover[hidden]{display:none}
+.aurora-showcase:not(.settled) .aurora-change-cover{opacity:0;pointer-events:none}
+.aurora-change-cover:focus-visible,.aurora-change-cover:hover{
+  outline:2px solid #8d633c;outline-offset:3px;filter:brightness(1.04);
+}
+.aurora-show-cover-status{
+  width:min(100%,735px);min-height:0;margin:0 auto 8px;
+  color:#745b42;text-align:center;font:12px/1.45 system-ui,sans-serif;
+}
+.aurora-show-cover-status:empty{display:none}
+.aurora-change-cover-dialog{
+  width:min(92vw,430px);max-width:430px;max-height:min(88dvh,760px);
+  padding:0;border:1px solid #b99566;border-radius:20px;
+  background:#f6ecdc;color:#4a3326;box-shadow:0 22px 70px #0008;
+}
+.aurora-change-cover-dialog::backdrop{background:#120d09b8;backdrop-filter:blur(4px)}
+.aurora-change-cover-panel{display:flex;flex-direction:column;gap:12px;padding:22px;overflow:auto}
+.aurora-change-cover-panel h2{margin:0;color:#493326;font:600 21px/1.25 system-ui,sans-serif}
+.aurora-change-cover-panel>p{margin:0;color:#735b45;font:14px/1.5 system-ui,sans-serif}
+.aurora-change-cover-preview{
+  display:block;width:auto;max-width:min(58vw,220px);height:auto;max-height:38dvh;
+  object-fit:contain;align-self:center;border-radius:5px;
+  box-shadow:0 8px 22px #2e1e1433;background:#fff;
+}
+.aurora-change-cover-info{font:13px/1.45 system-ui,sans-serif;color:#735b45}
+.aurora-change-cover-actions{display:flex;gap:10px}
+.aurora-change-cover-actions button{
+  flex:1;min-height:46px;padding:10px 12px;border:1px solid #a9875e;
+  border-radius:10px;background:#eee0cc;color:#4a3326;
+  font:600 14px system-ui,sans-serif;
+}
+.aurora-change-cover-actions #auroraShowCoverApply{
+  background:linear-gradient(180deg,#d9b77e,#bd925d);border-color:#b88b55;color:#2f2117;
+}
+.aurora-change-cover-actions button:disabled{opacity:.5}
+@media(max-width:360px){
+  .aurora-change-cover-panel{padding:17px}
+  .aurora-change-cover-panel h2{font-size:19px}
+  .aurora-change-cover-actions{gap:7px}
+}
