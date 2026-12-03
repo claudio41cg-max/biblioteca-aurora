@@ -85,8 +85,8 @@ assert.ok(sceneCss.includes('filter:brightness(var(--environment-brightness,1))'
 assert.ok(sceneCss.includes('opacity:var(--led-intensity,.7)'));
 assert.ok(sceneCss.includes('background:linear-gradient(90deg,var(--led-edge)'));
 assert.ok(sceneCss.includes('var(--led-wash-strong)'));
-assert.ok(sceneJs.includes('const ledColors = Object.freeze'));
-assert.ok(sceneJs.includes('setLighting'));
+assert.ok(sceneSource.includes('const ledColors = Object.freeze'));
+assert.ok(sceneSource.includes('setLighting'));
 for(const color of ['warm','white','green','blue','pink','lilac','orange','red','cyan','gold','violet','turquoise'])assert.ok(editorHtml.includes('data-led-color="'+color+'"'),'paleta '+color);
 assert.ok(editor.includes("ledIntensity:70"));
 assert.ok(editor.includes("ledColor:'warm'"));
