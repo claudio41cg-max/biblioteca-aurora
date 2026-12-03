@@ -162,3 +162,14 @@ button.shelf-object:active{cursor:grabbing}
 }
 .led-color-option:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 @media(max-width:360px){.led-color-picker{gap:5px}.led-color-option{min-height:56px}.led-color-option small{font-size:9px}}
+
+/* Segunda coleção de tons: paleta cromática contextual ao fundo selecionado. */
+.wall-accent-section{display:grid;gap:3px;min-width:0;padding-top:2px}
+.wall-accent-heading{padding:1px 4px;color:#c9c2b7;font:600 10px/1.3 system-ui,sans-serif;letter-spacing:.2px}
+.wall-accent-options{display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#6f5b49 #141b1b;padding:2px 2px 5px}
+.wall-accent-option{flex:0 0 54px;min-width:0;min-height:54px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #3d3f42;border-radius:11px;background:#202124;color:#eee7dc;cursor:pointer;touch-action:manipulation}
+.wall-accent-swatch{width:24px;height:24px;flex:none;border-radius:50%;background:var(--wall-accent-color);border:1px solid #ffffff70;box-shadow:inset 0 0 5px #0004,0 1px 4px #0008}
+.wall-accent-option strong{max-width:100%;font:600 9px/1.1 system-ui,sans-serif;text-align:center;white-space:normal}
+.wall-accent-option.active{border-color:#e4bd7c;background:#322b22;box-shadow:inset 0 0 0 1px #e4bd7c,0 0 0 1px #e4bd7c55}
+.wall-accent-option:focus-visible{outline:2px solid #e4bd7c;outline-offset:2px}
+@media(max-width:420px){.wall-accent-option{flex-basis:52px;min-height:52px}.wall-accent-options{gap:5px}}

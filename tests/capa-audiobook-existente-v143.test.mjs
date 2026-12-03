@@ -32,8 +32,8 @@ assert.match(imported,/showEdition\(button,book\)/);
 assert.match(formats,/function updateBookArt\(id,update\)/);
 assert.match(css,/\.audio-cover-dialog/);
 assert.match(css,/\.audio-cover-preview/);
-assert.match(worker,/const CACHE = 'libria-v155'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=155'/);
+assert.match(worker,/const CACHE = 'libria-v156'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=156'/);
 
 const block=importer.match(/const applyCoverToExisting=async\(\)=>\{([\s\S]*?)\n  \};/);
 assert.ok(block,'O fluxo de vincular capa a livro existente deve estar implementado');

@@ -18,6 +18,25 @@
     };
     for(const [name,value] of Object.entries(values))target.style.setProperty(name,String(value));
   }
+  const wallAccentPalettes = Object.freeze({
+    tijolos:[{label:'Terracota',value:'#B85C3B'},{label:'Ferrugem',value:'#8B3F2D'},{label:'Cobre',value:'#B8734D'},{label:'Areia',value:'#C7A27A'},{label:'Carvão',value:'#5B514B'},{label:'Tijolo queimado',value:'#7B3429'}],
+    ripas:[{label:'Mel',value:'#D4A373'},{label:'Caramelo',value:'#A66B42'},{label:'Mogno',value:'#75462F'},{label:'Café',value:'#593522'},{label:'Nogueira',value:'#38251D'},{label:'Madeira natural',value:'#C18A5A'}],
+    reboco:[{label:'Areia',value:'#D6C1A3'},{label:'Argila',value:'#B98569'},{label:'Taupe',value:'#8C7B70'},{label:'Cinza quente',value:'#8A827B'},{label:'Marfim',value:'#E8DDCA'},{label:'Camurça',value:'#B59A7C'}],
+    botanico:[{label:'Musgo',value:'#65764B'},{label:'Oliva',value:'#85834D'},{label:'Sálvia',value:'#9EAD8F'},{label:'Floresta',value:'#2F5540'},{label:'Folha seca',value:'#A17B4D'},{label:'Eucalipto',value:'#78978B'}],
+    rose:[{label:'Nude',value:'#D7B6A6'},{label:'Blush',value:'#D99AA8'},{label:'Rosé antigo',value:'#B97786'},{label:'Malva',value:'#9C718C'},{label:'Vinho',value:'#713E55'},{label:'Champanhe',value:'#D7C0A4'}],
+    cimento:[{label:'Concreto',value:'#92999C'},{label:'Grafite',value:'#4E555B'},{label:'Prata',value:'#B7BFC2'},{label:'Aço',value:'#6E7A82'},{label:'Cinza quente',value:'#8A8178'},{label:'Chumbo',value:'#3D444A'}],
+    boiserie:[{label:'Esmeralda',value:'#176B52'},{label:'Oliva',value:'#667447'},{label:'Verde profundo',value:'#164436'},{label:'Marfim',value:'#E8DEC9'},{label:'Ouro envelhecido',value:'#A8874D'},{label:'Jade',value:'#4D8A76'}],
+    travertino:[{label:'Bege',value:'#D7C3A1'},{label:'Areia',value:'#CBB18B'},{label:'Marfim',value:'#EAE1D0'},{label:'Taupe',value:'#A99A86'},{label:'Bronze',value:'#9B7651'},{label:'Pedra clara',value:'#D9D0C0'}],
+    linho:[{label:'Palha',value:'#DCC99F'},{label:'Champanhe',value:'#E7D3A9'},{label:'Dourado suave',value:'#C6A56B'},{label:'Bege',value:'#CBB89A'},{label:'Castanho',value:'#9A7956'},{label:'Creme',value:'#E6D9C2'}],
+    original:[{label:'Petróleo',value:'#24534D'},{label:'Jade',value:'#4E8A78'},{label:'Verde profundo',value:'#1E443D'},{label:'Ouro velho',value:'#A88A51'},{label:'Cinza esverdeado',value:'#788A80'},{label:'Musgo',value:'#64765A'}]
+  });
+  function setWallAccent(target,color){
+    if(!target?.style?.setProperty)return;
+    const match=/^#([0-9a-f]{6})$/i.exec(String(color||''));
+    const wash=match?'rgba('+parseInt(match[1].slice(0,2),16)+','+parseInt(match[1].slice(2,4),16)+','+parseInt(match[1].slice(4,6),16)+',.30)':'transparent';
+    target.style.setProperty('--aurora-wall-accent-wash',wash);
+    if(target.dataset)target.dataset.wallAccent=match?'#'+match[1].toUpperCase():'';
+  }
   const onBoard = item => item.mount === 'board' ||
     (item.mount !== 'wall' && String(item.src || '').startsWith('./assets/customizador/'));
 
@@ -107,5 +126,5 @@
     return section;
   }
 
-  window.AuroraShelfScene = {section,objects,position,onBoard,setModel,setLighting,ledColors};
+  window.AuroraShelfScene = {section,objects,position,onBoard,setModel,setLighting,ledColors,setWallAccent,wallAccentPalettes};
 })();

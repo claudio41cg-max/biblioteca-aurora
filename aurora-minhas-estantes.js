@@ -76,6 +76,9 @@
       edit.href = './nova-estante.html?id=' + encodeURIComponent(shelf.id);
       canvas.dataset.wall = shelf.wall || 'tijolos';
       canvas.dataset.wallTone = shelf.wallTone || 'noite';
+      const wallAccent=shelf.wallAccents?.[shelf.wall]||shelf.wallAccent||'';
+      window.AuroraShelfScene.setWallAccent(canvas,wallAccent);
+      window.AuroraShelfScene.setWallAccent(document.body,wallAccent);
       canvas.dataset.shelf = shelf.wood || 'nogueira';
       canvas.dataset.shelfTone = shelf.shelfTone || 'natural';
       canvas.dataset.shelfModel = shelf.shelfModel || 'classic';

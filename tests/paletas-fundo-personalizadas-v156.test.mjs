@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const sceneSource=read('aurora-estante-cena.js');
+const editor=read('aurora-nova-estante.js');
+const viewer=read('aurora-minhas-estantes.js');
+const sceneCss=read('aurora-estante-cena.css');
+const ambientCss=read('aurora-ambiente.css');
+const editorCss=read('aurora-nova-estante.css');
+const editorHtml=read('nova-estante.html');
+const home=read('index.html');
+const worker=read('sw.js');
+const manifest=JSON.parse(read('manifest.webmanifest'));
+const document={createElement:()=>({})},window={};
+vm.runInNewContext(sceneSource,{window,document,console});
+const palettes=window.AuroraShelfScene.wallAccentPalettes;
+const walls=['tijolos','ripas','reboco','botanico','rose','cimento','boiserie','travertino','linho','original'];
+for(const wall of walls){
+  assert.ok(Array.isArray(palettes[wall]),'paleta para '+wall);
+  assert.equal(palettes[wall].length,6,'seis cores para '+wall);
+  for(const option of palettes[wall]){
+    assert.match(option.value,/^#[0-9A-F]{6}$/i);
+    assert.ok(option.label);
+  }
+}
+const target={style:{values:{},setProperty(name,value){this.values[name]=String(value)}},dataset:{}};
+window.AuroraShelfScene.setWallAccent(target,'#B85C3B');
+assert.equal(target.style.values['--aurora-wall-accent-wash'],'rgba(184,92,59,.30)');
+assert.equal(target.dataset.wallAccent,'#B85C3B');
+window.AuroraShelfScene.setWallAccent(target,'');
+assert.equal(target.style.values['--aurora-wall-accent-wash'],'transparent');
+assert.equal(target.dataset.wallAccent,'');
+assert.ok(editor.includes("state.wallAccents={...(state.wallAccents||{}),[state.wall]:value}"));
+assert.ok(editor.includes("state.wallAccent=state.wallAccents?.[value]||''"));
+assert.ok(editor.includes("window.AuroraShelfScene.setWallAccent(canvas,state.wallAccent)"));
+assert.ok(editor.includes("className='wall-accent-options'"));
+assert.ok(editor.includes("Cores que combinam com este fundo"));
+assert.ok(viewer.includes("shelf.wallAccents?.[shelf.wall]||shelf.wallAccent||''"));
+assert.ok(viewer.includes("AuroraShelfScene.setWallAccent(document.body,wallAccent)"));
+assert.ok(sceneCss.includes("var(--aurora-wall-accent-wash,transparent)"));
+assert.ok(ambientCss.includes("background-blend-mode:normal,color,normal"));
+assert.ok(editorCss.includes(".wall-accent-option"));
+assert.ok(editorHtml.includes("aurora-nova-estante.css?v=14"));
+assert.ok(editorHtml.includes("aurora-nova-estante.js?v=24"));
+assert.ok(editorHtml.includes("aurora-estante-cena.css?v=8"));
+assert.ok(editorHtml.includes("aurora-estante-cena.js?v=7"));
+assert.ok(editorHtml.includes("aurora-ambiente.css?v=5"));
+assert.ok(home.includes("aurora-minhas-estantes.js?v=10"));
+assert.ok(home.includes("aurora-estante-cena.js?v=7"));
+assert.ok(home.includes("aurora-ambiente.css?v=5"));
+assert.ok(worker.includes("const CACHE = 'libria-v156'"));
+assert.ok(worker.includes("const HOME = './index.html?v=156'"));
+assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=156'"));
+assert.equal(manifest.start_url,'./index.html?v=156');
+new Function(sceneSource);new Function(editor);new Function(viewer);
+console.log('LIBRIA v156: paletas específicas por parede, seis cores por fundo, persistência individual e tonalização da textura verificadas.');

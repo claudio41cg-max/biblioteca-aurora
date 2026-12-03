@@ -17,6 +17,9 @@
   state.sections=Math.max(0,Math.min(8,Math.trunc(Number(state.sections)||0)));
   if(!Array.isArray(state.objects))state.objects=[];
   state.wall=({charcoal:'tijolos',navy:'ripas',botanical:'botanico',stone:'reboco',cream:'original'}[state.wall]||state.wall);
+  if(!state.wallAccents||typeof state.wallAccents!=='object'||Array.isArray(state.wallAccents))state.wallAccents={};
+  if(state.wallAccent&&!state.wallAccents[state.wall])state.wallAccents[state.wall]=state.wallAccent;
+  state.wallAccent=state.wallAccents[state.wall]||state.wallAccent||'';
   state.wood=({oak:'carvalho',walnut:'nogueira',mahogany:'mogno',black:'metal',white:'marmore'}[state.wood]||state.wood);
   let history=[];
   let activeTool='tema',targetSection=0,selectedObjectId=null;
@@ -206,6 +209,8 @@
     canvas.className='shelf-canvas wall wall-'+state.wall+' wood-'+state.wood;
     document.body.dataset.wall=state.wall;
     document.body.dataset.wallTone=state.wallTone;
+    window.AuroraShelfScene.setWallAccent(document.body,state.wallAccent);
+    window.AuroraShelfScene.setWallAccent(canvas,state.wallAccent);
     document.body.dataset.shelf=state.wood;
     document.body.dataset.shelfTone=state.shelfTone;
     const environmentBrightness=Math.max(.55,Math.min(1.18,state.light/85));
@@ -313,16 +318,31 @@
   function renderTray(){
     const split=activeTool==='madeira'||activeTool==='fundo';
     const same=tray.dataset.tool===activeTool;
-    const offsets=same?Array.from(tray.children,row=>row.scrollLeft):[];
+    const materialOffset=same?(tray.querySelector('.material-options')?.scrollLeft||0):0;
+    const toneOffset=same?(tray.querySelector('.tone-options')?.scrollLeft||0):0;
+    const accentOffset=same?(tray.querySelector('.wall-accent-options')?.scrollLeft||0):0;
     tray.replaceChildren();
     tray.dataset.tool=activeTool;
     tray.classList.toggle('stacked-palette',split);
     const materialRow=split?document.createElement('div'):tray;
     const toneRow=split?document.createElement('div'):tray;
+    const accentSection=activeTool==='fundo'?document.createElement('div'):null;
+    const accentRow=accentSection?document.createElement('div'):null;
     if(split){
       materialRow.className='material-options';toneRow.className='tone-options';
-      for(const [row,name] of [[materialRow,'Materiais'],[toneRow,'Tons']]){
+      for(const [row,name] of [[materialRow,'Materiais'],[toneRow,'Tons atuais']]){
         row.setAttribute('role','group');row.setAttribute('aria-label',name);tray.append(row);
+      }
+      if(accentSection){
+        accentSection.className='wall-accent-section';
+        const heading=document.createElement('strong');
+        heading.className='wall-accent-heading';
+        heading.textContent='Cores que combinam com este fundo';
+        accentRow.className='wall-accent-options';
+        accentRow.setAttribute('role','group');
+        accentRow.setAttribute('aria-label','Cores específicas do fundo selecionado');
+        accentSection.append(heading,accentRow);
+        tray.append(accentSection);
       }
     }
     const items=palettes[activeTool];
@@ -350,6 +370,7 @@
           else{
             if(activeTool==='tema')state.shelfModel='classic';
             state.wall=value;
+            state.wallAccent=state.wallAccents?.[value]||'';
             if(activeTool==='tema'&&themeWood){
               state.wood=themeWood;state.wallTone=themeWallTone||'noite';state.shelfTone=themeShelfTone||'natural';
             }
@@ -401,7 +422,29 @@
         b.addEventListener('click',()=>{remember();state[toneKey]=value;paint();renderTray();notify(activeTool==='fundo'?'Tom da parede aplicado':'Tom do material aplicado')});
         toneRow.append(b)
       });
-      if(split){materialRow.scrollLeft=offsets[0]||0;toneRow.scrollLeft=offsets[1]||0}
+      if(accentRow){
+        const choices=window.AuroraShelfScene.wallAccentPalettes[state.wall]||window.AuroraShelfScene.wallAccentPalettes.original;
+        choices.forEach(({label,value})=>{
+          const b=document.createElement('button');b.type='button';
+          b.className='wall-accent-option'+(state.wallAccent===value?' active':'');
+          b.dataset.wallAccent=value;
+          b.setAttribute('aria-label',label);
+          b.setAttribute('aria-pressed',String(state.wallAccent===value));
+          const swatch=document.createElement('span');swatch.className='wall-accent-swatch';
+          swatch.style.setProperty('--wall-accent-color',value);
+          const title=document.createElement('strong');title.textContent=label;
+          b.append(swatch,title);
+          b.addEventListener('click',()=>{
+            remember();
+            state.wallAccent=value;
+            state.wallAccents={...(state.wallAccents||{}),[state.wall]:value};
+            paint();renderTray();
+            notify('Cor '+label+' aplicada ao fundo');
+          });
+          accentRow.append(b);
+        });
+      }
+      if(split){materialRow.scrollLeft=materialOffset;toneRow.scrollLeft=toneOffset;if(accentRow)accentRow.scrollLeft=accentOffset}
     }
     else if(activeTool==='secao'){const b=document.createElement('button');b.type='button';b.className='tray-card';b.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:26px;color:#e5bb7d">＋</span><strong>Adicionar prateleira</strong>';b.addEventListener('click',()=>{remember();if(state.sections<8){state.sections++;targetSection=state.sections-1;paint();notify('Prateleira adicionada')}else notify('Limite de 8 prateleiras atingido')});tray.append(b);if(state.sections>0){const r=document.createElement('button');r.type='button';r.className='tray-card';r.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:24px;color:#df9c89">−</span><strong>Remover última</strong>';r.addEventListener('click',()=>{remember();state.sections=Math.max(0,state.sections-1);state.objects.forEach(item=>item.section=Math.min(item.section,Math.max(0,state.sections-1)));targetSection=Math.max(0,Math.min(targetSection,Math.max(0,state.sections-1)));paint();renderTray();notify('Prateleira removida')});tray.append(r)}}
     else if(activeTool==='luz'){
