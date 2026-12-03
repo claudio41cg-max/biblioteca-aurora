@@ -2,6 +2,22 @@
 (() => {
   'use strict';
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const ledColors = Object.freeze({warm:[255,209,138],white:[255,248,232],green:[74,220,116],blue:[70,158,255],pink:[255,111,176],lilac:[184,139,255],orange:[255,143,64],red:[255,75,75],cyan:[66,220,229],gold:[232,184,77],violet:[129,61,223],turquoise:[37,199,181]});
+  function setLighting(target,intensity=70,color='warm'){
+    if(!target?.style?.setProperty)return;
+    const rgb=ledColors[color]||ledColors.warm;
+    const rgba=alpha=>'rgba('+rgb.join(',')+','+alpha+')';
+    const values={
+      '--led-intensity':clamp(Number(intensity)||0,0,100)/100,
+      '--led-edge':rgba(.28),'--led-mid':rgba(.72),'--led-core':rgba(.82),
+      '--led-line-halo':rgba(.42),'--led-line-glow':rgba(.28),
+      '--led-wash-strong':rgba(.48),'--led-wash-mid':rgba(.34),
+      '--led-wash-soft':rgba(.20),'--led-wash-fade':rgba(.085),'--led-wash-end':rgba(0),
+      '--led-radial-strong':rgba(.46),'--led-radial-mid':rgba(.25),'--led-radial-end':rgba(0),
+      '--led-near-strong':rgba(.34),'--led-near-mid':rgba(.22),'--led-near-end':rgba(0)
+    };
+    for(const [name,value] of Object.entries(values))target.style.setProperty(name,String(value));
+  }
   const onBoard = item => item.mount === 'board' ||
     (item.mount !== 'wall' && String(item.src || '').startsWith('./assets/customizador/'));
 
@@ -91,5 +107,5 @@
     return section;
   }
 
-  window.AuroraShelfScene = {section,objects,position,onBoard,setModel};
+  window.AuroraShelfScene = {section,objects,position,onBoard,setModel,setLighting,ledColors};
 })();

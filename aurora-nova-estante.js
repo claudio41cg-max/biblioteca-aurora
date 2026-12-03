@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const isNew=params.get('nova')==='1';
   const DEFAULT_SHELF_ID='libria-estante-principal-v2';
-  const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',shelfModel:'classic',light:85,ledIntensity:70,sections:1,showHelp:true,objects:[]};
+  const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',shelfModel:'classic',light:85,ledIntensity:70,ledColor:'warm',sections:1,showHelp:true,objects:[]};
   const makeId=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   let shelves=[];
   try{shelves=savedShelves.read();}catch{/* O aviso de gravação permanece visível no editor. */}
@@ -192,6 +192,15 @@
     updateSizeControls();
     window.AuroraEstanteExemplares.layout();
   }).observe(scene);
+  function syncLedColorPicker(){
+    const picker=$('ledColorPicker');
+    if(!picker)return;
+    picker.querySelectorAll('button[data-led-color]').forEach(button=>{
+      const selected=button.dataset.ledColor===(state.ledColor||'warm');
+      button.classList.toggle('selected',selected);
+      button.setAttribute('aria-pressed',String(selected));
+    });
+  }
   function paint(){
     canvas.className='shelf-canvas wall wall-'+state.wall+' wood-'+state.wood;
     document.body.dataset.wall=state.wall;
@@ -200,7 +209,7 @@
     document.body.dataset.shelfTone=state.shelfTone;
     const environmentBrightness=Math.max(.55,Math.min(1.18,state.light/85));
     canvas.style.setProperty('--environment-brightness',environmentBrightness);
-    canvas.style.setProperty('--led-intensity',Math.max(0,Math.min(100,Number(state.ledIntensity??70)))/100);
+    window.AuroraShelfScene.setLighting(canvas,state.ledIntensity,state.ledColor);
     canvas.classList.toggle('has-sections',state.sections>0);
     $('shelfNameLabel').textContent=state.name;
     $('shelfSummary').textContent=state.sections+' '+(state.sections===1?'prateleira':'prateleiras')+(state.published?'':' · rascunho');
@@ -591,9 +600,17 @@
     remember();state.name=name;state.genre=genre;
     const saved=paint();$('nameDialog').close();notify(saved?'Nome e gênero salvos':$('dockStatus').textContent);
   });
-  $('editorSettingsButton').addEventListener('click',()=>{$('lightRange').value=state.light;$('ledLightRange').value=state.ledIntensity??70;$('ledLightRow').hidden=state.shelfModel!=='led-3';$('helpToggle').checked=state.showHelp;$('settingsDialog').showModal()});
+  $('editorSettingsButton').addEventListener('click',()=>{$('lightRange').value=state.light;$('ledLightRange').value=state.ledIntensity??70;$('ledLightRow').hidden=state.shelfModel!=='led-3';$('ledColorRow').hidden=state.shelfModel!=='led-3';syncLedColorPicker();$('helpToggle').checked=state.showHelp;$('settingsDialog').showModal()});
   $('lightRange').addEventListener('input',e=>{state.light=+e.target.value;paint()});
   $('ledLightRange').addEventListener('input',e=>{state.ledIntensity=+e.target.value;paint()});
+  $('ledColorPicker').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-led-color]');
+    if(!button)return;
+    remember();
+    state.ledColor=button.dataset.ledColor;
+    paint();
+    syncLedColorPicker();
+  });
   $('helpToggle').addEventListener('change',e=>{state.showHelp=e.target.checked;$('emptyHint').hidden=!state.showHelp||state.sections===0;save()});
   $('resetShelf').addEventListener('click',e=>{e.preventDefault();remember();state={...defaults,objects:[],id:shelfId,published:state.published};paint();renderTray();$('settingsDialog').close();notify('Prévia reiniciada')});
   $('importBooksButton').addEventListener('click',()=>selectTool('livro'));

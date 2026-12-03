@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="./aurora-estante-exemplares.css?v=9">
 <link rel="stylesheet" href="./aurora-estante-capa.css?v=1">
 <link rel="stylesheet" href="./aurora-ambiente.css?v=4">
-<link rel="stylesheet" href="./aurora-nova-estante.css?v=12">
-<link rel="stylesheet" href="./aurora-estante-cena.css?v=6">
+<link rel="stylesheet" href="./aurora-nova-estante.css?v=13">
+<link rel="stylesheet" href="./aurora-estante-cena.css?v=7">
 <link rel="stylesheet" href="./aurora-chamas.css?v=1">
 <link rel="stylesheet" href="./aurora-aquario.css?v=1">
 <link rel="stylesheet" href="./aurora-medidas-livro.css?v=7">
@@ -78,7 +78,24 @@
     <div class="dialog-actions"><button id="closeGenreManager" type="button">Fechar</button><button id="managerAddGenre" type="button">＋ Adicionar gênero</button></div>
   </div>
 </dialog>
-<dialog id="settingsDialog" class="aurora-dialog"><form method="dialog"><h2>Ajustes da estante</h2><label class="switch-row"><span>Brilho do ambiente</span><input id="lightRange" type="range" min="35" max="120" value="85"></label><label id="ledLightRow" class="switch-row" hidden><span>Intensidade do LED</span><input id="ledLightRange" type="range" min="0" max="100" value="70"></label><label class="switch-row"><span>Mostrar ajuda inicial</span><input id="helpToggle" type="checkbox" checked></label><div class="dialog-actions"><button value="cancel">Fechar</button><button id="resetShelf" value="default">Recomeçar</button></div></form></dialog>
+<dialog id="settingsDialog" class="aurora-dialog"><form method="dialog"><h2>Ajustes da estante</h2><label class="switch-row"><span>Brilho do ambiente</span><input id="lightRange" type="range" min="35" max="120" value="85"></label><label id="ledLightRow" class="switch-row" hidden><span>Intensidade do LED</span><input id="ledLightRange" type="range" min="0" max="100" value="70"></label>
+<div id="ledColorRow" class="led-color-row" hidden>
+  <span class="led-color-title">Cor da iluminação</span>
+  <div id="ledColorPicker" class="led-color-picker" role="group" aria-label="Escolha a cor da iluminação">
+    <button type="button" class="led-color-option" data-led-color="warm" aria-pressed="true" style="--led-swatch:#FFD18A"><span class="led-color-chip"></span><small>Quente</small></button>
+    <button type="button" class="led-color-option" data-led-color="white" aria-pressed="false" style="--led-swatch:#FFF8E8"><span class="led-color-chip"></span><small>Branca</small></button>
+    <button type="button" class="led-color-option" data-led-color="green" aria-pressed="false" style="--led-swatch:#4ADC74"><span class="led-color-chip"></span><small>Verde</small></button>
+    <button type="button" class="led-color-option" data-led-color="blue" aria-pressed="false" style="--led-swatch:#469EFF"><span class="led-color-chip"></span><small>Azul</small></button>
+    <button type="button" class="led-color-option" data-led-color="pink" aria-pressed="false" style="--led-swatch:#FF6FB0"><span class="led-color-chip"></span><small>Rosa</small></button>
+    <button type="button" class="led-color-option" data-led-color="lilac" aria-pressed="false" style="--led-swatch:#B88BFF"><span class="led-color-chip"></span><small>Lilás</small></button>
+    <button type="button" class="led-color-option" data-led-color="orange" aria-pressed="false" style="--led-swatch:#FF8F40"><span class="led-color-chip"></span><small>Laranja</small></button>
+    <button type="button" class="led-color-option" data-led-color="red" aria-pressed="false" style="--led-swatch:#FF4B4B"><span class="led-color-chip"></span><small>Vermelha</small></button>
+    <button type="button" class="led-color-option" data-led-color="cyan" aria-pressed="false" style="--led-swatch:#42DCE5"><span class="led-color-chip"></span><small>Ciano</small></button>
+    <button type="button" class="led-color-option" data-led-color="gold" aria-pressed="false" style="--led-swatch:#E8B84D"><span class="led-color-chip"></span><small>Dourada</small></button>
+    <button type="button" class="led-color-option" data-led-color="violet" aria-pressed="false" style="--led-swatch:#813DDF"><span class="led-color-chip"></span><small>Violeta</small></button>
+    <button type="button" class="led-color-option" data-led-color="turquoise" aria-pressed="false" style="--led-swatch:#25C7B5"><span class="led-color-chip"></span><small>Turquesa</small></button>
+  </div>
+</div><label class="switch-row"><span>Mostrar ajuda inicial</span><input id="helpToggle" type="checkbox" checked></label><div class="dialog-actions"><button value="cancel">Fechar</button><button id="resetShelf" value="default">Recomeçar</button></div></form></dialog>
 <dialog id="layersDialog" class="aurora-dialog"><form method="dialog"><h2>Camadas da estante</h2><div id="layersContent" class="layers-content"></div><div class="dialog-actions"><button value="cancel">Fechar</button></div></form></dialog>
 <script src="./aurora-titulos.js?v=1" defer></script>
 <script src="./aurora-sinopses.js?v=3" defer></script>
@@ -96,8 +113,8 @@
 <script src="./aurora-estantes-salvas.js?v=1" defer></script>
 <script src="./aurora-chamas.js?v=1" defer></script>
 <script src="./aurora-aquario.js?v=1" defer></script>
-<script src="./aurora-estante-cena.js?v=5" defer></script>
-<script src="./aurora-nova-estante.js?v=21" defer></script>
+<script src="./aurora-estante-cena.js?v=6" defer></script>
+<script src="./aurora-nova-estante.js?v=22" defer></script>
 <script src="./aurora-mover-exemplar.js?v=5" defer></script>
 <script src="./aurora-medidas-livro.js?v=6" defer></script>
 <script src="./aurora-ajustar-objetos.js?v=3" defer></script>

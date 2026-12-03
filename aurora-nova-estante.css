@@ -138,3 +138,27 @@ button.shelf-object:active{cursor:grabbing}
   background:#fff0c8;border-radius:3px;
   box-shadow:0 1px 5px 2px #ffd38a,0 4px 8px 2px #d99a4d80;
 }
+
+/* Seletor de cor da iluminação LED: amostras acessíveis e confortáveis ao toque. */
+#settingsDialog{max-height:min(88dvh,760px);overflow-y:auto}
+.led-color-row{display:grid;gap:9px}
+.led-color-title{font-size:14px;color:#f0e5d4}
+.led-color-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.led-color-option{
+  min-width:0;min-height:58px;padding:7px 3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  border:1px solid #44464a;border-radius:11px;background:#292b2e;color:#e9e3d9;
+  cursor:pointer;touch-action:manipulation;
+}
+.led-color-option .led-color-chip{
+  width:23px;height:23px;flex:none;border-radius:50%;
+  background:var(--led-swatch);border:1px solid #ffffff75;
+  box-shadow:0 1px 5px #0008,inset 0 0 4px #ffffff45;
+}
+.led-color-option small{font:600 10px/1.15 'DM Sans',system-ui,sans-serif;text-align:center;white-space:normal}
+.led-color-option[aria-pressed="true"]{
+  border-color:var(--gold2);background:#3a3024;
+  box-shadow:inset 0 0 0 1px var(--gold2),0 0 0 1px #d4aa6b55;
+}
+.led-color-option:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(max-width:360px){.led-color-picker{gap:5px}.led-color-option{min-height:56px}.led-color-option small{font-size:9px}}
