@@ -6,15 +6,21 @@
 }
 .shelf-canvas::before {
   content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
-  background-image:linear-gradient(180deg,#090a10a3,var(--aurora-wall-wash,#070912ad) 22%,var(--aurora-wall-wash,#070912ad) 82%,#080a10bc),linear-gradient(var(--aurora-wall-accent-wash,transparent),var(--aurora-wall-accent-wash,transparent)),var(--aurora-wall-image,none);
-  background-size:100% 100%,100% 100%,680px auto;
-  background-repeat:no-repeat,no-repeat,repeat;
-  background-position:center,center,center top;
-  background-blend-mode:normal,color,normal;
+  background-image:linear-gradient(180deg,#090a10a3,var(--aurora-wall-wash,#070912ad) 22%,var(--aurora-wall-wash,#070912ad) 82%,#080a10bc),var(--aurora-wall-image,none);
+  background-size:100% 100%,680px auto;
+  background-repeat:no-repeat,repeat;
+  background-position:center,center top;
+  background-blend-mode:normal,normal;
   filter:brightness(var(--environment-brightness,1));
 }
+.shelf-canvas::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-color:var(--aurora-wall-accent-color,transparent);
+  opacity:var(--aurora-wall-accent-opacity,0);
+  mix-blend-mode:color;
+}
 :is(body,.shelf-canvas)[data-wall="original"] .shelf-canvas::before,
-.shelf-canvas[data-wall="original"]::before { background-size:100% 100%,100% 100%,cover; }
+.shelf-canvas[data-wall="original"]::before { background-size:100% 100%,cover; }
 .shelf-canvas .canvas-light {
   position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(ellipse at 50% 18%,#ffdb9b19,transparent 55%);

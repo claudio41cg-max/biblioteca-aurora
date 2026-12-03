@@ -74,11 +74,14 @@
 
     {
       edit.href = './nova-estante.html?id=' + encodeURIComponent(shelf.id);
-      canvas.dataset.wall = shelf.wall || 'tijolos';
-      canvas.dataset.wallTone = shelf.wallTone || 'noite';
-      const wallAccent=shelf.wallAccents?.[shelf.wall]||shelf.wallAccent||'';
-      window.AuroraShelfScene.setWallAccent(canvas,wallAccent);
-      window.AuroraShelfScene.setWallAccent(document.body,wallAccent);
+      const wallId=shelf.wall||'tijolos';
+      const wallPalette=window.AuroraShelfScene.getWallPaletteSelection(shelf,wallId);
+      canvas.dataset.wall=wallId;
+      canvas.dataset.wallTone=wallPalette.mode==='tone'?wallPalette.tone:'accent';
+      document.body.dataset.wall=wallId;
+      document.body.dataset.wallTone=wallPalette.mode==='tone'?wallPalette.tone:'accent';
+      window.AuroraShelfScene.setWallAccent(canvas,wallPalette.accent);
+      window.AuroraShelfScene.setWallAccent(document.body,wallPalette.accent);
       canvas.dataset.shelf = shelf.wood || 'nogueira';
       canvas.dataset.shelfTone = shelf.shelfTone || 'natural';
       canvas.dataset.shelfModel = shelf.shelfModel || 'classic';

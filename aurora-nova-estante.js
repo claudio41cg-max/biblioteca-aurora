@@ -19,7 +19,15 @@
   state.wall=({charcoal:'tijolos',navy:'ripas',botanical:'botanico',stone:'reboco',cream:'original'}[state.wall]||state.wall);
   if(!state.wallAccents||typeof state.wallAccents!=='object'||Array.isArray(state.wallAccents))state.wallAccents={};
   if(state.wallAccent&&!state.wallAccents[state.wall])state.wallAccents[state.wall]=state.wallAccent;
-  state.wallAccent=state.wallAccents[state.wall]||state.wallAccent||'';
+  if(!state.wallTones||typeof state.wallTones!=='object'||Array.isArray(state.wallTones))state.wallTones={};
+  if(!state.wallPaletteModes||typeof state.wallPaletteModes!=='object'||Array.isArray(state.wallPaletteModes))state.wallPaletteModes={};
+  for(const wall of Object.keys(window.AuroraShelfScene.wallAccentPalettes)){
+    if(!state.wallTones[wall])state.wallTones[wall]=state.wallTone||'noite';
+    if(!state.wallPaletteModes[wall])state.wallPaletteModes[wall]=state.wallAccents[wall]?'accent':'tone';
+  }
+  const initialWallPalette=window.AuroraShelfScene.getWallPaletteSelection(state,state.wall);
+  state.wallTone=initialWallPalette.tone;
+  state.wallAccent=initialWallPalette.accent;
   state.wood=({oak:'carvalho',walnut:'nogueira',mahogany:'mogno',black:'metal',white:'marmore'}[state.wood]||state.wood);
   let history=[];
   let activeTool='tema',targetSection=0,selectedObjectId=null;
@@ -208,9 +216,12 @@
   function paint(){
     canvas.className='shelf-canvas wall wall-'+state.wall+' wood-'+state.wood;
     document.body.dataset.wall=state.wall;
-    document.body.dataset.wallTone=state.wallTone;
-    window.AuroraShelfScene.setWallAccent(document.body,state.wallAccent);
-    window.AuroraShelfScene.setWallAccent(canvas,state.wallAccent);
+    const wallPalette=window.AuroraShelfScene.getWallPaletteSelection(state,state.wall);
+    state.wallTone=wallPalette.tone;
+    state.wallAccent=wallPalette.accent;
+    document.body.dataset.wallTone=wallPalette.mode==='tone'?wallPalette.tone:'accent';
+    window.AuroraShelfScene.setWallAccent(document.body,wallPalette.accent);
+    window.AuroraShelfScene.setWallAccent(canvas,wallPalette.accent);
     document.body.dataset.shelf=state.wood;
     document.body.dataset.shelfTone=state.shelfTone;
     const environmentBrightness=Math.max(.55,Math.min(1.18,state.light/85));
@@ -371,8 +382,16 @@
             if(activeTool==='tema')state.shelfModel='classic';
             state.wall=value;
             state.wallAccent=state.wallAccents?.[value]||'';
+            const nextWallPalette=window.AuroraShelfScene.getWallPaletteSelection(state,value);
+            state.wallTone=nextWallPalette.tone;
+            state.wallAccent=nextWallPalette.accent;
             if(activeTool==='tema'&&themeWood){
-              state.wood=themeWood;state.wallTone=themeWallTone||'noite';state.shelfTone=themeShelfTone||'natural';
+              state.wood=themeWood;
+              state.wallTone=themeWallTone||'noite';
+              state.wallTones={...(state.wallTones||{}),[value]:state.wallTone};
+              state.wallPaletteModes={...(state.wallPaletteModes||{}),[value]:'tone'};
+              state.wallAccent='';
+              state.shelfTone=themeShelfTone||'natural';
             }
           }
           paint();renderTray();
@@ -413,23 +432,39 @@
         :activeTool==='madeira'
         ?[['Natural','natural','linear-gradient(130deg,#b4885e,#593b2c)'],['Escuro','noite','#16151d'],['Azul','azul','#29448d'],['Verde','verde','#2b694d'],['Lilás','lilas','#71529c'],['Rosa','rosa','#c16f94'],['Âmbar','calor','#98643d']]
         :[];
+      const activeWallPalette=activeTool==='fundo'?window.AuroraShelfScene.getWallPaletteSelection(state,state.wall):null;
       toneOptions.forEach(([label,value,color])=>{
         const b=document.createElement('button');b.type='button';
         const toneKey=activeTool==='fundo'?'wallTone':'shelfTone';
-        b.className='tray-card tone-card'+(state[toneKey]===value?' active':'');
-        b.setAttribute('aria-pressed',String(state[toneKey]===value));
+        const selected=activeTool==='fundo'
+          ?activeWallPalette.mode==='tone'&&activeWallPalette.tone===value
+          :state[toneKey]===value;
+        b.className='tray-card tone-card'+(selected?' active':'');
+        b.setAttribute('aria-pressed',String(selected));
         b.innerHTML='<span class="tone-swatch" style="--tone:'+color+'"></span><strong>'+label+'</strong>';
-        b.addEventListener('click',()=>{remember();state[toneKey]=value;paint();renderTray();notify(activeTool==='fundo'?'Tom da parede aplicado':'Tom do material aplicado')});
+        b.addEventListener('click',()=>{
+          remember();
+          if(activeTool==='fundo'){
+            state.wallTone=value;
+            state.wallTones={...(state.wallTones||{}),[state.wall]:value};
+            state.wallPaletteModes={...(state.wallPaletteModes||{}),[state.wall]:'tone'};
+            state.wallAccent='';
+          }else state[toneKey]=value;
+          paint();renderTray();
+          notify(activeTool==='fundo'?'Tom da parede aplicado':'Tom do material aplicado');
+        });
         toneRow.append(b)
       });
       if(accentRow){
         const choices=window.AuroraShelfScene.wallAccentPalettes[state.wall]||window.AuroraShelfScene.wallAccentPalettes.original;
+        const selectedWallPalette=window.AuroraShelfScene.getWallPaletteSelection(state,state.wall);
         choices.forEach(({label,value})=>{
+          const selected=selectedWallPalette.mode==='accent'&&selectedWallPalette.accent===value;
           const b=document.createElement('button');b.type='button';
-          b.className='wall-accent-option'+(state.wallAccent===value?' active':'');
+          b.className='wall-accent-option'+(selected?' active':'');
           b.dataset.wallAccent=value;
           b.setAttribute('aria-label',label);
-          b.setAttribute('aria-pressed',String(state.wallAccent===value));
+          b.setAttribute('aria-pressed',String(selected));
           const swatch=document.createElement('span');swatch.className='wall-accent-swatch';
           swatch.style.setProperty('--wall-accent-color',value);
           const title=document.createElement('strong');title.textContent=label;
@@ -438,6 +473,7 @@
             remember();
             state.wallAccent=value;
             state.wallAccents={...(state.wallAccents||{}),[state.wall]:value};
+            state.wallPaletteModes={...(state.wallPaletteModes||{}),[state.wall]:'accent'};
             paint();renderTray();
             notify('Cor '+label+' aplicada ao fundo');
           });

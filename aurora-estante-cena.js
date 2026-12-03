@@ -33,9 +33,22 @@
   function setWallAccent(target,color){
     if(!target?.style?.setProperty)return;
     const match=/^#([0-9a-f]{6})$/i.exec(String(color||''));
-    const wash=match?'rgba('+parseInt(match[1].slice(0,2),16)+','+parseInt(match[1].slice(2,4),16)+','+parseInt(match[1].slice(4,6),16)+',.30)':'transparent';
+    const hex=match?'#'+match[1].toUpperCase():'transparent';
+    const wash=match?'rgba('+parseInt(match[1].slice(0,2),16)+','+parseInt(match[1].slice(2,4),16)+','+parseInt(match[1].slice(4,6),16)+',.62)':'transparent';
     target.style.setProperty('--aurora-wall-accent-wash',wash);
+    target.style.setProperty('--aurora-wall-accent-color',hex);
+    target.style.setProperty('--aurora-wall-accent-opacity',match?'0.72':'0');
     if(target.dataset)target.dataset.wallAccent=match?'#'+match[1].toUpperCase():'';
+  }
+  function getWallPaletteSelection(shelf,wall=shelf?.wall||'tijolos'){
+    const tones=shelf?.wallTones||{};
+    const accents=shelf?.wallAccents||{};
+    const modes=shelf?.wallPaletteModes||{};
+    const accent=accents[wall]||(wall===shelf?.wall?shelf?.wallAccent:'')||'';
+    const tone=tones[wall]||(wall===shelf?.wall?shelf?.wallTone:'')||'noite';
+    const requestedMode=modes[wall]||(accent?'accent':'tone');
+    const mode=requestedMode==='accent'&&accent?'accent':'tone';
+    return {mode,tone,accent:mode==='accent'?accent:''};
   }
   const onBoard = item => item.mount === 'board' ||
     (item.mount !== 'wall' && String(item.src || '').startsWith('./assets/customizador/'));
@@ -126,5 +139,5 @@
     return section;
   }
 
-  window.AuroraShelfScene = {section,objects,position,onBoard,setModel,setLighting,ledColors,setWallAccent,wallAccentPalettes};
+  window.AuroraShelfScene = {section,objects,position,onBoard,setModel,setLighting,ledColors,setWallAccent,getWallPaletteSelection,wallAccentPalettes};
 })();
