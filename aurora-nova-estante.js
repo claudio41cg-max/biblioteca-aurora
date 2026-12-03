@@ -4,6 +4,7 @@
   const isNew=params.get('nova')==='1';
   const DEFAULT_SHELF_ID='libria-estante-principal-v2';
   const defaults={name:'Minha estante',genre:'',wall:'tijolos',wallTone:'noite',wood:'nogueira',shelfTone:'natural',theme:'',shelfModel:'classic',light:85,ledIntensity:70,ledColor:'warm',sections:1,showHelp:true,objects:[]};
+  const newShelfDefaults=isNew?{...defaults,sections:3}:defaults;
   const makeId=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   let shelves=[];
   try{shelves=savedShelves.read();}catch{/* O aviso de gravação permanece visível no editor. */}
@@ -11,7 +12,7 @@
   const found=isNew?null:requestedId?shelves.find(item=>item?.id===requestedId):shelves.at(-1);
   const shelfId=found?.id||(!isNew&&requestedId)||makeId();
   if(isNew||!requestedId)window.history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(shelfId));
-  let state={...defaults,...found,id:shelfId,published:found?.published===true};
+  let state={...newShelfDefaults,...found,id:shelfId,published:found?.published===true};
   state.genre=window.LibriaGenres?.normalizeId(state.genre)||String(state.genre||'');
   state.sections=Math.max(0,Math.min(8,Math.trunc(Number(state.sections)||0)));
   if(!Array.isArray(state.objects))state.objects=[];
@@ -612,7 +613,7 @@
     syncLedColorPicker();
   });
   $('helpToggle').addEventListener('change',e=>{state.showHelp=e.target.checked;$('emptyHint').hidden=!state.showHelp||state.sections===0;save()});
-  $('resetShelf').addEventListener('click',e=>{e.preventDefault();remember();state={...defaults,objects:[],id:shelfId,published:state.published};paint();renderTray();$('settingsDialog').close();notify('Prévia reiniciada')});
+  $('resetShelf').addEventListener('click',e=>{e.preventDefault();remember();state={...newShelfDefaults,objects:[],id:shelfId,published:state.published};paint();renderTray();$('settingsDialog').close();notify('Prévia reiniciada')});
   $('importBooksButton').addEventListener('click',()=>selectTool('livro'));
   $('finishButton').addEventListener('click',()=>finish());
   $('undoButton').addEventListener('click',()=>{if(!history.length){notify('Nada para desfazer ainda');return}state=JSON.parse(history.pop());paint();renderTray();notify('Última mudança desfeita')});
