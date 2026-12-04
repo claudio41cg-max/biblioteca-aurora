@@ -29,8 +29,8 @@ test('o leitor apresenta o destino correto conforme a origem',()=>{
 });
 
 test('o tema principal e Configurações usam a paleta creme e dourado',()=>{
-  assert.match(home,/libria-palette\.css\?v=2/);
-  assert.match(settings,/libria-palette\.css\?v=2/);
+  assert.match(home,/libria-palette\.css\?v=3/);
+  assert.match(settings,/libria-palette\.css\?v=3/);
   assert.match(palette,/--libria-cream:#f5ecdf/);
   assert.match(palette,/--libria-ink:#4c382b/);
   assert.match(palette,/body\.libria-shell/);
@@ -48,10 +48,10 @@ test('os controles do audiolivro têm hierarquia visual e alvos de toque',()=>{
   assert.match(palette,/\.speed select/);
 });
 
-test('a versão PWA e os arquivos de estilo estão em v146',()=>{
+test('a versão PWA e os arquivos de estilo estão em v160',()=>{
   assert.equal(manifest.start_url,'./index.html?v=146');
   assert.equal(manifest.theme_color,'#684a33');
-  assert.match(worker,/const CACHE = 'libria-v146'/);
+  assert.match(worker,/const CACHE = 'libria-v160'/);
   assert.match(worker,/const HOME = '\.\/index\.html\?v=146'/);
   assert.match(home,/libria-reader-return\.js\?v=3/);
   assert.match(home,/libria-catalogo\.js\?v=10/);
@@ -59,4 +59,4 @@ test('a versão PWA e os arquivos de estilo estão em v146',()=>{
   new Function(catalog);
 });
 
-console.log('LIBRIA v146: retorno contextual, paleta editorial e reprodutor premium verificados.');
+console.log('LIBRIA v160: retorno contextual, paleta editorial e reprodutor premium verificados.');
