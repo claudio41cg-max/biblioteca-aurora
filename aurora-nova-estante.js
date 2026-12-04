@@ -52,10 +52,8 @@
     {id:'velas',label:'Velas',icon:'♨'},
     {id:'decoracao',label:'Decoração',icon:'✧'},
     {id:'foto',label:'Foto',icon:'▧'},
-    {id:'luz',label:'Iluminação',icon:'✧'},
-    {id:'secao',label:'Adicionar seção',icon:'⊞'},
-    {id:'camadas',label:'Camadas',icon:'▱'},
-    {id:'livro',label:'Livro',icon:'▣'}
+    {id:'secao',label:'Adicionar prateleiras',icon:'⊞'},
+    {id:'camadas',label:'Camadas',icon:'▱'}
   ];
   const decorItems={
     flores:[
@@ -324,7 +322,7 @@
       input.addEventListener('change',()=>{const file=input.files?.[0];if(!file)return;if(file.size>900000){notify('Escolha uma imagem de até 900 KB');input.value='';return}const reader=new FileReader();reader.onload=()=>addDecor({name:file.name.replace(/\.[^.]+$/,'').slice(0,36)||'Minha foto',src:String(reader.result)});reader.onerror=()=>notify('Não foi possível abrir essa imagem');reader.readAsDataURL(file)});
       label.append(input);tray.append(label);
     }
-    if(!state.sections){const hint=document.createElement('span');hint.className='tray-help';hint.textContent='Crie uma prateleira primeiro na ferramenta “Adicionar seção”.';tray.append(hint)}
+    if(!state.sections){const hint=document.createElement('span');hint.className='tray-help';hint.textContent='Crie uma prateleira primeiro na ferramenta “Adicionar prateleiras”.';tray.append(hint)}
   }
   function renderTray(){
     const split=activeTool==='madeira'||activeTool==='fundo';
