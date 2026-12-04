@@ -53,6 +53,7 @@
     {id:'vasos',label:'Vasos',icon:'♧'},
     {id:'velas',label:'Velas',icon:'♨'},
     {id:'decoracao',label:'Decoração',icon:'✧'},
+    {id:'natal',label:'Natal',icon:'✦'},
     {id:'foto',label:'Foto',icon:'▧'},
     {id:'camadas',label:'Camadas',icon:'▱'}
   ];
@@ -84,6 +85,14 @@
       {name:'Poções mágicas',src:'./assets/customizador/pocoes-magicas.png'},
       {name:'Caldeirão mágico',src:'./assets/customizador/caldeirao-magico.png'},
       {name:'Ampulheta celestial',src:'./assets/customizador/ampulheta-celestial.png'}
+    ],
+    natal:[
+      {name:'Árvore de Natal iluminada',src:'./assets/customizador/natal-arvore.png'},
+      {name:'Papai Noel',src:'./assets/customizador/natal-papai-noel.png'},
+      {name:'Rena natalina',src:'./assets/customizador/natal-rena.png'},
+      {name:'Boneco de neve',src:'./assets/customizador/natal-boneco-de-neve.png'},
+      {name:'Presentes de Natal',src:'./assets/customizador/natal-presentes.png'},
+      {name:'Lanterna natalina',src:'./assets/customizador/natal-lanterna.png'}
     ]
   };
   const palettes={
@@ -126,13 +135,16 @@
   };
   const decorThemes=[
     {
-      id:'natalino',label:'Natalino',description:'Verde, mogno e dourado',symbol:'✦',
+      id:'natalino',label:'Natalino',description:'Árvore iluminada, Papai Noel e enfeites',symbol:'✦',
       preview:'linear-gradient(145deg,#244d38 0%,#173426 62%,#a67a3e 100%)',
       wall:'botanico',wallTone:'verde',wood:'mogno',shelfTone:'natural',
       objects:[
-        {name:'Árvore natalina',src:'./assets/customizador/arvore-natalina.svg',x:5,size:106},
-        {name:'Presentes natalinos',src:'./assets/customizador/presentes-natalinos.svg',x:40,size:100},
-        {name:'Velas douradas',src:'./assets/customizador/velas-bandeja.webp',x:75,size:90}
+        {name:'Boneco de neve',src:'./assets/customizador/natal-boneco-de-neve.png',x:3,bottom:47,size:78},
+        {name:'Papai Noel',src:'./assets/customizador/natal-papai-noel.png',x:36,bottom:47,size:78},
+        {name:'Rena natalina',src:'./assets/customizador/natal-rena.png',x:75,bottom:47,size:78},
+        {name:'Presentes de Natal',src:'./assets/customizador/natal-presentes.png',x:3,bottom:0,size:78},
+        {name:'Árvore de Natal iluminada',src:'./assets/customizador/natal-arvore.png',x:34,bottom:0,size:112},
+        {name:'Lanterna natalina',src:'./assets/customizador/natal-lanterna.png',x:75,bottom:0,size:78}
       ]
     },
     {
@@ -385,8 +397,8 @@
     state.objects=state.objects.filter(item=>!item.themePresetId);
     for(const item of preset.objects){
       state.objects.push({
-        id:makeId(),name:item.name,src:item.src,mount:'board',section:0,
-        x:item.x,bottom:0,size:item.size,rotation:0,themePresetId:preset.id
+        id:makeId(),name:item.name,src:item.src,mount:'board',section:item.section??0,
+        x:item.x,bottom:item.bottom??0,size:item.size,rotation:0,themePresetId:preset.id
       });
     }
     selectedObjectId=null;

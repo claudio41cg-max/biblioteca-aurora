@@ -1,9 +1,9 @@
-const CACHE = 'libria-v166';
-const HOME = './index.html?v=166';
-const EDITOR = './nova-estante.html?v=166';
+const CACHE = 'libria-v167';
+const HOME = './index.html?v=167';
+const EDITOR = './nova-estante.html?v=167';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=166';
+const SETTINGS = './configuracoes.html?v=167';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -64,7 +64,13 @@ async function prepareHome() {
     './assets/customizador/caldeirao-magico.png',
     './assets/customizador/ampulheta-celestial.png',
     './assets/customizador/arvore-natalina.svg',
-    './assets/customizador/presentes-natalinos.svg'
+    './assets/customizador/presentes-natalinos.svg',
+    './assets/customizador/natal-arvore.png',
+    './assets/customizador/natal-papai-noel.png',
+    './assets/customizador/natal-rena.png',
+    './assets/customizador/natal-boneco-de-neve.png',
+    './assets/customizador/natal-presentes.png',
+    './assets/customizador/natal-lanterna.png'
   ]) resources.add(new URL(asset, SCOPE).href);
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);
