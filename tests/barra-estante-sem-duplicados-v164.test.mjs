@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const editor=read('aurora-nova-estante.js');
+const html=read('nova-estante.html');
+const worker=read('sw.js');
+const manifest=JSON.parse(read('manifest.webmanifest'));
+const pkg=JSON.parse(read('package.json'));
+
+const toolsBlock=editor.match(/const tools=\[([\s\S]*?)\n  \];/)?.[1]||'';
+assert.ok(toolsBlock,'a barra inferior de ferramentas deve continuar configurada');
+assert.match(toolsBlock,/id:'foto',label:'Foto'/);
+assert.match(toolsBlock,/id:'secao',label:'Adicionar prateleiras'/);
+assert.match(toolsBlock,/id:'camadas',label:'Camadas'/);
+assert.doesNotMatch(toolsBlock,/id:'luz'|label:'Iluminação'/,'Iluminação não deve aparecer como ferramenta inferior duplicada');
+assert.doesNotMatch(toolsBlock,/id:'livro'|label:'Livro'/,'Livro não deve aparecer como ferramenta inferior duplicada');
+assert.doesNotMatch(toolsBlock,/Adicionar seção/,'o rótulo antigo não deve aparecer na barra');
+
+assert.match(editor,/else if\(activeTool==='secao'\)[\s\S]*?Adicionar prateleira/);
+assert.match(editor,/Remover última/);
+assert.match(editor,/Crie uma prateleira primeiro na ferramenta “Adicionar prateleiras”/);
+
+// Os comandos superiores permanecem funcionais: + abre a escolha de livros,
+// enquanto a engrenagem abre o diálogo de ajustes com os controles de luz.
+assert.match(html,/id="importBooksButton"/);
+assert.match(html,/id="editorSettingsButton"/);
+assert.match(editor,/\$\('importBooksButton'\)\.addEventListener\('click',\(\)=>selectTool\('livro'\)\)/);
+assert.match(editor,/\$\('editorSettingsButton'\)\.addEventListener\('click',[\s\S]*?\$\('settingsDialog'\)\.showModal\(\)/);
+assert.match(html,/id="lightRange"/);
+assert.match(html,/id="ledLightRange"/);
+assert.match(html,/id="finishButton"/);
+
+assert.match(html,/aurora-nova-estante\.js\?v=27/);
+assert.match(worker,/const CACHE = 'libria-v164'/);
+assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=164'/);
+assert.equal(manifest.start_url,'./index.html?v=164');
+assert.ok(pkg.scripts['test:catalogo'].includes('tests/barra-estante-sem-duplicados-v164.test.mjs'));
+new Function(editor);
+console.log('LIBRIA v164: ferramentas inferiores sem duplicação, atalhos superiores preservados e cache atualizado.');
