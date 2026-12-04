@@ -32,5 +32,19 @@
     localStorage.setItem(listKey,JSON.stringify(list));
     return entry;
   }
-  window.AuroraEstantesSalvas={read,save};
+  const protectedShelfIds=new Set(['libria-estante-principal-v2','libria-estante-principal-v1','legado']);
+  function remove(id){
+    if(id===undefined||id===null||String(id).trim()==='')throw new Error('Estante sem identificador');
+    const shelfId=String(id);
+    if(protectedShelfIds.has(shelfId))throw new Error('A estante principal não pode ser excluída.');
+    const list=read();
+    const index=list.findIndex(item=>item?.id!==undefined&&String(item.id)===shelfId);
+    if(index<0)return false;
+    list.splice(index,1);
+    // Persista [] quando a última estante for removida: isso impede que um
+    // registro legado reapareça como se tivesse sido restaurado.
+    localStorage.setItem(listKey,JSON.stringify(list));
+    return true;
+  }
+  window.AuroraEstantesSalvas={read,save,remove};
 })();
