@@ -119,7 +119,7 @@
     ?'./ler-epub.html?txt='+encodeURIComponent(book.name||book.title)+'&v=8'
     :book.format==='epub'
     ?'./ler-epub.html?livro='+encodeURIComponent(book.id)+'&v=8'
-    :book.format==='audio'?'./ouvir-livro.html?livro='+encodeURIComponent(book.id)+'&v=1'
+    :book.format==='audio'?'./ouvir-livro.html?livro='+encodeURIComponent(book.id)+'&v=2'
     :'./meus-livros.html?livro='+encodeURIComponent(book.id)+'&open=1&v=34';
   const editionURL=book=>['epub','txt','audio','online'].includes(book.format)?readerURL(book):'./meus-livros.html?livro='+encodeURIComponent(book.id)+'&v=34';
   const withShelfReturn=url=>window.LibriaReaderReturn?.decorate(url)||url;
