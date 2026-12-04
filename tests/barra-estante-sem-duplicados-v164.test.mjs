@@ -10,7 +10,7 @@ const pkg=JSON.parse(read('package.json'));
 
 const toolsBlock=editor.match(/const tools=\[([\s\S]*?)\n  \];/)?.[1]||'';
 assert.ok(toolsBlock,'a barra inferior de ferramentas deve continuar configurada');
-const order=[...toolsBlock.matchAll(/\\{id:'([^']+)',label:'([^']+)'/g)].map(match=>match[1]);
+const order=[...toolsBlock.matchAll(/\{id:'([^']+)',label:'([^']+)'/g)].map(match=>match[1]);
 assert.deepEqual(order.slice(0,4),['tema','fundo','madeira','secao'],
   'Adicionar prateleiras deve vir imediatamente depois de Estantes, Fundo e Madeira');
 assert.match(toolsBlock,/id:'foto',label:'Foto'/);
