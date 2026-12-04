@@ -1,4 +1,4 @@
-/* LIBRIA v144 — paleta editorial creme, areia, marrom e dourado. */
+/* LIBRIA v161 — paleta editorial creme, areia, marrom e dourado. */
 :root{
   color-scheme:light;
   --libria-cream:#f5ecdf;
@@ -292,4 +292,57 @@ body.config-page{
 }
 .libria-shell .libria-genre-tab:not([aria-pressed=true]):hover{
   color:#4f3524!important;
+}
+
+
+/* LIBRIA v161 — hierarquia do catálogo e cartões marfim destacados. */
+.libria-shell .libria-icon-button{color:#4e3525!important}
+.libria-shell .libria-genre-tab{color:#5e4938!important}
+.libria-shell .libria-genre-tab[aria-pressed=true]{color:#3f2b1d!important}
+
+.libria-catalog-heading{align-items:center}
+.libria-catalog-heading .libria-go-shelves{
+  flex:0 0 auto;min-height:42px;padding:8px 16px;
+  border:1px solid #bd914f!important;border-radius:11px;
+  border-left:1px solid #bd914f!important;
+  background:linear-gradient(180deg,#e5bd78 0%,#d2a25d 100%)!important;
+  color:#432c1d!important;
+  box-shadow:inset 0 1px 0 #fff8,0 3px 8px #684a2b20;
+  font:700 16px/1.1 Georgia,"Times New Roman",serif;
+  letter-spacing:.1px;
+}
+.libria-catalog-heading .libria-go-shelves svg{
+  width:18px;height:18px;stroke-width:2.2;
+}
+.libria-catalog-heading .libria-go-shelves:hover{
+  background:linear-gradient(180deg,#edc987 0%,#d9ad6c 100%)!important;
+}
+.libria-home-genre-heading.has-catalog-total{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto;align-items:start;
+  column-gap:12px;row-gap:1px;
+}
+.libria-home-genre-heading.has-catalog-total h3{
+  grid-column:1;grid-row:1;justify-self:start;
+}
+.libria-home-genre-heading.has-catalog-total>span:not(#libriaCatalogTotal){
+  grid-column:1;grid-row:2;justify-self:start;
+}
+.libria-home-genre-heading.has-catalog-total #libriaCatalogTotal{
+  grid-column:2;grid-row:1;align-self:center;justify-self:end;
+  color:#5e4938!important;font:600 13px/1.2 system-ui,sans-serif;
+}
+
+.libria-shell .libria-home-book{
+  background:linear-gradient(155deg,#fffefa 0%,#fffdf7 100%)!important;
+  border:1px solid #e2d2bc!important;
+  color:#4b3528!important;
+  box-shadow:inset 0 1px 0 #fff,0 5px 14px #65482a1a!important;
+}
+.libria-shell .libria-home-book:hover,
+.libria-shell .libria-home-book:focus-visible{
+  background:#fffefa!important;border-color:#c7a16d!important;
+}
+.libria-shell .libria-home-book-skeleton{
+  background:#fffefa!important;border-color:#e2d2bc!important;
 }
