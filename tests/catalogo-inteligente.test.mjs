@@ -92,7 +92,7 @@ test('o botão Estantes fica ao lado de Meu catálogo e os contadores ocupam a l
 
 test('os cartões do catálogo ficam em marfim claro e os controles ganham contraste',()=>{
   assert.ok(palette.includes('background:linear-gradient(155deg,#fffefa 0%,#fffdf7 100%)!important;'));
-  assert.ok(palette.includes('.libria-genre-tab{color:#5e4938!important}'));
+  assert.ok(palette.includes('.libria-shell .libria-genre-tab{color:#5e4938!important}'));
   assert.ok(palette.includes('.libria-shell .libria-icon-button{color:#4e3525!important}'));
   assert.ok(palette.includes('.libria-catalog-heading .libria-go-shelves{'));
 });
