@@ -1,0 +1,99 @@
+/* LIBRIA BOOK v163 — audiolivro apresentado como volume físico em CSS 3D.
+   Reutiliza a geometria do livro da estante: capa, lombada, miolo e cortes. */
+.audio-book-stage{
+  width:min(100%,390px);height:clamp(350px,46svh,440px);
+  margin:2px auto 8px;display:grid;place-items:center;
+  perspective:1400px;perspective-origin:50% 48%;overflow:visible;
+}
+.audio-book-float{
+  display:grid;place-items:center;transform-style:preserve-3d;
+  animation:audio-book-float 5.8s ease-in-out infinite;
+}
+.audio-book-3d{
+  --half-depth:24px;--depth:48px;
+  position:relative;width:min(64vw,265px);height:auto;
+  aspect-ratio:var(--book-ratio,.72);
+  transform-style:preserve-3d;transform:rotateX(-5deg) rotateY(-22deg);
+  filter:drop-shadow(12px 19px 15px #0009);
+  cursor:default;user-select:none;-webkit-user-select:none;
+}
+.audio-book-3d>div{position:absolute;backface-visibility:visible}
+.audio-book-3d .volume-cover{
+  inset:0;transform-origin:left center;transform:translateZ(var(--half-depth));
+  border:4px solid #614b39;border-left-width:7px;border-radius:3px 7px 7px 3px;
+  overflow:hidden;background:#34271e;backface-visibility:hidden;
+  box-shadow:inset 8px 0 8px #0007;
+}
+.audio-book-3d .volume-cover img.audio-cover{
+  display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:fill;
+  margin:0;border:0;border-radius:0;box-shadow:none;
+}
+.audio-book-3d .volume-cover::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#0006,transparent 15%,#fff4d40a 75%,#0002);
+}
+.audio-book-3d .volume-back{
+  inset:0;transform:translateZ(calc(0px - var(--half-depth))) rotateY(180deg);
+  background:#3d342d center/cover;border:3px solid #806044;
+  border-radius:3px 7px 7px 3px;
+}
+.audio-book-3d .volume-paper{
+  inset:7px;transform:translateZ(calc(var(--half-depth) - 7px));
+  background:repeating-linear-gradient(0deg,#e9d6b6,#fff3dc 1px,#ccb89c 2px);
+  border:1px solid #977c5d;
+}
+.audio-book-3d .volume-edge{
+  right:0;top:6px;bottom:6px;width:var(--depth);
+  transform-origin:right center;
+  transform:translateZ(calc(0px - var(--half-depth))) rotateY(90deg);
+  background:repeating-linear-gradient(90deg,#efe0c3 0px,#f9efdb 1px,#d0bd9d 2px,#f2e6cf 3px);
+  box-shadow:inset 0 0 6px #6b503c44;
+}
+.audio-book-3d .volume-spine{
+  left:0;top:0;bottom:0;width:var(--depth);
+  transform-origin:left center;
+  transform:translateZ(calc(0px - var(--half-depth))) rotateY(-90deg);
+  background:#34251f center/cover;border:2px solid #62452e;border-radius:3px;
+  box-shadow:inset 5px 0 12px #0008,inset -3px 0 7px #fff4d01a;
+}
+.audio-book-3d .volume-top,.audio-book-3d .volume-bottom{
+  left:3px;right:3px;height:var(--depth);
+  background:repeating-linear-gradient(90deg,#d9c6a8,#f5e8d1 2px,#b9a486 3px);
+  border:1px solid #9f8563;
+}
+.audio-book-3d .volume-top{
+  top:0;transform-origin:center top;
+  transform:translateZ(calc(0px - var(--half-depth))) rotateX(90deg);
+}
+.audio-book-3d .volume-bottom{
+  bottom:0;transform-origin:center bottom;
+  transform:translateZ(calc(0px - var(--half-depth))) rotateX(-90deg);
+}
+.audio-book-3d .audio-placeholder{
+  position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;margin:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:22px;border:0;border-radius:0;text-align:center;
+  background:linear-gradient(145deg,#3c6072 0%,#20394b 72%,#182d3b 100%);
+  color:#f1dfbd;font:42px Georgia,serif;
+}
+.audio-book-3d .audio-placeholder strong{
+  max-width:100%;font:700 clamp(20px,5vw,28px)/1.2 Georgia,serif;
+  overflow-wrap:anywhere;color:#f7e9ce;
+}
+.audio-book-3d .audio-placeholder small{
+  max-width:100%;font:12px/1.4 Georgia,serif;letter-spacing:.08em;
+  color:#d9c49e;overflow-wrap:anywhere;
+}
+@keyframes audio-book-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+@media(max-height:720px){
+  .audio-book-stage{height:clamp(285px,40svh,355px);margin-top:0}
+}
+@media(max-width:420px){
+  .audio-book-stage{width:100%;margin-bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .audio-book-float{animation:none}
+}
