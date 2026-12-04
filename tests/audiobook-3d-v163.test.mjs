@@ -49,11 +49,11 @@ assert.match(player,/audio\.currentTime-15/);
 assert.match(showcase,/ouvir-livro\.html\?livro=.*&v=2/);
 assert.match(html,/aurora-audiobook-3d\.css\?v=1/);
 assert.match(html,/aurora-audiobook\.js\?v=4/);
-assert.match(worker,/const CACHE = 'libria-v164'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=164'/);
-assert.equal(manifest.start_url,'./index.html?v=164');
+assert.match(worker,/const CACHE = 'libria-v165'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=165'/);
+assert.equal(manifest.start_url,'./index.html?v=165');
 assert.ok(packageJson.scripts['test:catalogo'].includes('tests/audiobook-3d-v163.test.mjs'));
 
 new Function(player);
 new Function(showcase);
-console.log('LIBRIA v164: capa do audiolivro em livro 3D e controles de áudio preservados.');
+console.log('LIBRIA v165: capa do audiolivro em livro 3D e controles de áudio preservados.');
