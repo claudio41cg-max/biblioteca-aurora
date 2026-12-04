@@ -48,7 +48,7 @@ test('os controles do audiolivro têm hierarquia visual e alvos de toque',()=>{
   assert.match(palette,/\.speed select/);
 });
 
-test('a versão PWA e os arquivos de estilo estão em v161',()=>{
+test('a versão PWA e os arquivos de estilo estão em v162',()=>{
   assert.equal(manifest.start_url,'./index.html?v=162');
   assert.equal(manifest.theme_color,'#684a33');
   assert.match(worker,/const CACHE = 'libria-v162'/);
@@ -59,4 +59,4 @@ test('a versão PWA e os arquivos de estilo estão em v161',()=>{
   new Function(catalog);
 });
 
-console.log('LIBRIA v161: retorno contextual, paleta editorial e reprodutor premium verificados.');
+console.log('LIBRIA v162: retorno contextual, paleta editorial e reprodutor premium verificados.');
