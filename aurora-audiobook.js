@@ -14,7 +14,7 @@
     if(!audioBook)return;
     const imageRatio=audioCover?.naturalWidth&&audioCover?.naturalHeight
       ?audioCover.naturalWidth/audioCover.naturalHeight:0;
-    const ratio=clamp(Number(book?.ratio)||imageRatio||.72,.59,.84);
+    const ratio=clamp(imageRatio||Number(book?.ratio)||.72,.59,.84);
     const halfDepth=clamp(18+Math.sqrt(Math.max(1,parts.length||book?.audioParts?.length||1))*2.1,20,34);
     audioBook.style.setProperty('--book-ratio',String(ratio));
     audioBook.style.setProperty('--half-depth',halfDepth+'px');
