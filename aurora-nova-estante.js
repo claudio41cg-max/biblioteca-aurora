@@ -47,12 +47,12 @@
     {id:'tema',label:'Estantes',icon:'▤'},
     {id:'fundo',label:'Fundo',icon:'▧'},
     {id:'madeira',label:'Madeira',icon:'▤'},
+    {id:'secao',label:'Adicionar prateleiras',icon:'⊞'},
     {id:'flores',label:'Flores',icon:'❀'},
     {id:'vasos',label:'Vasos',icon:'♧'},
     {id:'velas',label:'Velas',icon:'♨'},
     {id:'decoracao',label:'Decoração',icon:'✧'},
     {id:'foto',label:'Foto',icon:'▧'},
-    {id:'secao',label:'Adicionar prateleiras',icon:'⊞'},
     {id:'camadas',label:'Camadas',icon:'▱'}
   ];
   const decorItems={
