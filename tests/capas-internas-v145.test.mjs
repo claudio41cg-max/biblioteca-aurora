@@ -50,4 +50,4 @@ assert.equal(cover.coverSource,'original');
 assert.equal(cover.cover,'data:image/jpeg;base64,internal-cover');
 new Function(imported);
 new Function(pdfImport);
-console.log('LIBRIA v161: recuperação de capas internas PDF/EPUB, atualização de livros existentes e destaque discreto dos gêneros verificados.');
+console.log('LIBRIA v162: recuperação de capas internas PDF/EPUB, atualização de livros existentes e destaque discreto dos gêneros verificados.');
