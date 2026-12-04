@@ -7,6 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const html=read('index.html');
 const catalog=read('libria-catalogo.js');
 const css=read('libria-book.css');
+const palette=read('libria-palette.css');
 const formats=read('aurora-formatos.js');
 const pdf=read('aurora-pdf-import.js');
 const epubAudio=read('aurora-novos-formatos.js');
@@ -73,12 +74,32 @@ test('duplicado exato é bloqueado sem apagar o registro existente',()=>{
   assert.doesNotMatch(formats,/objectStore\(['"]books['"]\)\.clear\(/);
 });
 
-test('a versão PWA e os arquivos principais estão atualizados para v160',()=>{
-  assert.match(sw,/const CACHE = 'libria-v160'/);
-  assert.match(sw,/const HOME = '\.\/index\.html\?v=160'/);
-  assert.equal(manifest.start_url,'./index.html?v=160');
-  assert.match(html,/libria-catalogo\.js\?v=10/);
-  assert.match(html,/aurora-formatos\.js\?v=16/);
-  assert.match(html,/libria-generos\.js\?v=3/);
-  assert.match(html,/libria-reader-return\.js\?v=3/);
+test('o botão Estantes fica ao lado de Meu catálogo e os contadores ocupam a linha do gênero',()=>{
+  const nav=html.match(/<nav class="libria-catalog-nav"[\\s\\S]*?<\\/nav>/)?.[0]||'';
+  const headingRow=html.match(/<div class="libria-catalog-heading">[\\s\\S]*?<\\/div>/)?.[0]||'';
+  assert.doesNotMatch(nav,/libria-go-shelves/);
+  assert.match(headingRow,/id="libriaGoShelves"/);
+  assert.match(headingRow,/id="libriaCatalogTotal"/);
+  assert.match(catalog,/headingRow\\.append\\(count\\)/);
+  assert.match(catalog,/firstHeader\\.classList\\.add\\('has-catalog-total'\\)/);
+  assert.match(catalog,/firstHeader\\.append\\(count\\)/);
+  assert.match(palette,/libria-home-genre-heading\\.has-catalog-total/);
+});
+
+test('os cartões do catálogo ficam em marfim claro e os controles ganham contraste',()=>{
+  assert.match(palette,/linear-gradient\\(155deg,#fffefa 0%,#fffdf7 100%\\)!important/);
+  assert.match(palette,/libria-genre-tab\\{color:#5e4938!important\\}/);
+  assert.match(palette,/libria-shell \\.libria-icon-button\\{color:#4e3525!important\\}/);
+  assert.match(palette,/libria-catalog-heading \\.libria-go-shelves/);
+});
+
+test('a versão PWA e os arquivos principais estão atualizados para v161',()=>{
+  assert.match(sw,/const CACHE = 'libria-v161'/);
+  assert.match(sw,/const HOME = '\\.\\/index\\.html\\?v=161'/);
+  assert.equal(manifest.start_url,'./index.html?v=161');
+  assert.match(html,/libria-catalogo\\.js\\?v=11/);
+  assert.match(html,/libria-palette\\.css\\?v=4/);
+  assert.match(html,/aurora-formatos\\.js\\?v=16/);
+  assert.match(html,/libria-generos\\.js\\?v=3/);
+  assert.match(html,/libria-reader-return\\.js\\?v=3/);
 });
