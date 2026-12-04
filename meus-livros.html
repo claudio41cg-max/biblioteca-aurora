@@ -988,7 +988,11 @@
         // Páginas com texto, imagem ou arte vetorial permanecem originais.
         if(await isBlankPdfPage(firstPage)){
           const storedCover=String(book.cover||meta.cover||'');
-          if(/^(data:image\/|blob:)/i.test(storedCover))session.frontCoverImage=storedCover;
+          const coverSource=book.coverSource||meta.coverSource||'';
+          // Não usa capa sintética como se fosse a página original do arquivo.
+          // Capa original ou personalizada pode preencher uma folha realmente vazia.
+          if(coverSource!=='generated'&&/^(data:image\\/|blob:)/i.test(storedCover))
+            session.frontCoverImage=storedCover;
         }
         // A folha física usa a proporção predominante do miolo, não a de
         // uma capa isolada que possa ter formato diferente.
