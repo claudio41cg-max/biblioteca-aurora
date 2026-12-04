@@ -3,11 +3,25 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const audio=$('audio'),seek=$('audioSeek');
+  const audioBook=$('audioBook3d'),audioCover=$('audioCover');
   const id=new URLSearchParams(location.search).get('livro');
   const formats=window.AuroraFormats;
   let book=null,parts=[],partIndex=0,objectURL='',lastSaved=0;
   let pendingSeek=null,pendingAutoplay=false,playbackSpeed=1,resumeMessage='';
   const status=text=>$('audioStatus').textContent=text;
+  const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+  function updateAudioBookGeometry(){
+    if(!audioBook)return;
+    const imageRatio=audioCover?.naturalWidth&&audioCover?.naturalHeight
+      ?audioCover.naturalWidth/audioCover.naturalHeight:0;
+    const ratio=clamp(Number(book?.ratio)||imageRatio||.72,.59,.84);
+    const halfDepth=clamp(18+Math.sqrt(Math.max(1,parts.length||book?.audioParts?.length||1))*2.1,20,34);
+    audioBook.style.setProperty('--book-ratio',String(ratio));
+    audioBook.style.setProperty('--half-depth',halfDepth+'px');
+    audioBook.style.setProperty('--depth',(halfDepth*2)+'px');
+    audioBook.style.width='min('+(64*ratio/.72).toFixed(1)+'vw,'+Math.round(265*ratio/.72)+'px)';
+  }
+  audioCover?.addEventListener('load',updateAudioBookGeometry);
   const time=value=>{
     const seconds=Math.max(0,Math.floor(Number(value)||0));
     const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
@@ -113,10 +127,26 @@
       if(!book||book.format!=='audio')throw new Error('O audiolivro não foi encontrado neste aparelho.');
       $('audioTitle').textContent=book.name;
       $('audioAuthor').textContent=book.author?'por '+book.author:'';
-      if(book.cover){$('audioCover').src=book.cover;$('audioCover').hidden=false;$('audioPlaceholder').hidden=true;}
+      $('audioPlaceholderTitle').textContent=book.name||'Audiolivro';
+      $('audioPlaceholderAuthor').textContent=book.author||'LIBRIA - BOOK';
+      audioBook?.setAttribute('aria-label','Livro em três dimensões: '+(book.name||'Audiolivro'));
+      const volumeBack=audioBook?.querySelector('.volume-back');
+      const volumeSpine=audioBook?.querySelector('.volume-spine');
+      if(volumeBack&&book.back)volumeBack.style.backgroundImage='url('+JSON.stringify(book.back)+')';
+      if(volumeSpine&&book.spine)volumeSpine.style.backgroundImage='url('+JSON.stringify(book.spine)+')';
+      if(book.cover){
+        audioCover.src=book.cover;
+        audioCover.hidden=false;
+        $('audioPlaceholder').hidden=true;
+        if(audioCover.complete&&audioCover.naturalWidth)updateAudioBookGeometry();
+      }else{
+        audioCover.hidden=true;
+        $('audioPlaceholder').hidden=false;
+      }
       parts=Array.isArray(book.audioParts)&&book.audioParts.length
         ?book.audioParts.filter(part=>part?.data)
         :book.data?[{name:book.name,mime:book.mime||'audio/mpeg',data:book.data}]:[];
+      updateAudioBookGeometry();
       if(!parts.length)throw new Error('Os arquivos de áudio deste livro não foram encontrados.');
       playbackSpeed=Number(localStorage.getItem('aurora-audio-speed'))||1;
       if(Array.from($('speed').options).some(option=>Number(option.value)===playbackSpeed)){
