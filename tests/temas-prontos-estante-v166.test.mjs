@@ -18,7 +18,8 @@ assert.doesNotMatch(toolsBlock,/id:'natal'/);
 const categories=editor.match(/const themeCategories=\[([\s\S]*?)\n  \];/)?.[1]||'';
 for(const id of ['natal','professor','medico','advocacia'])assert.ok(categories.includes("id:'"+id+"'"),'Categoria ausente: '+id);
 assert.match(categories,/id:'natal',[\s\S]*?available:true/);
-for(const id of ['professor','medico','advocacia']){const categoryLine=categories.split('\n').find(line=>line.includes("id:'"+id+"'"));assert.ok(categoryLine?.includes('available:false'),'Categoria futura deve ficar marcada como em breve: '+id);}
+const professorCategory=categories.split('\n').find(line=>line.includes("id:'professor'"));assert.ok(professorCategory?.includes('available:true'),'Professor deve estar disponível');
+for(const id of ['medico','advocacia']){const categoryLine=categories.split('\n').find(line=>line.includes("id:'"+id+"'"));assert.ok(categoryLine?.includes('available:false'),'Categoria futura deve ficar marcada como em breve: '+id);}
 
 const natalItems=editor.match(/    natal:\[([\s\S]*?)\n    \]/)?.[1]||'';
 for(const asset of ['natal-arvore.png','natal-papai-noel.png','natal-rena.png','natal-boneco-de-neve.png','natal-presentes.png','natal-lanterna.png'])assert.ok(natalItems.includes(asset),'Enfeite ausente: '+asset);

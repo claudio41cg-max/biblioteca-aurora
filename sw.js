@@ -70,7 +70,20 @@ async function prepareHome() {
     './assets/customizador/natal-rena.png',
     './assets/customizador/natal-boneco-de-neve.png',
     './assets/customizador/natal-presentes.png',
-    './assets/customizador/natal-lanterna.png'
+    './assets/customizador/natal-lanterna.png',
+    './assets/customizador/natal/arvore-natalina.png',
+    './assets/customizador/natal/boneco-de-neve.png',
+    './assets/customizador/natal/papai-noel.png',
+    './assets/customizador/natal/rena-natalina.png',
+    './assets/customizador/professor/corujinha-professora.png',
+    './assets/customizador/professor/livros-maca-lapis.png',
+    './assets/customizador/professor/globo-academico.png',
+    './assets/customizador/professor/diploma-professor.png',
+    './assets/customizador/professor/quadro-professor.png',
+    './assets/customizador/professor/diploma-formatura.png',
+    './assets/customizador/professor/quadro-academico.png',
+    './assets/customizador/professor/caneca-material-escolar.png',
+    './assets/customizador/professor/caneca-professor-personalizada.png'
   ]) resources.add(new URL(asset, SCOPE).href);
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);

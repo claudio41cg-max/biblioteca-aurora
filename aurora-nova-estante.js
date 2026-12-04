@@ -85,13 +85,28 @@
       {name:'Caldeirão mágico',src:'./assets/customizador/caldeirao-magico.png'},
       {name:'Ampulheta celestial',src:'./assets/customizador/ampulheta-celestial.png'}
     ],
+    professor:[
+      {name:'Corujinha professora',src:'./assets/customizador/professor/corujinha-professora.png'},
+      {name:'Livros, maçã e lápis',src:'./assets/customizador/professor/livros-maca-lapis.png'},
+      {name:'Globo acadêmico',src:'./assets/customizador/professor/globo-academico.png'},
+      {name:'Diploma de formatura',src:'./assets/customizador/professor/diploma-professor.png'},
+      {name:'Quadro Professor(a)',src:'./assets/customizador/professor/quadro-professor.png'},
+      {name:'Diploma com laço',src:'./assets/customizador/professor/diploma-formatura.png'},
+      {name:'Quadro acadêmico',src:'./assets/customizador/professor/quadro-academico.png'},
+      {name:'Caneca de material escolar',src:'./assets/customizador/professor/caneca-material-escolar.png'},
+      {name:'Caneca Professor(a)',src:'./assets/customizador/professor/caneca-professor-personalizada.png'}
+    ],
     natal:[
       {name:'Árvore de Natal iluminada',src:'./assets/customizador/natal-arvore.png'},
       {name:'Papai Noel',src:'./assets/customizador/natal-papai-noel.png'},
       {name:'Rena natalina',src:'./assets/customizador/natal-rena.png'},
       {name:'Boneco de neve',src:'./assets/customizador/natal-boneco-de-neve.png'},
       {name:'Presentes de Natal',src:'./assets/customizador/natal-presentes.png'},
-      {name:'Lanterna natalina',src:'./assets/customizador/natal-lanterna.png'}
+      {name:'Lanterna natalina',src:'./assets/customizador/natal-lanterna.png'},
+      {name:'Árvore de Natal tradicional',src:'./assets/customizador/natal/arvore-natalina.png'},
+      {name:'Boneco de neve clássico',src:'./assets/customizador/natal/boneco-de-neve.png'},
+      {name:'Papai Noel decorativo',src:'./assets/customizador/natal/papai-noel.png'},
+      {name:'Rena natalina decorativa',src:'./assets/customizador/natal/rena-natalina.png'}
     ]
   };
   const palettes={
@@ -134,7 +149,7 @@
   };
   const themeCategories=[
     {id:'natal',label:'Natal',description:'Árvore, Papai Noel e enfeites',symbol:'✦',preview:'linear-gradient(145deg,#244d38 0%,#173426 62%,#a67a3e 100%)',available:true},
-    {id:'professor',label:'Professor',description:'Educação e leitura · Em breve',symbol:'✎',preview:'linear-gradient(145deg,#344f6a,#1d3045)',available:false},
+    {id:'professor',label:'Professor',description:'Livros, diplomas e materiais escolares',symbol:'✎',preview:'linear-gradient(145deg,#344f6a,#1d3045)',available:true},
     {id:'medico',label:'Médico',description:'Saúde e ciência · Em breve',symbol:'✚',preview:'linear-gradient(145deg,#42665e,#203d38)',available:false},
     {id:'advocacia',label:'Advocacia',description:'Direito e justiça · Em breve',symbol:'⚖',preview:'linear-gradient(145deg,#65513b,#33291f)',available:false}
   ];
@@ -347,7 +362,7 @@
         button.className='tool-button theme-category-card'+(category.available?'':' unavailable');
         button.disabled=!category.available;
         button.setAttribute('aria-label',category.available?'Abrir tema '+category.label:category.label+' — em breve');
-        if(category.id==='natal'){
+        if((decorItems[category.id]||[]).length){
           const preview=document.createElement('span');
           preview.className='theme-category-preview';
           (decorItems[category.id]||[]).slice(0,6).forEach(item=>{
