@@ -9,6 +9,7 @@ const formatsSource=read('aurora-formatos.js');
 const player=read('aurora-audiobook.js');
 const reader=read('ouvir-livro.html');
 const worker=read('sw.js');
+const shelf=read('aurora-sala-3d.js');
 const css=read('aurora-estante.css');
 
 assert.match(index,/<input id="audioFile"[^>]*multiple/);
