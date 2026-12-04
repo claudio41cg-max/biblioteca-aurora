@@ -42,7 +42,7 @@ assert.match(editor,/className='theme-category-preview'/);
 assert.match(editor,/\(decorItems\[category\.id\]\|\|\[\]\)\.slice\(0,6\)/);
 const themeTray=editor.match(/  function renderThemeTray\(\)\{([\s\S]*?)\n  \}\n  function renderTray/ )?.[1]||'';
 assert.ok(themeTray,'renderização interna de Temas deve existir');
-assert.doesNotMatch(themeTray,/Escolha uma categoria|Escolha os enfeites|Todos os temas|Voltar/);
+assert.doesNotMatch(themeTray,/Escolha uma categoria|Escolha os enfeites|Todos os temas/);
 assert.match(themeTray,/className='tool-button theme-back-button'/);
 assert.match(themeTray,/aria-label','Voltar aos temas'/);
 assert.ok(!editor.includes("picker.innerHTML='<span>Colocar na prateleira</span>'"));
