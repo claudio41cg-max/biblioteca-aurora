@@ -29,6 +29,7 @@ assert.match(css,/\.theme-preset-card/);
 assert.match(css,/\.theme-preset-preview/);
 
 assert.match(html,/aurora-nova-estante\.js\?v=29/);
+assert.match(html,/aurora-nova-estante\.css\?v=17/);
 assert.match(worker,/const CACHE = 'libria-v166'/);
 assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=166'/);
 assert.match(worker,/arvore-natalina\.svg/);
