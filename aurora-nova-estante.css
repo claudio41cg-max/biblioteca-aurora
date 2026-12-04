@@ -24,14 +24,16 @@ button.shelf-object:active{cursor:grabbing}
   flex:0 0 116px;display:flex;align-items:center;justify-content:center;
   padding:6px;color:#c9c0b2;text-align:center;font-size:10px;line-height:1.35;
 }
-.theme-preset-card{flex:0 0 124px;padding:6px 7px;gap:3px}
-.theme-preset-card .theme-preset-preview{
+.theme-category-card{flex:0 0 124px;padding:6px 7px;gap:3px}
+.theme-category-card .theme-category-icon,.theme-back-button .theme-category-icon{
   width:100%;height:40px;display:grid;place-items:center;border-radius:9px;
   border:1px solid #ffffff50;color:#f6e4c4;font-size:24px;
   text-shadow:0 2px 5px #000b;box-shadow:inset 0 0 12px #0004;
 }
-.theme-preset-card strong{font-size:11px;white-space:normal;text-align:center}
-.theme-preset-card small{max-width:100%;font-size:8px;line-height:1.15;color:#c6bdae;text-align:center;white-space:normal}
+.theme-category-card strong,.theme-back-button strong{font-size:11px;white-space:normal;text-align:center}
+.theme-category-card small,.theme-back-button small{max-width:100%;font-size:8px;line-height:1.15;color:#c6bdae;text-align:center;white-space:normal}
+.theme-category-card:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.7)}
+.theme-back-button{flex:0 0 108px;padding:6px 7px;gap:3px}
 .photo-tray-card{position:relative}.photo-upload-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .tray-help{align-self:center;flex:0 0 200px;color:#b8b2a8;font-size:12px;line-height:1.4}
 .object-layer-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 10px;padding:8px;border:1px solid #45413a;border-radius:12px;background:#28292b}
