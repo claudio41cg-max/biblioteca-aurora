@@ -6,6 +6,7 @@
   const search=$('libriaGenreSearch'),searchWrap=$('libriaHomeSearchWrap'),searchToggle=$('libriaSearchToggle');
   const formatFilter=$('libriaFormatFilter'),sortOrder=$('libriaSortOrder');
   const count=$('libriaCatalogTotal'),heading=$('libriaCatalogHeading');
+  const headingRow=heading?.parentElement;
   const menu=$('libriaAppMenu'),menuToggle=$('libriaMenuToggle');
   function closeMenu(){if(!menu||!menuToggle)return;menu.hidden=true;menuToggle.setAttribute('aria-expanded','false');}
   menuToggle?.addEventListener('click',()=>{
@@ -143,6 +144,8 @@
   }
   function render(){
     if(home.hidden)return;
+    // O total geral acompanha o primeiro gênero, sem disputar espaço com o título do catálogo.
+    if(count&&headingRow&&count.parentElement!==headingRow)headingRow.append(count);
     renderTabs();
     const selected=categories().find(c=>c.id===genre);
     heading.textContent=selected?selected.name:'Meu catálogo';
@@ -162,6 +165,11 @@
       }));
     }
     count.textContent=countText(total);
+    const firstHeader=sections[0]?.querySelector('.libria-home-genre-heading');
+    if(firstHeader){
+      firstHeader.classList.add('has-catalog-total');
+      firstHeader.append(count);
+    }
     books.replaceChildren(...sections);
     hydrateVisibleSections(sections);
     if(!total){
