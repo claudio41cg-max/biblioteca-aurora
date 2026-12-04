@@ -97,7 +97,7 @@ test('os cartões do catálogo ficam em marfim claro e os controles ganham contr
   assert.ok(palette.includes('.libria-catalog-heading .libria-go-shelves{'));
 });
 
-test('a versão PWA e os arquivos principais estão atualizados para v161',()=>{
+test('a versão PWA e os arquivos principais estão atualizados para v162',()=>{
   assert.ok(sw.includes("const CACHE = 'libria-v162';"));
   assert.ok(sw.includes("const HOME = './index.html?v=162';"));
   assert.equal(manifest.start_url,'./index.html?v=162');
