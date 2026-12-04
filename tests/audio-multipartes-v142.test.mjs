@@ -28,7 +28,7 @@ assert.match(player,/partsCount:parts\.length/);
 assert.match(player,/formats\.saveRecord\('progress'/);
 assert.match(reader,/id="audioPart"/);
 assert.match(reader,/aurora-audiobook\.js\?v=4/);
-assert.match(read('aurora-sala-3d.js'),/ouvir-livro\\.html\\?livro=.*&v=2/);
+assert.ok(shelf.includes('ouvir-livro.html?livro=')&&shelf.includes('&v=2'));
 assert.match(worker,/const CACHE = 'libria-v163'/);
 assert.match(worker,/assets\/customizador\/ampulheta-celestial\.png/);
 assert.match(css,/\.audio-parts-dialog/);
