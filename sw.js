@@ -1,9 +1,9 @@
-const CACHE = 'libria-v161';
-const HOME = './index.html?v=161';
-const EDITOR = './nova-estante.html?v=161';
+const CACHE = 'libria-v162';
+const HOME = './index.html?v=162';
+const EDITOR = './nova-estante.html?v=162';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=161';
+const SETTINGS = './configuracoes.html?v=162';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
