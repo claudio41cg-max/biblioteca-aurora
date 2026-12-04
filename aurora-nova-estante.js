@@ -30,7 +30,7 @@
   state.wallAccent=initialWallPalette.accent;
   state.wood=({oak:'carvalho',walnut:'nogueira',mahogany:'mogno',black:'metal',white:'marmore'}[state.wood]||state.wood);
   let history=[];
-  let activeTool='tema',targetSection=0,selectedObjectId=null;
+  let activeTool='tema',activeThemeCategory=null,targetSection=0,selectedObjectId=null;
   let toastTimer;
   const $=id=>document.getElementById(id);
   const canvas=$('canvas'),scene=$('shelfScene'),tray=$('toolTray'),nav=$('toolNav');
@@ -53,7 +53,6 @@
     {id:'vasos',label:'Vasos',icon:'♧'},
     {id:'velas',label:'Velas',icon:'♨'},
     {id:'decoracao',label:'Decoração',icon:'✧'},
-    {id:'natal',label:'Natal',icon:'✦'},
     {id:'foto',label:'Foto',icon:'▧'},
     {id:'camadas',label:'Camadas',icon:'▱'}
   ];
@@ -133,50 +132,11 @@
       ['Original','original','url("./assets/prateleira-romances.webp")']
     ]
   };
-  const decorThemes=[
-    {
-      id:'natalino',label:'Natalino',description:'Árvore iluminada, Papai Noel e enfeites',symbol:'✦',
-      preview:'linear-gradient(145deg,#244d38 0%,#173426 62%,#a67a3e 100%)',
-      wall:'botanico',wallTone:'verde',wood:'mogno',shelfTone:'natural',
-      objects:[
-        {name:'Boneco de neve',src:'./assets/customizador/natal-boneco-de-neve.png',x:3,bottom:47,size:78},
-        {name:'Papai Noel',src:'./assets/customizador/natal-papai-noel.png',x:36,bottom:47,size:78},
-        {name:'Rena natalina',src:'./assets/customizador/natal-rena.png',x:75,bottom:47,size:78},
-        {name:'Presentes de Natal',src:'./assets/customizador/natal-presentes.png',x:3,bottom:0,size:78},
-        {name:'Árvore de Natal iluminada',src:'./assets/customizador/natal-arvore.png',x:34,bottom:0,size:112},
-        {name:'Lanterna natalina',src:'./assets/customizador/natal-lanterna.png',x:75,bottom:0,size:78}
-      ]
-    },
-    {
-      id:'romantico',label:'Romântico',description:'Rosé, rosas e luz suave',symbol:'♡',
-      preview:'linear-gradient(145deg,#9a6570 0%,#53323d 58%,#d9b28a 100%)',
-      wall:'rose',wallTone:'rosa',wood:'mogno',shelfTone:'natural',
-      objects:[
-        {name:'Rosas',src:'./assets/customizador/rosas.webp',x:6,size:100},
-        {name:'Velas na bandeja',src:'./assets/customizador/velas-bandeja.webp',x:42,size:94},
-        {name:'Corações dourados',src:'./assets/customizador/coracoes-dourados.webp',x:76,size:86}
-      ]
-    },
-    {
-      id:'classico',label:'Clássico',description:'Boiserie, oliveira e peças antigas',symbol:'♜',
-      preview:'linear-gradient(145deg,#52634d 0%,#293b32 60%,#b28c5d 100%)',
-      wall:'boiserie',wallTone:'verde',wood:'oliveira',shelfTone:'natural',
-      objects:[
-        {name:'Busto clássico',src:'./assets/customizador/busto-classico.webp',x:6,size:96},
-        {name:'Globo vintage',src:'./assets/customizador/globo-antigo.png',x:42,size:96},
-        {name:'Abajur de latão',src:'./assets/customizador/abajur.webp',x:77,size:86}
-      ]
-    },
-    {
-      id:'moderno',label:'Moderno',description:'Cimento, metal e linhas limpas',symbol:'◇',
-      preview:'linear-gradient(145deg,#53656a 0%,#29373c 58%,#9da9a4 100%)',
-      wall:'cimento',wallTone:'petroleo',wood:'metal',shelfTone:'noite',
-      objects:[
-        {name:'Aquário decorativo',src:'./assets/customizador/aquario.webp',x:5,size:102},
-        {name:'Costela-de-adão',src:'./assets/customizador/costela-de-adao.webp',x:43,size:98},
-        {name:'Ampulheta celestial',src:'./assets/customizador/ampulheta-celestial.png',x:79,size:82}
-      ]
-    }
+  const themeCategories=[
+    {id:'natal',label:'Natal',description:'Árvore, Papai Noel e enfeites',symbol:'✦',preview:'linear-gradient(145deg,#244d38 0%,#173426 62%,#a67a3e 100%)',available:true},
+    {id:'professor',label:'Professor',description:'Educação e leitura · Em breve',symbol:'✎',preview:'linear-gradient(145deg,#344f6a,#1d3045)',available:false},
+    {id:'medico',label:'Médico',description:'Saúde e ciência · Em breve',symbol:'✚',preview:'linear-gradient(145deg,#42665e,#203d38)',available:false},
+    {id:'advocacia',label:'Advocacia',description:'Direito e justiça · Em breve',symbol:'⚖',preview:'linear-gradient(145deg,#65513b,#33291f)',available:false}
   ];
   function save(publish=false){
     const status=$('dockStatus');
@@ -362,15 +322,15 @@
     const object={id:makeId(),name:item.name,src:item.src,mount:item.mount||(activeTool==='foto'?'wall':'board'),section,x:Math.min(70,58+count*10),bottom:0,size:88,rotation:0};
     state.objects.push(object);selectedObjectId=object.id;const saved=paint();renderTray();notify(saved?item.name+' colocado na estante':$('dockStatus').textContent);
   }
-  function renderDecorTray(){
+  function renderDecorTray(category=activeTool){
     targetSection=Math.max(0,Math.min(Math.max(0,state.sections-1),targetSection));
     const picker=document.createElement('label');picker.className='section-picker';picker.innerHTML='<span>Colocar na prateleira</span>';
     const select=document.createElement('select');select.setAttribute('aria-label','Escolher prateleira');
     for(let i=0;i<state.sections;i++){const option=document.createElement('option');option.value=String(i);option.textContent='Prateleira '+(i+1);if(i===targetSection)option.selected=true;select.append(option)}
     select.addEventListener('change',()=>{targetSection=Number(select.value)||0});picker.append(select);tray.append(picker);
-    const items=decorItems[activeTool]||[];
+    const items=decorItems[category]||[];
     items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='tray-card decor-tray-card';const image=document.createElement('img');image.src=item.src;image.alt='';image.loading='lazy';const title=document.createElement('strong');title.textContent=item.name;button.append(image,title);button.addEventListener('click',()=>addDecor(item));tray.append(button)});
-    if(activeTool==='foto'){
+    if(category==='foto'){
       tray.append(...frames.map(framePicker));
       const label=document.createElement('label');label.className='tray-card photo-tray-card';label.innerHTML='<span class="swatch">▧</span><strong>Escolher foto</strong>';
       const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.className='photo-upload-input';input.setAttribute('aria-label','Escolher uma imagem para a estante');
@@ -379,55 +339,58 @@
     }
     if(!state.sections){const hint=document.createElement('span');hint.className='tray-help';hint.textContent='Crie uma prateleira primeiro na ferramenta “Adicionar prateleiras”.';tray.append(hint)}
   }
-  function applyDecorTheme(preset){
-    remember();
-    if(!state.sections)state.sections=1;
-    state.theme=preset.id;
-    state.wall=preset.wall;
-    state.wallTone=preset.wallTone;
-    state.wallAccent='';
-    state.wallAccents={...(state.wallAccents||{}),[preset.wall]:''};
-    state.wallTones={...(state.wallTones||{}),[preset.wall]:preset.wallTone};
-    state.wallPaletteModes={...(state.wallPaletteModes||{}),[preset.wall]:'tone'};
-    state.wood=preset.wood;
-    state.shelfTone=preset.shelfTone;
-    state.shelfModel='classic';
-    // Reaplicar um tema substitui somente os objetos criados por temas anteriores.
-    // Decorações adicionadas manualmente e livros existentes permanecem na estante.
-    state.objects=state.objects.filter(item=>!item.themePresetId);
-    for(const item of preset.objects){
-      state.objects.push({
-        id:makeId(),name:item.name,src:item.src,mount:'board',section:item.section??0,
-        x:item.x,bottom:item.bottom??0,size:item.size,rotation:0,themePresetId:preset.id
-      });
-    }
-    selectedObjectId=null;
-    paint();renderTray();
-    notify('Tema '+preset.label+' aplicado. Você pode mover as peças na estante.');
-  }
   function renderThemeTray(){
+    if(!activeThemeCategory){
+      const note=document.createElement('span');
+      note.className='theme-tray-note';
+      note.textContent='Escolha uma categoria para ver os objetos disponíveis.';
+      tray.append(note);
+      themeCategories.forEach(category=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='tray-card theme-category-card'+(category.available?'':' unavailable');
+        button.disabled=!category.available;
+        button.setAttribute('aria-label',category.available?'Abrir tema '+category.label:category.label+' — em breve');
+        const preview=document.createElement('span');
+        preview.className='theme-category-icon';
+        preview.style.background=category.preview;
+        preview.textContent=category.symbol;
+        const title=document.createElement('strong');
+        title.textContent=category.label;
+        const description=document.createElement('small');
+        description.textContent=category.description;
+        button.append(preview,title,description);
+        if(category.available)button.addEventListener('click',()=>{
+          activeThemeCategory=category.id;
+          renderTray();
+        });
+        tray.append(button);
+      });
+      return;
+    }
+    const category=themeCategories.find(item=>item.id===activeThemeCategory);
+    if(!category){activeThemeCategory=null;renderThemeTray();return;}
+    const back=document.createElement('button');
+    back.type='button';
+    back.className='tray-card theme-back-button';
+    const backIcon=document.createElement('span');
+    backIcon.className='theme-category-icon';
+    backIcon.textContent='‹';
+    const backTitle=document.createElement('strong');
+    backTitle.textContent='Todos os temas';
+    const backDescription=document.createElement('small');
+    backDescription.textContent='Voltar';
+    back.append(backIcon,backTitle,backDescription);
+    back.addEventListener('click',()=>{
+      activeThemeCategory=null;
+      renderTray();
+    });
+    tray.append(back);
     const note=document.createElement('span');
     note.className='theme-tray-note';
-    note.textContent='Escolha uma composição pronta para transformar a estante.';
+    note.textContent='Escolha os enfeites de '+category.label+' que deseja colocar na estante.';
     tray.append(note);
-    decorThemes.forEach(preset=>{
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='tray-card theme-preset-card'+(state.theme===preset.id?' active':'');
-      button.setAttribute('aria-pressed',String(state.theme===preset.id));
-      button.setAttribute('aria-label','Aplicar tema '+preset.label+': '+preset.description);
-      const preview=document.createElement('span');
-      preview.className='theme-preset-preview';
-      preview.style.background=preset.preview;
-      preview.textContent=preset.symbol;
-      const title=document.createElement('strong');
-      title.textContent=preset.label;
-      const description=document.createElement('small');
-      description.textContent=preset.description;
-      button.append(preview,title,description);
-      button.addEventListener('click',()=>applyDecorTheme(preset));
-      tray.append(button);
-    });
+    renderDecorTray(activeThemeCategory);
   }
   function renderTray(){
     const split=activeTool==='madeira'||activeTool==='fundo';
@@ -610,7 +573,7 @@
       button.addEventListener('click',()=>finish(true));tray.append(button);
     }
   }
-  function selectTool(id){activeTool=id;renderNav();renderTray();if(id==='secao')notify('Adicione prateleiras à sua nova estante');if(id==='camadas')showLayers()}
+  function selectTool(id){activeThemeCategory=null;activeTool=id;renderNav();renderTray();if(id==='secao')notify('Adicione prateleiras à sua nova estante');if(id==='camadas')showLayers()}
   function showLayers(){
     const content=$('layersContent');
     const rows=[['Modelo',state.shelfModel==='led-3'?'LED · 3 prateleiras':'Padrão'],['Fundo',labelFor(state.wall)],['Madeira',labelFor(state.wood)],['Prateleiras',String(state.sections)],['Brilho do ambiente',state.light+'%'],...(state.shelfModel==='led-3'?[['Intensidade do LED',Math.round(Number(state.ledIntensity??70))+'%']]:[]),['Tom da parede',labelFor(state.wallTone)],['Tom do acabamento',labelFor(state.shelfTone)]];
