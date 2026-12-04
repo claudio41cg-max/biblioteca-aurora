@@ -48,6 +48,7 @@
     {id:'fundo',label:'Fundo',icon:'▧'},
     {id:'madeira',label:'Madeira',icon:'▤'},
     {id:'secao',label:'Adicionar prateleiras',icon:'⊞'},
+    {id:'temas',label:'Temas',icon:'✦'},
     {id:'flores',label:'Flores',icon:'❀'},
     {id:'vasos',label:'Vasos',icon:'♧'},
     {id:'velas',label:'Velas',icon:'♨'},
@@ -123,6 +124,48 @@
       ['Original','original','url("./assets/prateleira-romances.webp")']
     ]
   };
+  const decorThemes=[
+    {
+      id:'natalino',label:'Natalino',description:'Verde, mogno e dourado',symbol:'✦',
+      preview:'linear-gradient(145deg,#244d38 0%,#173426 62%,#a67a3e 100%)',
+      wall:'botanico',wallTone:'verde',wood:'mogno',shelfTone:'natural',
+      objects:[
+        {name:'Árvore natalina',src:'./assets/customizador/arvore-natalina.svg',x:5,size:106},
+        {name:'Presentes natalinos',src:'./assets/customizador/presentes-natalinos.svg',x:40,size:100},
+        {name:'Velas douradas',src:'./assets/customizador/velas-bandeja.webp',x:75,size:90}
+      ]
+    },
+    {
+      id:'romantico',label:'Romântico',description:'Rosé, rosas e luz suave',symbol:'♡',
+      preview:'linear-gradient(145deg,#9a6570 0%,#53323d 58%,#d9b28a 100%)',
+      wall:'rose',wallTone:'rosa',wood:'mogno',shelfTone:'natural',
+      objects:[
+        {name:'Rosas',src:'./assets/customizador/rosas.webp',x:6,size:100},
+        {name:'Velas na bandeja',src:'./assets/customizador/velas-bandeja.webp',x:42,size:94},
+        {name:'Corações dourados',src:'./assets/customizador/coracoes-dourados.webp',x:76,size:86}
+      ]
+    },
+    {
+      id:'classico',label:'Clássico',description:'Boiserie, oliveira e peças antigas',symbol:'♜',
+      preview:'linear-gradient(145deg,#52634d 0%,#293b32 60%,#b28c5d 100%)',
+      wall:'boiserie',wallTone:'verde',wood:'oliveira',shelfTone:'natural',
+      objects:[
+        {name:'Busto clássico',src:'./assets/customizador/busto-classico.webp',x:6,size:96},
+        {name:'Globo vintage',src:'./assets/customizador/globo-antigo.png',x:42,size:96},
+        {name:'Abajur de latão',src:'./assets/customizador/abajur.webp',x:77,size:86}
+      ]
+    },
+    {
+      id:'moderno',label:'Moderno',description:'Cimento, metal e linhas limpas',symbol:'◇',
+      preview:'linear-gradient(145deg,#53656a 0%,#29373c 58%,#9da9a4 100%)',
+      wall:'cimento',wallTone:'petroleo',wood:'metal',shelfTone:'noite',
+      objects:[
+        {name:'Aquário decorativo',src:'./assets/customizador/aquario.webp',x:5,size:102},
+        {name:'Costela-de-adão',src:'./assets/customizador/costela-de-adao.webp',x:43,size:98},
+        {name:'Ampulheta celestial',src:'./assets/customizador/ampulheta-celestial.png',x:79,size:82}
+      ]
+    }
+  ];
   function save(publish=false){
     const status=$('dockStatus');
     try{
@@ -324,6 +367,56 @@
     }
     if(!state.sections){const hint=document.createElement('span');hint.className='tray-help';hint.textContent='Crie uma prateleira primeiro na ferramenta “Adicionar prateleiras”.';tray.append(hint)}
   }
+  function applyDecorTheme(preset){
+    remember();
+    if(!state.sections)state.sections=1;
+    state.theme=preset.id;
+    state.wall=preset.wall;
+    state.wallTone=preset.wallTone;
+    state.wallAccent='';
+    state.wallAccents={...(state.wallAccents||{}),[preset.wall]:''};
+    state.wallTones={...(state.wallTones||{}),[preset.wall]:preset.wallTone};
+    state.wallPaletteModes={...(state.wallPaletteModes||{}),[preset.wall]:'tone'};
+    state.wood=preset.wood;
+    state.shelfTone=preset.shelfTone;
+    state.shelfModel='classic';
+    // Reaplicar um tema substitui somente os objetos criados por temas anteriores.
+    // Decorações adicionadas manualmente e livros existentes permanecem na estante.
+    state.objects=state.objects.filter(item=>!item.themePresetId);
+    for(const item of preset.objects){
+      state.objects.push({
+        id:makeId(),name:item.name,src:item.src,mount:'board',section:0,
+        x:item.x,bottom:0,size:item.size,rotation:0,themePresetId:preset.id
+      });
+    }
+    selectedObjectId=null;
+    paint();renderTray();
+    notify('Tema '+preset.label+' aplicado. Você pode mover as peças na estante.');
+  }
+  function renderThemeTray(){
+    const note=document.createElement('span');
+    note.className='theme-tray-note';
+    note.textContent='Escolha uma composição pronta para transformar a estante.';
+    tray.append(note);
+    decorThemes.forEach(preset=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='tray-card theme-preset-card'+(state.theme===preset.id?' active':'');
+      button.setAttribute('aria-pressed',String(state.theme===preset.id));
+      button.setAttribute('aria-label','Aplicar tema '+preset.label+': '+preset.description);
+      const preview=document.createElement('span');
+      preview.className='theme-preset-preview';
+      preview.style.background=preset.preview;
+      preview.textContent=preset.symbol;
+      const title=document.createElement('strong');
+      title.textContent=preset.label;
+      const description=document.createElement('small');
+      description.textContent=preset.description;
+      button.append(preview,title,description);
+      button.addEventListener('click',()=>applyDecorTheme(preset));
+      tray.append(button);
+    });
+  }
   function renderTray(){
     const split=activeTool==='madeira'||activeTool==='fundo';
     const same=tray.dataset.tool===activeTool;
@@ -482,6 +575,7 @@
       }
       if(split){materialRow.scrollLeft=materialOffset;toneRow.scrollLeft=toneOffset}
     }
+    else if(activeTool==='temas')renderThemeTray();
     else if(activeTool==='secao'){const b=document.createElement('button');b.type='button';b.className='tray-card';b.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:26px;color:#e5bb7d">＋</span><strong>Adicionar prateleira</strong>';b.addEventListener('click',()=>{remember();if(state.sections<8){state.sections++;targetSection=state.sections-1;paint();notify('Prateleira adicionada')}else notify('Limite de 8 prateleiras atingido')});tray.append(b);if(state.sections>0){const r=document.createElement('button');r.type='button';r.className='tray-card';r.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:24px;color:#df9c89">−</span><strong>Remover última</strong>';r.addEventListener('click',()=>{remember();state.sections=Math.max(0,state.sections-1);state.objects.forEach(item=>item.section=Math.min(item.section,Math.max(0,state.sections-1)));targetSection=Math.max(0,Math.min(targetSection,Math.max(0,state.sections-1)));paint();renderTray();notify('Prateleira removida')});tray.append(r)}}
     else if(activeTool==='luz'){
       const addLightControl=(label,icon,min,max,value,update,aria)=>{

@@ -11,10 +11,11 @@ const pkg=JSON.parse(read('package.json'));
 const toolsBlock=editor.match(/const tools=\[([\s\S]*?)\n  \];/)?.[1]||'';
 assert.ok(toolsBlock,'a barra inferior de ferramentas deve continuar configurada');
 const order=[...toolsBlock.matchAll(/\{id:'([^']+)',label:'([^']+)'/g)].map(match=>match[1]);
-assert.deepEqual(order.slice(0,4),['tema','fundo','madeira','secao'],
+assert.deepEqual(order.slice(0,5),['tema','fundo','madeira','secao','temas'],
   'Adicionar prateleiras deve vir imediatamente depois de Estantes, Fundo e Madeira');
 assert.match(toolsBlock,/id:'foto',label:'Foto'/);
 assert.match(toolsBlock,/id:'secao',label:'Adicionar prateleiras'/);
+assert.match(toolsBlock,/id:'temas',label:'Temas'/);
 assert.match(toolsBlock,/id:'camadas',label:'Camadas'/);
 assert.doesNotMatch(toolsBlock,/id:'luz'|label:'Iluminação'/,'Iluminação não deve aparecer como ferramenta inferior duplicada');
 assert.doesNotMatch(toolsBlock,/id:'livro'|label:'Livro'/,'Livro não deve aparecer como ferramenta inferior duplicada');
@@ -34,10 +35,10 @@ assert.match(html,/id="lightRange"/);
 assert.match(html,/id="ledLightRange"/);
 assert.match(html,/id="finishButton"/);
 
-assert.match(html,/aurora-nova-estante\.js\?v=28/);
-assert.match(worker,/const CACHE = 'libria-v165'/);
-assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=165'/);
-assert.equal(manifest.start_url,'./index.html?v=165');
+assert.match(html,/aurora-nova-estante\.js\?v=29/);
+assert.match(worker,/const CACHE = 'libria-v166'/);
+assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=166'/);
+assert.equal(manifest.start_url,'./index.html?v=166');
 assert.ok(pkg.scripts['test:catalogo'].includes('tests/barra-estante-sem-duplicados-v164.test.mjs'));
 new Function(editor);
 console.log('LIBRIA v165: ferramentas inferiores sem duplicação, atalhos superiores preservados e cache atualizado.');

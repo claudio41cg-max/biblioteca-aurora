@@ -125,17 +125,17 @@ assert.ok(sceneCss.includes('.shelf-section[data-shelf-model="led-3"] .shelf-led
 assert.ok(sceneCss.includes('filter:blur(5px)'));
 assert.ok(!sceneCss.includes('0 5px 12px 4px #efb35f8c'),'remove brilho concentrado da fita');
 assert.ok(editorCss.includes('.shelf-model-sample-board:nth-child(3)'));
-assert.ok(editorHtml.includes('aurora-nova-estante.css?v=16'));
-assert.ok(editorHtml.includes('aurora-nova-estante.js?v=28'));
+assert.ok(editorHtml.includes('aurora-nova-estante.css?v=17'));
+assert.ok(editorHtml.includes('aurora-nova-estante.js?v=29'));
 assert.ok(editorHtml.includes('aurora-estante-cena.css?v=11'));
 assert.ok(editorHtml.includes('aurora-estante-cena.js?v=10'));
 assert.ok(home.includes('aurora-minhas-estantes.js?v=11'));
 assert.ok(home.includes('aurora-estante-cena.js?v=10'));
-assert.ok(worker.includes("const CACHE = 'libria-v165'"));
-assert.ok(worker.includes("const HOME = './index.html?v=165'"));
-assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=165'"));
+assert.ok(worker.includes("const CACHE = 'libria-v166'"));
+assert.ok(worker.includes("const HOME = './index.html?v=166'"));
+assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=166'"));
 assert.ok(worker.includes('editorResponse'));
 assert.ok(worker.includes('[editorResponse,editorURL]'));
-assert.equal(manifest.start_url,'./index.html?v=165');
+assert.equal(manifest.start_url,'./index.html?v=166');
 
 console.log('Estante LED 3 níveis: modelo, três prateleiras iniciais, troca de madeira, salvamento, cena e cache offline verificados.');
