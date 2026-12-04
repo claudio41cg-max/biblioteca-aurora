@@ -29,9 +29,16 @@ assert.deepEqual([0,0,0].map((black,index)=>Math.round(black*paper[index]/255)),
 assert.match(css,/\.aurora-reader-volume__cover\{\s*position:absolute;inset:4px -13px -5px -14px/);
 assert.match(css,/\.aurora-reader-volume__sheets\{\s*position:absolute;inset:1px -9px -2px -8px/);
 
-// A prova visual continua restrita a Razão e Sensibilidade e usa o mesmo
-// motor, os mesmos gestos e a mesma duração da animação original.
-assert.match(html,/visualTitle\.includes\('razao e sensibilidade'\)/);
+// Todos os PDFs recebem o acabamento físico; o título não seleciona mais
+// uma exceção visual. Uma primeira página realmente vazia pode usar a capa salva.
+assert.match(html,/classList\.add\('aurora-page-curl-preview'\)/);
+assert.doesNotMatch(html,/visualTitle|reasonPdf|razao e sensibilidade/);
+assert.match(html,/async function isBlankPdfPage\(page\)/);
+assert.match(html,/async function referencePageForPdf\(pdf,fallback\)/);
+assert.match(html,/async function renderStoredCoverPage\(session,page\)/);
+assert.match(html,/session\.frontCoverImage=storedCover/);
+assert.match(html,/number===1&&session\.frontCoverImage/);
+assert.match(html,/session\.physicalBook=mobile/);
 assert.match(html,/flippingTime:900,usePortrait:mobile,mobileScrollSupport:false,swipeDistance:20/);
 assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\)/);
 assert.match(html,/\.flip\.flipNext\('bottom'\)/);
