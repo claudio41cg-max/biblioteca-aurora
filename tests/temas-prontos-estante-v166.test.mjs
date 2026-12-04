@@ -45,7 +45,7 @@ assert.ok(themeTray,'renderização interna de Temas deve existir');
 assert.doesNotMatch(themeTray,/Escolha uma categoria|Escolha os enfeites|Todos os temas|Voltar/);
 assert.match(themeTray,/className='tool-button theme-back-button'/);
 assert.match(themeTray,/aria-label','Voltar aos temas'/);
-assert.doesNotMatch(editor,/Colocar na prateleira<\\/span>/);
+assert.doesNotMatch(editor,/picker\\.innerHTML=.*Colocar na prateleira/);
 assert.match(html,/aurora-nova-estante\.js\?v=31/);
 assert.match(html,/aurora-nova-estante\.css\?v=19/);
 assert.match(worker,/const CACHE = 'libria-v166'/);
