@@ -40,8 +40,8 @@ assert.match(index,/id="audioCoverLinkDialog"/,'o diálogo de audiolivros existe
 assert.match(index,/aurora-sala-3d\.css\?v=8/);
 assert.match(index,/aurora-sala-3d\.js\?v=41/);
 assert.match(worker,/const CACHE = 'libria-v160'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=158'/);
-assert.equal(manifest.start_url,'./index.html?v=158');
+assert.match(worker,/const HOME = '\.\/index\.html\?v=160'/);
+assert.equal(manifest.start_url,'./index.html?v=160');
 
 new Function(viewer);
 console.log('LIBRIA v154: troca direta de capa PDF/EPUB/audiolivro, prévia, sincronização da estante e preservação do arquivo/progresso verificadas.');
