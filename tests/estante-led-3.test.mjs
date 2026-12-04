@@ -131,7 +131,7 @@ assert.ok(editorHtml.includes('aurora-estante-cena.css?v=11'));
 assert.ok(editorHtml.includes('aurora-estante-cena.js?v=10'));
 assert.ok(home.includes('aurora-minhas-estantes.js?v=11'));
 assert.ok(home.includes('aurora-estante-cena.js?v=10'));
-assert.ok(worker.includes("const CACHE = 'libria-v158'"));
+assert.ok(worker.includes("const CACHE = 'libria-v160'"));
 assert.ok(worker.includes("const HOME = './index.html?v=160'"));
 assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=160'"));
 assert.ok(worker.includes('editorResponse'));
