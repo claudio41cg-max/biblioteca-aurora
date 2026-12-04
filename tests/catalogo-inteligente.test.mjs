@@ -75,22 +75,26 @@ test('duplicado exato é bloqueado sem apagar o registro existente',()=>{
 });
 
 test('o botão Estantes fica ao lado de Meu catálogo e os contadores ocupam a linha do gênero',()=>{
-  const nav=html.match(/<nav class="libria-catalog-nav"[\\s\\S]*?<\\/nav>/)?.[0]||'';
-  const headingRow=html.match(/<div class="libria-catalog-heading">[\\s\\S]*?<\\/div>/)?.[0]||'';
-  assert.doesNotMatch(nav,/libria-go-shelves/);
-  assert.match(headingRow,/id="libriaGoShelves"/);
-  assert.match(headingRow,/id="libriaCatalogTotal"/);
-  assert.match(catalog,/headingRow\\.append\\(count\\)/);
-  assert.match(catalog,/firstHeader\\.classList\\.add\\('has-catalog-total'\\)/);
-  assert.match(catalog,/firstHeader\\.append\\(count\\)/);
-  assert.match(palette,/libria-home-genre-heading\\.has-catalog-total/);
+  const navStart=html.indexOf('<nav class="libria-catalog-nav"');
+  const navEnd=html.indexOf('</nav>',navStart)+6;
+  const headingStart=html.indexOf('<div class="libria-catalog-heading">');
+  const headingEnd=html.indexOf('</div>',headingStart)+6;
+  const nav=html.slice(navStart,navEnd);
+  const headingRow=html.slice(headingStart,headingEnd);
+  assert.equal(nav.includes('libria-go-shelves'),false);
+  assert.ok(headingRow.includes('id="libriaGoShelves"'));
+  assert.ok(headingRow.includes('id="libriaCatalogTotal"'));
+  assert.ok(catalog.includes('headingRow.append(count)'));
+  assert.ok(catalog.includes("firstHeader.classList.add('has-catalog-total')"));
+  assert.ok(catalog.includes('firstHeader.append(count)'));
+  assert.ok(palette.includes('.libria-home-genre-heading.has-catalog-total'));
 });
 
 test('os cartões do catálogo ficam em marfim claro e os controles ganham contraste',()=>{
-  assert.match(palette,/linear-gradient\\(155deg,#fffefa 0%,#fffdf7 100%\\)!important/);
-  assert.match(palette,/libria-genre-tab\\{color:#5e4938!important\\}/);
-  assert.match(palette,/libria-shell \\.libria-icon-button\\{color:#4e3525!important\\}/);
-  assert.match(palette,/libria-catalog-heading \\.libria-go-shelves/);
+  assert.ok(palette.includes('background:linear-gradient(155deg,#fffefa 0%,#fffdf7 100%)!important;'));
+  assert.ok(palette.includes('.libria-genre-tab{color:#5e4938!important}'));
+  assert.ok(palette.includes('.libria-shell .libria-icon-button{color:#4e3525!important}'));
+  assert.ok(palette.includes('.libria-catalog-heading .libria-go-shelves{'));
 });
 
 test('a versão PWA e os arquivos principais estão atualizados para v161',()=>{
