@@ -33,4 +33,4 @@ assert.match(worker,/const CACHE = 'libria-v162'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=162'/);
 assert.equal(manifest.start_url,'./index.html?v=162');
 new Function(importer);
-console.log('LIBRIA v161: livros PDF sem capa persistida são reprocessados antes da abertura 3D; capas personalizadas permanecem intactas.');
+console.log('LIBRIA v162: livros PDF sem capa persistida são reprocessados antes da abertura 3D; capas personalizadas permanecem intactas.');
