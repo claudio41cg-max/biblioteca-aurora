@@ -297,8 +297,8 @@ body.config-page{
 
 /* LIBRIA v161 — hierarquia do catálogo e cartões marfim destacados. */
 .libria-shell .libria-icon-button{color:#4e3525!important}
-.libria-genre-tab{color:#5e4938!important}
-.libria-genre-tab[aria-pressed=true]{color:#49301f!important}
+.libria-shell .libria-genre-tab{color:#5e4938!important}
+.libria-shell .libria-genre-tab[aria-pressed=true]{color:#3f2b1d!important}
 
 .libria-catalog-heading{align-items:center}
 .libria-catalog-heading .libria-go-shelves{
