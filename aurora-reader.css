@@ -167,7 +167,7 @@
 .reader-page-sound-choice{display:flex;align-items:center;gap:9px;margin:5px 0 15px;color:#f1dfc5;font:13px Georgia,serif}
 .reader-page-sound-choice input{width:18px;height:18px;accent-color:#cfa56e}
 
-/* Razão e Sensibilidade: livro aberto visto da direita.
+/* Livro PDF físico universal: folha aberta, lombada e acabamento lateral.
    A folha da esquerda fica ATRÁS da página de leitura e aparece só na margem:
    nenhuma dobra ou sombra pode cruzar o texto nem acompanhar a virada. */
 .reader.aurora-page-curl-preview{
