@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
   <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=3"></script>
-  <link rel="manifest" href="./manifest.webmanifest?v=139">
+  <link rel="manifest" href="./manifest.webmanifest?v=162">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=139');
+      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=162');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -71,7 +71,7 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=13">
+  <link rel="stylesheet" href="./aurora-reader.css?v=14">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=2">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
 </head>
@@ -379,7 +379,7 @@
       const book=catalog.find(item=>item.id===selectedId);if(!book)return null;
       const source=book.format||'pdf';
       return {session:book,source,id:book.id,title:book.name,key:actions.keyOf(source,book.id,book.name)};
-    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=139');}});
+    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=162');}});
     function showBook(id) {
       const book = catalog.find(item => item.id === id);
       if (!book) { $('hint').textContent = 'Este livro não está mais disponível neste navegador.'; return; }
@@ -490,7 +490,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=139';
+      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=162';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -632,6 +632,63 @@
       }
       return result.replace(/\n{3,}/g,'\n\n').trim();
     }
+    async function isBlankPdfPage(page){
+      try{
+        const [content,operators]=await Promise.all([page.getTextContent(),page.getOperatorList()]);
+        const textLength=(content.items||[]).reduce((sum,item)=>sum+String(item.str||'').trim().length,0);
+        if(textLength>0)return false;
+        const OPS=window.pdfjsLib?.OPS||{};
+        const visibleOps=new Set([
+          OPS.paintImageXObject,OPS.paintInlineImageXObject,OPS.paintImageMaskXObject,
+          OPS.paintJpegXObject,OPS.constructPath,OPS.shadingFill,OPS.paintFormXObjectBegin
+        ].filter(value=>Number.isFinite(value)));
+        return !(operators.fnArray||[]).some(operator=>visibleOps.has(operator));
+      }catch(error){
+        console.warn('Não foi possível verificar se a primeira página está vazia:',error);
+        return false;
+      }
+    }
+    async function referencePageForPdf(pdf,fallback){
+      const groups=new Map();
+      for(let number=2;number<=Math.min(12,pdf.numPages);number++){
+        const page=await pdf.getPage(number);
+        const viewport=page.getViewport({scale:1});
+        const key=(Math.round(viewport.width/viewport.height*100)/100).toFixed(2);
+        const group=groups.get(key)||{count:0,page,first:number};
+        group.count++;
+        groups.set(key,group);
+      }
+      const best=[...groups.values()].sort((a,b)=>b.count-a.count||a.first-b.first)[0];
+      return best?.page||fallback;
+    }
+    async function renderStoredCoverPage(session,page){
+      const source=String(session.frontCoverImage||'');
+      if(!/^(data:image\/|blob:)/i.test(source))return null;
+      const image=new Image();
+      const loaded=await new Promise(resolve=>{
+        image.onload=()=>resolve(true);
+        image.onerror=()=>resolve(false);
+        image.src=source;
+      });
+      if(!loaded||!image.naturalWidth||!image.naturalHeight)return null;
+      const natural=page.getViewport({scale:1});
+      const physical=session.physicalBook&&session.leafRatio>0;
+      const width=physical
+        ?Math.max(1,Math.ceil(Math.min(1100,natural.width*2.4)))
+        :Math.max(1,Math.ceil(natural.width*Math.min(2.4,1100/natural.width)));
+      const height=physical
+        ?Math.max(1,Math.round(width/session.leafRatio))
+        :Math.max(1,Math.ceil(width*natural.height/natural.width));
+      const canvas=document.createElement('canvas');
+      canvas.width=width;canvas.height=height;
+      const context=canvas.getContext('2d',{alpha:false});
+      if(!context)return null;
+      context.fillStyle='#fff';context.fillRect(0,0,width,height);
+      const scale=Math.min(width/image.naturalWidth,height/image.naturalHeight);
+      const drawWidth=image.naturalWidth*scale,drawHeight=image.naturalHeight*scale;
+      context.drawImage(image,(width-drawWidth)/2,(height-drawHeight)/2,drawWidth,drawHeight);
+      return canvas;
+    }
     async function paintPage(session,number) {
       if (session.closed || !session.pdf || number < 1 || number > session.total || session.rendering.has(number)) return;
       const element = session.pages[number-1];
@@ -645,38 +702,34 @@
         if(textMode){
           content=extractedText(await page.getTextContent());
         }else{
-          const natural=page.getViewport({scale:1});
-          const canvas=document.createElement('canvas');
-          const physicalSheet=session.leafRatio>0
-            && $('reader').classList.contains('aurora-page-curl-preview')
-            && innerWidth<670;
-          if(physicalSheet){
-            // Algumas edições têm a capa e as páginas internas em formatos
-            // diferentes. Todas recebem a MESMA superfície física de papel,
-            // mas o desenho original do PDF mantém sua proporção.
-            // Desse modo, até nas viradas e no sépia, o papel chega
-            // integralmente aos quatro limites do PageFlip.
-            canvas.width=Math.max(1,Math.ceil(Math.min(1100,natural.width*2.4)));
-            canvas.height=Math.max(1,Math.round(canvas.width/session.leafRatio));
-            const scale=Math.min(2.4,canvas.width/natural.width,canvas.height/natural.height);
-            const viewport=page.getViewport({scale});
-            const offsetX=(canvas.width-viewport.width)/2;
-            const offsetY=(canvas.height-viewport.height)/2;
-            const ctx=canvas.getContext('2d',{alpha:false});
-            await page.render({
-              canvasContext:ctx,viewport,
-              // O PDF.js deve pintar TODO o papel, inclusive o espaço
-              // que sobra quando a proporção de uma página varia.
-              background:'#ffffff',
-              transform:[1,0,0,1,offsetX,offsetY]
-            }).promise;
-          }else{
-            const viewport=page.getViewport({scale:Math.min(2.4,1100/natural.width)});
-            canvas.width=Math.ceil(viewport.width);
-            canvas.height=Math.ceil(viewport.height);
-            await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
+          if(number===1&&session.frontCoverImage)
+            content=await renderStoredCoverPage(session,page);
+          if(!content){
+            const natural=page.getViewport({scale:1});
+            const canvas=document.createElement('canvas');
+            const physicalSheet=session.physicalBook&&session.leafRatio>0;
+            if(physicalSheet){
+              // Todos os PDFs compartilham a mesma folha física; a página
+              // original é centralizada sem deformar texto, imagens ou margens.
+              canvas.width=Math.max(1,Math.ceil(Math.min(1100,natural.width*2.4)));
+              canvas.height=Math.max(1,Math.round(canvas.width/session.leafRatio));
+              const scale=Math.min(2.4,canvas.width/natural.width,canvas.height/natural.height);
+              const viewport=page.getViewport({scale});
+              const offsetX=(canvas.width-viewport.width)/2;
+              const offsetY=(canvas.height-viewport.height)/2;
+              const ctx=canvas.getContext('2d',{alpha:false});
+              await page.render({
+                canvasContext:ctx,viewport,background:'#ffffff',
+                transform:[1,0,0,1,offsetX,offsetY]
+              }).promise;
+            }else{
+              const viewport=page.getViewport({scale:Math.min(2.4,1100/natural.width)});
+              canvas.width=Math.ceil(viewport.width);
+              canvas.height=Math.ceil(viewport.height);
+              await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
+            }
+            content=canvas;
           }
-          content=canvas;
         }
         if (session.closed || session.textMode!==textMode) return;
         element.classList.toggle('text-page',textMode);
@@ -807,7 +860,7 @@
       }
     }
     function installReaderVolume(session,book,meta){
-      if(innerWidth>=670||!$('reader').classList.contains('aurora-page-curl-preview'))return;
+      if(innerWidth>=670||!session.physicalBook)return;
       const frame=document.createElement('div');
       frame.className='aurora-reader-volume';
       frame.setAttribute('aria-hidden','true');
@@ -897,15 +950,11 @@
       if (active) closeReader();
       const meta = catalog.find(b => b.id === id);
       if (!meta) return;
-      // Apenas Razão e Sensibilidade recebe esta prova visual.
-      // Os demais exemplares mantêm a leitura anterior, sem alterações.
-      const visualTitle=String(meta.name||'').normalize('NFD')
-        .replace(/[\u0300-\u036f]/g,'').replace(/[-_]+/g,' ').toLowerCase();
-      $('reader').classList.toggle('aurora-page-curl-preview',
-        visualTitle.includes('razao e sensibilidade'));
+      // Todos os PDFs usam o mesmo acabamento físico de livro aberto.
+      $('reader').classList.add('aurora-page-curl-preview');
       $('book3d').classList.add('opening');
       const token = ++generation;
-      const session = {id,total:0,page:0,bookmark:null,pages:[],rendering:new Set(),pdf:null,flip:null,closed:false,zoom:1,textMode:false};
+      const session = {id,total:0,page:0,bookmark:null,pages:[],rendering:new Set(),pdf:null,flip:null,closed:false,zoom:1,textMode:false,physicalBook:false,frontCoverImage:''};
       active = session;
       $('reader').classList.add('active');
       $('reader').classList.remove('zoomed');
@@ -934,24 +983,33 @@
         const firstPage = await session.pdf.getPage(1);
         if (session !== active || token !== generation) return;
         const mobile = innerWidth < 670;
-        const reasonPdf = mobile && $('reader').classList.contains('aurora-page-curl-preview');
-        // A capa/páginas preliminares podem ter proporção diferente do miolo.
-        // Somente neste PDF de teste, medir uma página interna para que a
-        // folha animada e o corpo do livro usem a mesma geometria.
-        const referencePage = reasonPdf && session.total >= 12
-          ? await session.pdf.getPage(12) : firstPage;
+        session.physicalBook=mobile;
+        // Se a primeira folha estiver realmente vazia, use a capa salva.
+        // Páginas com texto, imagem ou arte vetorial permanecem originais.
+        if(await isBlankPdfPage(firstPage)){
+          const storedCover=String(book.cover||meta.cover||'');
+          const coverSource=book.coverSource||meta.coverSource||'';
+          // Não usa capa sintética como se fosse a página original do arquivo.
+          // Capa original ou personalizada pode preencher uma folha realmente vazia.
+          if(coverSource!=='generated'&&/^(data:image\/|blob:)/i.test(storedCover))
+            session.frontCoverImage=storedCover;
+        }
+        // A folha física usa a proporção predominante do miolo, não a de
+        // uma capa isolada que possa ter formato diferente.
+        const referencePage = mobile
+          ? await referencePageForPdf(session.pdf,firstPage) : firstPage;
         if (session !== active || token !== generation) return;
         const vp = referencePage.getViewport({scale:1});
         const ratio = vp.width/vp.height;
         const availableWidth = mobile ? innerWidth-2 : Math.min(540,(innerWidth-60)/2);
         // A reserva antiga de 45px encolhia a página em relação à área
         // disponível. Para o teste, usar quase toda a altura real do visor.
-        const availableHeight = Math.max(270,$('viewport').clientHeight-(reasonPdf?8:45));
+        const availableHeight = Math.max(270,$('viewport').clientHeight-(mobile?8:45));
         const width = Math.max(150,Math.floor(Math.min(availableWidth,availableHeight*ratio)));
         const height = Math.max(200,Math.floor(width/ratio));
-        // Teste A: aumentar somente a altura da folha animada do PDF piloto.
-        // Mantém a largura, o folheio e os demais livros sem alterações.
-        const leafHeight = reasonPdf ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
+        // Todos os PDFs ocupam melhor a altura disponível no celular,
+        // mantendo o motor PageFlip, a numeração e a navegação originais.
+        const leafHeight = mobile ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
         // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
         session.leafRatio=width/height;
         const fragment = document.createDocumentFragment();
@@ -1165,7 +1223,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=139');
+      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=162');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();

@@ -27,6 +27,6 @@ assert.match(js,/document\.addEventListener\('aurora:book-cover-updated'/);
 assert.match(html,/Arraste a capa para ver a lombada e a contracapa/);
 assert.match(html,/aurora-catalogos\.css\?v=6/);
 assert.match(html,/aurora-catalogos\.js\?v=11/);
-assert.match(sw,/libria-v161/);
-assert.match(sw,/const HOME = '\.\/index\.html\?v=161'/);
+assert.match(sw,/libria-v162/);
+assert.match(sw,/const HOME = '\.\/index\.html\?v=162'/);
 console.log('V53: capas em 3D, contracapa original ou ilustrativa, gesto, acessibilidade e cache.');

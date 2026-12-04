@@ -52,12 +52,13 @@ assert.equal(unchanged.do,originalDo,'outros livros não devem receber a altera�
 assert.match(html,/const controller=session\.flip\?\.getFlipController\?\.\(\)/);
 assert.match(html,/return drawOriginal\.call\(this,softenPageCornerLift\(point,height,calc\.getCorner\(\)\)\)/);
 assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\);\s*installFullHeightTurn\(session\)/);
-assert.match(html,/innerWidth>=670\|\|!\$\('reader'\)\.classList\.contains\('aurora-page-curl-preview'\)/);
-assert.match(html,/visualTitle\.includes\('razao e sensibilidade'\)/);
+assert.match(html,/innerWidth>=670\|\|!session\.physicalBook/);
+assert.match(html,/classList\.add\('aurora-page-curl-preview'\)/);
+assert.doesNotMatch(html,/visualTitle|reasonPdf|razao e sensibilidade/);
 assert.match(html,/flippingTime:900,usePortrait:mobile,mobileScrollSupport:false,swipeDistance:20/);
 assert.match(html,/session\.flip\.on\('flip'/);
 assert.match(html,/persistProgress\(session\)/);
-assert.match(launcher,/meus-livros\.html\?livro=.*&v=31/);
+assert.match(launcher,/meus-livros\.html\?livro=.*&v=34/);
 assert.match(sw,/aurora-v64/);
 
 console.log('V64: toda a trajetória da ponta fica a menos de 1px das bordas; 900 ms preservados.');
