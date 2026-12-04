@@ -34,10 +34,10 @@
     if(!target?.style?.setProperty)return;
     const match=/^#([0-9a-f]{6})$/i.exec(String(color||''));
     const hex=match?'#'+match[1].toUpperCase():'transparent';
-    const wash=match?'rgba('+parseInt(match[1].slice(0,2),16)+','+parseInt(match[1].slice(2,4),16)+','+parseInt(match[1].slice(4,6),16)+',.22)':'transparent';
+    const wash=match?'rgba('+parseInt(match[1].slice(0,2),16)+','+parseInt(match[1].slice(2,4),16)+','+parseInt(match[1].slice(4,6),16)+',.50)':'transparent';
     target.style.setProperty('--aurora-wall-accent-wash',wash);
     target.style.setProperty('--aurora-wall-accent-color',hex);
-    target.style.setProperty('--aurora-wall-accent-opacity',match?'0.30':'0');
+    target.style.setProperty('--aurora-wall-accent-opacity',match?'0.58':'0');
     if(target.dataset)target.dataset.wallAccent=match?'#'+match[1].toUpperCase():'';
   }
   function getWallPaletteSelection(shelf,wall=shelf?.wall||'tijolos'){
