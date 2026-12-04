@@ -331,29 +331,27 @@
     const same=tray.dataset.tool===activeTool;
     const materialOffset=same?(tray.querySelector('.material-options')?.scrollLeft||0):0;
     const toneOffset=same?(tray.querySelector('.tone-options')?.scrollLeft||0):0;
-    const accentOffset=same?(tray.querySelector('.wall-accent-options')?.scrollLeft||0):0;
     tray.replaceChildren();
     tray.dataset.tool=activeTool;
     tray.classList.toggle('stacked-palette',split);
     const materialRow=split?document.createElement('div'):tray;
     const toneRow=split?document.createElement('div'):tray;
-    const accentSection=activeTool==='fundo'?document.createElement('div'):null;
-    const accentRow=accentSection?document.createElement('div'):null;
     if(split){
-      materialRow.className='material-options';toneRow.className='tone-options';
-      for(const [row,name] of [[materialRow,'Materiais'],[toneRow,'Tons atuais']]){
-        row.setAttribute('role','group');row.setAttribute('aria-label',name);tray.append(row);
-      }
-      if(accentSection){
-        accentSection.className='wall-accent-section';
+      materialRow.className='material-options';
+      toneRow.className='tone-options';
+      materialRow.setAttribute('role','group');
+      materialRow.setAttribute('aria-label','Materiais');
+      toneRow.setAttribute('role','group');
+      if(activeTool==='fundo'){
+        toneRow.classList.add('wall-accent-options');
+        toneRow.setAttribute('aria-label','Paleta unificada de cores do fundo');
         const heading=document.createElement('strong');
         heading.className='wall-accent-heading';
         heading.textContent='Cores que combinam com este fundo';
-        accentRow.className='wall-accent-options';
-        accentRow.setAttribute('role','group');
-        accentRow.setAttribute('aria-label','Cores específicas do fundo selecionado');
-        accentSection.append(heading,accentRow);
-        tray.append(accentSection);
+        tray.append(materialRow,heading,toneRow);
+      }else{
+        toneRow.setAttribute('aria-label','Tons atuais');
+        tray.append(materialRow,toneRow);
       }
     }
     const items=palettes[activeTool];
@@ -455,9 +453,13 @@
         });
         toneRow.append(b)
       });
-      if(accentRow){
+      if(activeTool==='fundo'){
         const choices=window.AuroraShelfScene.wallAccentPalettes[state.wall]||window.AuroraShelfScene.wallAccentPalettes.original;
         const selectedWallPalette=window.AuroraShelfScene.getWallPaletteSelection(state,state.wall);
+        const divider=document.createElement('span');
+        divider.className='wall-palette-divider';
+        divider.setAttribute('aria-hidden','true');
+        toneRow.append(divider);
         choices.forEach(({label,value})=>{
           const selected=selectedWallPalette.mode==='accent'&&selectedWallPalette.accent===value;
           const b=document.createElement('button');b.type='button';
@@ -477,10 +479,10 @@
             paint();renderTray();
             notify('Cor '+label+' aplicada ao fundo');
           });
-          accentRow.append(b);
+          toneRow.append(b);
         });
       }
-      if(split){materialRow.scrollLeft=materialOffset;toneRow.scrollLeft=toneOffset;if(accentRow)accentRow.scrollLeft=accentOffset}
+      if(split){materialRow.scrollLeft=materialOffset;toneRow.scrollLeft=toneOffset}
     }
     else if(activeTool==='secao'){const b=document.createElement('button');b.type='button';b.className='tray-card';b.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:26px;color:#e5bb7d">＋</span><strong>Adicionar prateleira</strong>';b.addEventListener('click',()=>{remember();if(state.sections<8){state.sections++;targetSection=state.sections-1;paint();notify('Prateleira adicionada')}else notify('Limite de 8 prateleiras atingido')});tray.append(b);if(state.sections>0){const r=document.createElement('button');r.type='button';r.className='tray-card';r.innerHTML='<span class="swatch" style="display:grid;place-items:center;font-size:24px;color:#df9c89">−</span><strong>Remover última</strong>';r.addEventListener('click',()=>{remember();state.sections=Math.max(0,state.sections-1);state.objects.forEach(item=>item.section=Math.min(item.section,Math.max(0,state.sections-1)));targetSection=Math.max(0,Math.min(targetSection,Math.max(0,state.sections-1)));paint();renderTray();notify('Prateleira removida')});tray.append(r)}}
     else if(activeTool==='luz'){
