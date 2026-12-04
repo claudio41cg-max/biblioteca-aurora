@@ -663,7 +663,7 @@
     }
     async function renderStoredCoverPage(session,page){
       const source=String(session.frontCoverImage||'');
-      if(!/^(data:image\\/|blob:)/i.test(source))return null;
+      if(!/^(data:image\/|blob:)/i.test(source))return null;
       const image=new Image();
       const loaded=await new Promise(resolve=>{
         image.onload=()=>resolve(true);
@@ -988,7 +988,7 @@
         // Páginas com texto, imagem ou arte vetorial permanecem originais.
         if(await isBlankPdfPage(firstPage)){
           const storedCover=String(book.cover||meta.cover||'');
-          if(/^(data:image\\/|blob:)/i.test(storedCover))session.frontCoverImage=storedCover;
+          if(/^(data:image\/|blob:)/i.test(storedCover))session.frontCoverImage=storedCover;
         }
         // A folha física usa a proporção predominante do miolo, não a de
         // uma capa isolada que possa ter formato diferente.
