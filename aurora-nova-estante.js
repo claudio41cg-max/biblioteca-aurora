@@ -324,7 +324,7 @@
   }
   function renderDecorTray(category=activeTool){
     targetSection=Math.max(0,Math.min(Math.max(0,state.sections-1),targetSection));
-    const picker=document.createElement('label');picker.className='section-picker';picker.innerHTML='<span>Colocar na prateleira</span>';
+    const picker=document.createElement('label');picker.className='section-picker';picker.setAttribute('aria-label','Escolher prateleira');
     const select=document.createElement('select');select.setAttribute('aria-label','Escolher prateleira');
     for(let i=0;i<state.sections;i++){const option=document.createElement('option');option.value=String(i);option.textContent='Prateleira '+(i+1);if(i===targetSection)option.selected=true;select.append(option)}
     select.addEventListener('change',()=>{targetSection=Number(select.value)||0});picker.append(select);tray.append(picker);
@@ -341,25 +341,32 @@
   }
   function renderThemeTray(){
     if(!activeThemeCategory){
-      const note=document.createElement('span');
-      note.className='theme-tray-note';
-      note.textContent='Escolha uma categoria para ver os objetos disponíveis.';
-      tray.append(note);
       themeCategories.forEach(category=>{
         const button=document.createElement('button');
         button.type='button';
-        button.className='tray-card theme-category-card'+(category.available?'':' unavailable');
+        button.className='tool-button theme-category-card'+(category.available?'':' unavailable');
         button.disabled=!category.available;
         button.setAttribute('aria-label',category.available?'Abrir tema '+category.label:category.label+' — em breve');
-        const preview=document.createElement('span');
-        preview.className='theme-category-icon';
-        preview.style.background=category.preview;
-        preview.textContent=category.symbol;
+        if(category.id==='natal'){
+          const preview=document.createElement('span');
+          preview.className='theme-category-preview';
+          (decorItems[category.id]||[]).slice(0,6).forEach(item=>{
+            const image=document.createElement('img');
+            image.src=item.src;
+            image.alt='';
+            image.loading='lazy';
+            preview.append(image);
+          });
+          button.append(preview);
+        }else{
+          const preview=document.createElement('span');
+          preview.className='tool-icon theme-category-symbol';
+          preview.textContent=category.symbol;
+          button.append(preview);
+        }
         const title=document.createElement('strong');
         title.textContent=category.label;
-        const description=document.createElement('small');
-        description.textContent=category.description;
-        button.append(preview,title,description);
+        button.append(title);
         if(category.available)button.addEventListener('click',()=>{
           activeThemeCategory=category.id;
           renderTray();
@@ -372,24 +379,17 @@
     if(!category){activeThemeCategory=null;renderThemeTray();return;}
     const back=document.createElement('button');
     back.type='button';
-    back.className='tray-card theme-back-button';
+    back.className='tool-button theme-back-button';
+    back.setAttribute('aria-label','Voltar aos temas');
     const backIcon=document.createElement('span');
-    backIcon.className='theme-category-icon';
+    backIcon.className='tool-icon';
     backIcon.textContent='‹';
-    const backTitle=document.createElement('strong');
-    backTitle.textContent='Todos os temas';
-    const backDescription=document.createElement('small');
-    backDescription.textContent='Voltar';
-    back.append(backIcon,backTitle,backDescription);
+    back.append(backIcon);
     back.addEventListener('click',()=>{
       activeThemeCategory=null;
       renderTray();
     });
     tray.append(back);
-    const note=document.createElement('span');
-    note.className='theme-tray-note';
-    note.textContent='Escolha os enfeites de '+category.label+' que deseja colocar na estante.';
-    tray.append(note);
     renderDecorTray(activeThemeCategory);
   }
   function renderTray(){
