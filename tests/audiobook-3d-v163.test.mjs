@@ -49,9 +49,9 @@ assert.match(player,/audio\.currentTime-15/);
 assert.match(showcase,/ouvir-livro\.html\?livro=.*&v=2/);
 assert.match(html,/aurora-audiobook-3d\.css\?v=1/);
 assert.match(html,/aurora-audiobook\.js\?v=4/);
-assert.match(worker,/const CACHE = 'libria-v165'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=165'/);
-assert.equal(manifest.start_url,'./index.html?v=165');
+assert.match(worker,/const CACHE = 'libria-v166'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=166'/);
+assert.equal(manifest.start_url,'./index.html?v=166');
 assert.ok(packageJson.scripts['test:catalogo'].includes('tests/audiobook-3d-v163.test.mjs'));
 
 new Function(player);
