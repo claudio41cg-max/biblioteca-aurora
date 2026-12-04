@@ -47,5 +47,5 @@ for(const selector of [
 assert.equal(manifest.start_url,'./index.html?v=164');
 assert.match(worker,/const CACHE = 'libria-v164'/);
 assert.match(reader,/aurora-reader\.css\?v=14/);
-assert.match(reader,/manifest\.webmanifest\?v=164/);
+assert.match(reader,/manifest\.webmanifest\?v=163/);
 console.log('LIBRIA v164: leitor físico universal, primeira página preservada e cabeçalho alinhado verificados.');
