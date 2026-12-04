@@ -82,4 +82,4 @@ assert.ok(worker.includes("const HOME = './index.html?v=162'"));
 assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=162'"));
 assert.equal(manifest.start_url,'./index.html?v=162');
 new Function(sceneSource);new Function(editor);new Function(viewer);
-console.log('LIBRIA v161: paletas específicas por parede, cores unificadas e tonalização realista das texturas verificadas.');
+console.log('LIBRIA v162: paletas específicas por parede, cores unificadas e tonalização realista das texturas verificadas.');
