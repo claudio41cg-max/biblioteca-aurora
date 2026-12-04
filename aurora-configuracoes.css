@@ -37,6 +37,14 @@
 
 #savedShelves[hidden],#savedShelvesHeading[hidden]{display:none}
 #savedShelves .config-option{min-height:64px}
+.config-shelf-item{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:stretch;padding-right:8px}
+.config-shelf-item+.config-shelf-item{border-top:1px solid #36383a}
+.config-shelf-edit{min-width:0;border:0}
+.config-shelf-delete{width:44px;height:44px;align-self:center;justify-self:center;display:grid;place-items:center;padding:0;border:1px solid #68463d;border-radius:12px;background:#302323;color:#f0b2a5;cursor:pointer;touch-action:manipulation}
+.config-shelf-delete svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.config-shelf-delete:disabled{border-color:#49443d;background:#292a2a;color:#8d887e;opacity:.55;cursor:not-allowed}
+.config-shelf-delete:focus-visible{outline:2px solid #ffdb9e;outline-offset:3px}
+
 
 /* Proteção do acervo — backup local e restauração mesclada. */
 .backup-card{padding:16px}
