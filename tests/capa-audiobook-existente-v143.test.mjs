@@ -32,7 +32,7 @@ assert.match(imported,/showEdition\(button,book\)/);
 assert.match(formats,/function updateBookArt\(id,update\)/);
 assert.match(css,/\.audio-cover-dialog/);
 assert.match(css,/\.audio-cover-preview/);
-assert.match(worker,/const CACHE = 'libria-v158'/);
+assert.match(worker,/const CACHE = 'libria-v160'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=158'/);
 
 const block=importer.match(/const applyCoverToExisting=async\(\)=>\{([\s\S]*?)\n  \};/);
