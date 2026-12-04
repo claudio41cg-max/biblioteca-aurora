@@ -17,7 +17,7 @@
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background-color:var(--aurora-wall-accent-color,transparent);
   opacity:var(--aurora-wall-accent-opacity,0);
-  mix-blend-mode:color;
+  mix-blend-mode:soft-light;
 }
 :is(body,.shelf-canvas)[data-wall="original"] .shelf-canvas::before,
 .shelf-canvas[data-wall="original"]::before { background-size:100% 100%,cover; }
