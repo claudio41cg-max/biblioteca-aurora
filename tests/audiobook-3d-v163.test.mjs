@@ -48,7 +48,7 @@ assert.match(player,/audio\.currentTime-15/);
 // A seleção continua abrindo o mesmo leitor de audiolivro, agora com cache novo.
 assert.match(showcase,/ouvir-livro\.html\?livro=.*&v=2/);
 assert.match(html,/aurora-audiobook-3d\.css\?v=1/);
-assert.match(html,/aurora-audiobook\.js\?v=4/);
+assert.match(html,/aurora-audiobook\.js\?v=5/);
 assert.match(worker,/const CACHE = 'libria-v166'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=166'/);
 assert.equal(manifest.start_url,'./index.html?v=166');
