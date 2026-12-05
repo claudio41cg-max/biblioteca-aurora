@@ -1,0 +1,200 @@
+/* LIBRIA - BOOK | layout responsivo para tablets pequenos, 11,6", grandes e demais telas touch.
+   O mesmo aplicativo atende celular, tablet em pé/deitado e computador. */
+
+@media (min-width: 600px) and (max-width: 1440px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+  button, a, input, select, summary { touch-action: manipulation; }
+  button, a.button, input, select { min-height: 42px; }
+  :focus-visible { outline-offset: 3px; }
+}
+
+/* Catálogo principal e catálogo de gêneros: aproveita a largura sem esticar os livros. */
+@media (min-width: 600px) {
+  .libria-shell .tophead { padding-left: 22px; padding-right: 22px; }
+  .libria-shell .libria-topbar { width: min(100%, 1320px); gap: 18px; }
+  .libria-shell .libria-topbar .libria-brand { font-size: clamp(30px, 3.5vw, 44px); }
+  .libria-shell .libria-header-actions { gap: 10px; }
+  .libria-shell .libria-icon-button { width: 48px; height: 48px; }
+  .libria-shell .libria-catalog-home { width: min(100%, 1320px); }
+  .libria-shell .libria-catalog-panel { max-width: 1320px; padding: 24px 26px 30px; }
+  .libria-shell .libria-catalog-nav { min-height: 60px; padding-left: 24px; }
+  .libria-shell .libria-genre-grid { gap: clamp(18px, 2vw, 30px); }
+  .libria-shell .libria-genre-tab { min-height: 60px; font-size: 15px; }
+  .libria-shell .libria-go-shelves { padding: 0 20px; font-size: 14px; }
+  .libria-shell .libria-catalog-heading h2 { font-size: clamp(28px, 3vw, 38px); }
+  .libria-shell .libria-home-search input { min-height: 50px; font-size: 16px; }
+  .libria-shell .libria-home-book-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 17px; }
+  .libria-shell .libria-home-book { padding: 12px 10px 14px; gap: 10px; }
+  .libria-shell .libria-home-book-title { font-size: clamp(14px, 1.5vw, 18px); }
+  .libria-shell .libria-home-book-author { font-size: 12px; }
+  .libria-shell .libria-home-book-type { font-size: 11px; }
+  .libria-shell .libria-home-more { min-height: 48px; padding: 12px 24px; font-size: 14px; }
+  .library { width: min(100%, 1320px); max-width: 1320px; }
+  .library .category { margin-top: 24px; margin-bottom: 38px; }
+  .library .section-title h2 { font-size: clamp(24px, 2.4vw, 34px); }
+  .cabinet { min-height: 285px; padding: 38px 20px 0; }
+  .bookrow { min-height: 225px; gap: 5px; padding: 12px 14px 4px; }
+  .shelf-lip { height: 25px; }
+  .aurora-catalog-panel { width: min(100%, 1240px); }
+  .aurora-catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .aurora-catalog-card { padding: 13px 11px 17px; gap: 12px; }
+  .aurora-catalog-name { font-size: clamp(15px, 1.5vw, 19px); }
+  .aurora-catalog-type { font-size: 12px; }
+  .aurora-catalog-cover { max-width: 250px; margin-left: auto; margin-right: auto; }
+  .libria-catalog-home .libria-genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .libria-catalog-home .libria-genre-card { min-height: 104px; padding: 16px; }
+  .libria-catalog-home .libria-genre-info strong { font-size: 16px; }
+  .libria-catalog-home .libria-genre-info small { font-size: 12px; }
+}
+
+/* Tablets maiores e 11,6" em paisagem: mais colunas e melhor aproveitamento horizontal. */
+@media (min-width: 1000px) and (max-width: 1440px) {
+  .libria-shell .libria-home-book-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 19px; }
+  .aurora-catalog-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+  .library { padding-left: 28px; padding-right: 28px; }
+  .cabinet { min-height: 330px; padding-top: 42px; }
+  .bookrow { min-height: 250px; gap: 7px; }
+  .libria-catalog-home .libria-genre-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Tablets em pé: 3D continua legível e os controles não ficam espremidos. */
+@media (min-width: 600px) and (max-width: 999px) and (orientation: portrait) {
+  .libria-shell .libria-home-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px 14px; }
+  .aurora-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .libria-catalog-home .libria-genre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library { padding-left: 18px; padding-right: 18px; }
+  .cabinet { min-height: 265px; }
+  .bookrow { min-height: 210px; }
+}
+
+/* Editor de estantes: prévia maior e barras de ferramentas próprias para toque. */
+@media (min-width: 600px) {
+  .studio { width: min(100%, 1320px); max-width: 1320px; padding: calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 18px); }
+  .studio-top { grid-template-columns: 56px minmax(0,1fr) 112px; gap: 18px; }
+  .studio-heading h1 { font-size: 30px; }
+  .studio-heading p { font-size: 13px; }
+  .icon-button { width: 52px; height: 52px; }
+  .finish-button { width: 112px; border-radius: 14px; font-size: 16px; }
+  .studio-actions { height: 66px; }
+  .name-chip { min-height: 46px; padding: 10px 18px; font-size: 15px; }
+  .quick-button { width: 48px; height: 48px; }
+  .shelf-canvas { min-height: clamp(390px, 55svh, 680px); border-radius: 22px; }
+  .editor-dock { padding-top: 15px; }
+  .tool-tray { height: 126px; gap: 10px; padding: 10px; border-radius: 18px; }
+  .tool-nav { min-height: 66px; gap: 8px; }
+  .tool-nav button { min-height: 50px; padding: 10px 14px; font-size: 14px; }
+  .tray-card { flex-basis: 116px; min-height: 92px; }
+  .decor-tray-card img { height: 66px; }
+  .theme-category-card { flex-basis: 112px; min-height: 90px; }
+  .theme-category-preview, .theme-category-symbol { width: 88px; height: 52px; }
+  .theme-category-preview img { width: 28px; height: 24px; }
+  .theme-category-card strong { font-size: 13px; }
+  .section-picker { flex-basis: 165px; font-size: 13px; }
+  .section-picker select { min-height: 42px; font-size: 13px; }
+  .object-layer-tools button, .layer-object-row button { min-height: 42px; font-size: 13px; padding: 9px 12px; }
+  .aurora-dialog, dialog.aurora-dialog { width: min(720px, calc(100vw - 48px)); max-width: 720px; }
+}
+
+/* Leitura EPUB: página única no tablet em pé, dupla no tablet deitado. */
+@media (min-width: 600px) {
+  .epub-reader .reader-top { min-height: 62px; height: 62px; padding: 8px 22px; gap: 14px; }
+  .epub-reader .reader-top h1 { font-size: 18px; }
+  .epub-reader .reader-top button, .epub-reader .reader-top a { min-height: 44px; padding: 9px 15px; font-size: 14px; }
+  .epub-reader .reader-top #bookmark, .epub-reader .reader-top #settingsButton { width: 46px; }
+  .epub-reader .page-progress { height: 38px; min-height: 38px; padding: 4px 24px; }
+  .epub-reader .chapter-tools { min-height: 52px; padding: 6px 20px; gap: 12px; }
+  .epub-reader .chapter-tools button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .epub-reader .reader-stage { width: min(100%, 1400px); margin: 0 auto; padding: 12px 18px; }
+  .epub-reader .flip-host { max-width: 100%; }
+  .epub-reader .epub-sheet-content { padding: 38px 36px 48px; }
+  .epub-reader .epub-page-controls { max-width: 900px; min-height: 58px; padding: 7px 24px; }
+  .epub-reader .epub-page-controls button { min-height: 44px; min-width: 64px; font-size: 16px; }
+  .epub-reader .epub-page-controls span { font-size: 14px; }
+  .epub-reader .reader-bottom { min-height: 34px; font-size: 12px; }
+  .epub-reader .settings-card { width: min(620px, calc(100vw - 48px)); padding: 28px; }
+}
+
+/* PDF: controles mais confortáveis, página maior e painel de leitura dimensionado. */
+@media (min-width: 600px) {
+  .reader .readerhead { height: 62px; min-height: 62px; padding: 8px 20px; gap: 14px; }
+  .reader .readerhead button { min-height: 44px; padding: 9px 14px; font-size: 14px; }
+  .reader .readerhead .title { font-size: 16px; }
+  .reader .progressrow { min-height: 38px; padding: 4px 22px; }
+  .reader .progressrow input { height: 24px; }
+  .reader .viewport { padding: 8px 18px 12px; }
+  .reader .pdf-page-controls { min-height: 52px; height: 52px; max-width: 900px; }
+  .reader .pdf-page-controls button { min-width: 58px; min-height: 44px; font-size: 28px; }
+  .reader .pdf-page-controls .count { font-size: 14px; }
+  .reader .status { min-height: 26px; max-height: 40px; font-size: 12px; }
+  .reader .reader-prefs-card { width: min(620px, calc(100vw - 48px)); max-height: 84dvh; padding: 28px; }
+  .reader .reader-pref-field, .reader .reader-pref-line { font-size: 16px; }
+}
+
+/* Audiolivro: palco 3D maior; em paisagem, livro e comandos ficam lado a lado. */
+@media (min-width: 600px) {
+  .audio-layout { width: min(100%, 900px); max-width: 900px; padding: 24px 28px 42px; }
+  .audio-book-stage { width: min(100%, 480px); height: clamp(410px, 48svh, 560px); margin: 0 auto 12px; }
+  .audio-book-3d { width: min(46vw, 340px); }
+  .audio-layout h2 { font-size: clamp(30px, 3vw, 40px); }
+  .audio-layout .author { font-size: 16px; }
+  .audio-timeline { min-height: 26px; }
+  .player-tools { gap: 20px; padding: 22px 0; }
+  .player-tools button { min-width: 84px; min-height: 72px; }
+  .player-tools .primary { min-width: 104px; min-height: 84px; font-size: 30px; }
+  .speed { font-size: 15px; }
+  .speed select { min-height: 44px; font-size: 15px; }
+  .audio-notice { max-width: 560px; font-size: 14px; }
+}
+@media (min-width: 1000px) and (orientation: landscape) {
+  .audio-layout { display: grid; grid-template-columns: minmax(360px, .95fr) minmax(420px, 1.05fr); align-items: center; column-gap: 34px; row-gap: 8px; }
+  .audio-book-stage { grid-column: 1; grid-row: 1 / span 9; height: min(72svh, 660px); width: 100%; }
+  .audio-book-3d { width: min(31vw, 380px); }
+  .audio-layout h2, .audio-layout .author, .audio-layout audio, .audio-layout .audio-timeline,
+  .audio-layout .times, .audio-layout .player-tools, .audio-layout .speed, .audio-layout .audio-notice { grid-column: 2; width: 100%; }
+  .audio-layout h2 { margin-top: 0; }
+  .audio-layout .author { margin-bottom: 12px; }
+  .player-tools { justify-content: center; }
+}
+@media (min-width: 600px) and (max-width: 999px) and (orientation: portrait) {
+  .audio-layout { max-width: 760px; }
+  .audio-book-stage { height: clamp(390px, 43svh, 500px); }
+  .audio-book-3d { width: min(54vw, 360px); }
+}
+
+/* Acervo PDF, visor online e diálogos em tablets. */
+@media (min-width: 600px) {
+  .showcase .showhead { max-width: 1120px; margin: 18px auto 12px; }
+  .showcase .scene { min-height: clamp(420px, 62svh, 700px); max-width: 1280px; margin: 0 auto; }
+  .showcase .book3d { width: min(38vw, 370px); height: min(64svh, 620px); }
+  .showcase .showhint, .showcase .showresume { font-size: 15px; }
+  .online-reading-area { width: min(100%, 1240px); max-width: 1240px; margin: 0 auto; padding: 22px 28px 40px; }
+  .online-reader-page .reader-top { min-height: 66px; padding: 14px 24px; }
+  .online-reader-page .online-paper { padding: clamp(28px, 3.2vw, 48px); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.75; }
+  .online-reader-page .online-page-controls button { min-height: 46px; min-width: 120px; font-size: 14px; }
+}
+
+/* Paisagem com pouca altura: preserva a área de leitura e evita controles espremidos. */
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 760px) {
+  .shelf-canvas { min-height: 300px; }
+  .studio { padding-top: 8px; padding-bottom: 8px; }
+  .studio-actions { height: 52px; }
+  .tool-tray { height: 104px; }
+  .epub-reader .reader-top { height: 54px; min-height: 54px; }
+  .epub-reader .reader-stage { padding-top: 4px; padding-bottom: 4px; }
+  .audio-book-stage { height: min(66svh, 440px); }
+  .audio-layout { padding-top: 10px; padding-bottom: 14px; }
+}
+
+/* Toques e rolagem: evita zoom involuntário nos controles sem bloquear leitura. */
+@media (hover: none) and (pointer: coarse) and (min-width: 600px) {
+  .libria-shell .libria-icon-button,
+  .libria-shell .libria-go-shelves,
+  .libria-genre-tab,
+  .epub-page-controls button,
+  .pdf-page-controls button,
+  .player-tools button,
+  .tool-nav button,
+  .tool-tray button { touch-action: manipulation; }
+  .libria-shell .libria-icon-button { min-width: 48px; min-height: 48px; }
+}
