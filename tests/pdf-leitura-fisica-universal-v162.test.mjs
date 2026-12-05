@@ -16,7 +16,7 @@ test('o mesmo acabamento de livro físico é aplicado a qualquer PDF',()=>{
   assert.match(html,/if\(innerWidth>=670\|\|!session\.physicalBook\)return/);
   assert.match(html,/aurora-reader-volume__sheets/);
   assert.match(readerCss,/\.reader\.aurora-page-curl-preview \.aurora-reader-volume__sheets/);
-  assert.match(html,/flippingTime:900,usePortrait:mobile,mobileScrollSupport:false,swipeDistance:20/);
+  assert.match(html,/flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
 });
 
 test('a capa salva preenche apenas a primeira página realmente vazia',()=>{
