@@ -366,6 +366,7 @@
 
   const mergeDialog=$('audioMergeDialog'),mergeTarget=$('audioMergeTarget'),mergeSource=$('audioMergeSource');
   const fillMergeChoices=books=>{
+    books=[...books].sort((a,b)=>(Number(a.created)||0)-(Number(b.created)||0));
     for(const select of [mergeTarget,mergeSource]){
       select.replaceChildren();
       for(const book of books){
