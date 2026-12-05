@@ -53,6 +53,54 @@
   const onBoard = item => item.mount === 'board' ||
     (item.mount !== 'wall' && String(item.src || '').startsWith('./assets/customizador/'));
 
+  const svgNamespace='http://www.w3.org/2000/svg';
+  // Pontos posicionados sobre as lâmpadas quentes já presentes na arte original.
+  // As coordenadas são relativas à área da própria imagem, não ao tamanho do objeto.
+  const natalBulbs=Object.freeze([
+    [.48,.29,'#fff0c8'],[.34,.31,'#ffd98d'],[.41,.39,'#fff0c8'],
+    [.59,.39,'#ffd98d'],[.72,.41,'#fff0c8'],[.50,.45,'#ffd98d'],
+    [.61,.52,'#fff0c8'],[.82,.54,'#ffd98d'],[.21,.58,'#fff0c8'],
+    [.38,.60,'#ffd98d'],[.53,.60,'#fff0c8'],[.72,.63,'#ffd98d'],
+    [.15,.69,'#fff0c8'],[.33,.70,'#ffd98d'],[.59,.73,'#fff0c8'],
+    [.85,.76,'#ffd98d'],[.41,.79,'#fff0c8'],[.64,.84,'#ffd98d'],
+    [.84,.81,'#fff0c8'],[.15,.81,'#ffd98d'],[.31,.91,'#fff0c8']
+  ]);
+
+  function createNatalLights(image){
+    const layer=document.createElementNS(svgNamespace,'svg');
+    layer.classList.add('aurora-natal-luzes');
+    layer.setAttribute('aria-hidden','true');
+    layer.setAttribute('focusable','false');
+    layer.setAttribute('preserveAspectRatio','xMidYMax meet');
+
+    const paint=()=>{
+      const ratio=image.naturalWidth&&image.naturalHeight
+        ?image.naturalWidth/image.naturalHeight:.72;
+      const width=ratio*100;
+      layer.setAttribute('viewBox','0 0 '+width+' 100');
+      layer.replaceChildren();
+      natalBulbs.forEach(([x,y,color],index)=>{
+        const lamp=document.createElementNS(svgNamespace,'g');
+        lamp.classList.add('aurora-natal-lamp');
+        lamp.style.setProperty('--natal-cor',color);
+        lamp.style.setProperty('--natal-atraso','-'+((index*.43)%3.7).toFixed(2)+'s');
+        lamp.style.setProperty('--natal-duracao',(2.7+(index%5)*.29).toFixed(2)+'s');
+        const cx=width*x,cy=y*100;
+        const halo=document.createElementNS(svgNamespace,'circle');
+        halo.classList.add('aurora-natal-lamp-halo');
+        halo.setAttribute('cx',String(cx));halo.setAttribute('cy',String(cy));halo.setAttribute('r','2.25');
+        const core=document.createElementNS(svgNamespace,'circle');
+        core.classList.add('aurora-natal-lamp-core');
+        core.setAttribute('cx',String(cx));core.setAttribute('cy',String(cy));core.setAttribute('r','0.9');
+        lamp.append(halo,core);
+        layer.append(lamp);
+      });
+    };
+    image.addEventListener('load',paint,{once:true});
+    paint();
+    return layer;
+  }
+
   function position(element, item) {
     const size = clamp(Number(item.size) || 88, 44, 160);
     element.style.setProperty('--object-size', size + 'px');
@@ -101,6 +149,11 @@
         element.append(window.AuroraAquario.create(image));
       } else {
         element.append(image);
+        const sourcePath=String(item.src).split(/[?#]/,1)[0];
+        if(sourcePath.endsWith('/assets/customizador/natal-arvore.png')){
+          element.classList.add('aurora-natal-arvore');
+          element.append(createNatalLights(image));
+        }
         if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp') {
           window.AuroraChamas?.mount(element, image);
         }
