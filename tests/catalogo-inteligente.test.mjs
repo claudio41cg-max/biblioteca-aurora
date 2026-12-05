@@ -103,7 +103,7 @@ test('a versão PWA e os arquivos principais estão atualizados para v162',()=>{
   assert.equal(manifest.start_url,'./index.html?v=166');
   assert.ok(html.includes('libria-catalogo.js?v=11'));
   assert.ok(html.includes('libria-palette.css?v=4'));
-  assert.ok(html.includes('aurora-formatos.js?v=16'));
+  assert.ok(html.includes('aurora-formatos.js?v=17'));
   assert.ok(html.includes('libria-generos.js?v=3'));
   assert.ok(html.includes('libria-reader-return.js?v=3'));
 });
