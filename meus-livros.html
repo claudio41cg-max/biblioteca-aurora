@@ -983,6 +983,7 @@
         const firstPage = await session.pdf.getPage(1);
         if (session !== active || token !== generation) return;
         const mobile = innerWidth < 670;
+        const portraitLayout = mobile || window.matchMedia?.('(orientation: portrait)').matches === true;
         session.physicalBook=mobile;
         // Se a primeira folha estiver realmente vazia, use a capa salva.
         // Páginas com texto, imagem ou arte vetorial permanecem originais.
@@ -996,20 +997,22 @@
         }
         // A folha física usa a proporção predominante do miolo, não a de
         // uma capa isolada que possa ter formato diferente.
-        const referencePage = mobile
+        const referencePage = portraitLayout
           ? await referencePageForPdf(session.pdf,firstPage) : firstPage;
         if (session !== active || token !== generation) return;
         const vp = referencePage.getViewport({scale:1});
         const ratio = vp.width/vp.height;
-        const availableWidth = mobile ? innerWidth-2 : Math.min(540,(innerWidth-60)/2);
-        // A reserva antiga de 45px encolhia a página em relação à área
-        // disponível. Para o teste, usar quase toda a altura real do visor.
-        const availableHeight = Math.max(270,$('viewport').clientHeight-(mobile?8:45));
+        const availableWidth = portraitLayout
+          ? Math.min(540,innerWidth-36)
+          : Math.min(540,(innerWidth-60)/2);
+        // Em tablets na vertical, usar uma folha por vez e aproveitar a largura
+        // disponível; em paisagem, manter a dupla de páginas lado a lado.
+        const availableHeight = Math.max(270,$('viewport').clientHeight-(portraitLayout?8:45));
         const width = Math.max(150,Math.floor(Math.min(availableWidth,availableHeight*ratio)));
         const height = Math.max(200,Math.floor(width/ratio));
         // Todos os PDFs ocupam melhor a altura disponível no celular,
         // mantendo o motor PageFlip, a numeração e a navegação originais.
-        const leafHeight = mobile ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
+        const leafHeight = portraitLayout ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
         // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
         session.leafRatio=width/height;
         const fragment = document.createDocumentFragment();
@@ -1024,7 +1027,7 @@
         host.append(fragment);
         session.flip = new St.PageFlip(host,{
           width,height:leafHeight,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.55,
-          flippingTime:900,usePortrait:mobile,mobileScrollSupport:false,swipeDistance:20
+          flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
         });
         session.flip.loadFromHTML(session.pages);
         host.classList.add('ready');
