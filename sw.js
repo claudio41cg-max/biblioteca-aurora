@@ -21,6 +21,7 @@ function localResource(url) {
 // só fica pronta quando o catálogo puder ser aberto sem a rede.
 // A revisão da cena também atualiza as luzes animadas da árvore natalina no cache offline.
 // As versões novas do importador e do banco local habilitam a inclusão progressiva de partes de audiolivros.
+// A revisão do fluxo também inclui a união segura de dois cadastros de audiolivro já existentes.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
