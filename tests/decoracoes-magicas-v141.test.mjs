@@ -26,7 +26,7 @@ for(const [name,file,width,height] of assets){
   assert(worker.includes("'./"+path+"'"),name+' deve estar disponível offline');
 }
 
-assert.match(html,/aurora-nova-estante\.js\?v=31/);
+assert.match(html,/aurora-nova-estante\.js\?v=32/);
 assert.match(worker,/libria-v166/);
 new Function(studio);
 console.log('LIBRIA v143: cinco decorações mágicas, transparência, dimensões e cache offline validados.');
