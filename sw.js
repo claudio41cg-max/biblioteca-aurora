@@ -28,6 +28,7 @@ function localResource(url) {
 // Atualização da validação de extensões para os lotes MP3, M4A e M4B.
 // Revisão das asserções de cache do importador de audiolivros.
 // O leitor de audiolivros agora atualiza as faixas ao ser restaurado do histórico do Android.
+// Testes de regressão acompanham a versão atual do leitor e a retomada após importação.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
