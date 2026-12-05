@@ -30,6 +30,7 @@ function localResource(url) {
 // O leitor de audiolivros agora atualiza as faixas ao ser restaurado do histórico do Android.
 // Testes de regressão acompanham a versão atual do leitor e a retomada após importação.
 // O editor inclui a categoria Magia separada das decorações gerais.
+// As verificações de versão do editor foram atualizadas para a nova categoria.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
