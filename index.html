@@ -65,6 +65,9 @@
         <input id="epubFile" type="file" accept=".epub,application/epub+zip">
         <label class="import-option" for="audioFile"><span aria-hidden="true">♫</span> Importar audiolivro (uma ou várias partes) <span aria-hidden="true">›</span></label>
         <input id="audioFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
+        <label class="import-option" for="audioAppendFile"><span aria-hidden="true">＋</span> Adicionar partes a audiolivro existente <span aria-hidden="true">›</span></label>
+        <input id="audioAppendFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
+        <button type="button" class="import-option" id="audioMergeOpen">Unir dois audiolivros já cadastrados <span aria-hidden="true">›</span></button>
         <label class="import-option" for="audioCoverFile"><span aria-hidden="true">▣</span> Capa original / vincular a livro existente <span aria-hidden="true">›</span></label>
         <input id="audioCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
         <p id="pdfImportStatus" class="pdf-import-status" role="status" aria-live="polite" hidden></p>
@@ -395,13 +398,30 @@
     <form method="dialog" class="audio-parts-review">
       <h2 id="audioPartsHeading">Organizar partes do audiolivro</h2>
       <p>Os arquivos selecionados serão reunidos em um único livro. Confira a ordem; use as setas para corrigir se necessário.</p>
-      <label for="audioPartsTitle">Nome do audiolivro</label>
+      <label id="audioPartsTitleLabel" for="audioPartsTitle">Nome do audiolivro</label>
       <input id="audioPartsTitle" type="text" maxlength="180" required>
+      <label id="audioPartsTargetLabel" for="audioPartsTarget" hidden>Audiolivro que receberá as novas partes</label>
+      <select id="audioPartsTarget" hidden aria-label="Audiolivro que receberá as novas partes"></select>
       <p id="audioPartsCount" class="audio-parts-count"></p>
       <ol id="audioPartsList" class="audio-parts-list"></ol>
       <div class="audio-parts-actions">
         <button type="button" id="cancelAudioParts">Cancelar</button>
         <button type="button" id="confirmAudioParts" class="audio-parts-confirm">Importar partes</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="audioMergeDialog" class="audio-parts-dialog" aria-labelledby="audioMergeHeading">
+    <form method="dialog" class="audio-parts-review">
+      <h2 id="audioMergeHeading">Unir audiolivros existentes</h2>
+      <p>Escolha qual cadastro será mantido e de qual outro audiolivro as partes serão incorporadas. A união usa a ordem numérica dos nomes dos arquivos.</p>
+      <label for="audioMergeTarget">Manter este audiolivro</label>
+      <select id="audioMergeTarget" required></select>
+      <label for="audioMergeSource">Incorporar as partes deste outro audiolivro</label>
+      <select id="audioMergeSource" required></select>
+      <p class="audio-parts-count">Após a união, o cadastro de origem será removido do catálogo. As faixas passam para o cadastro principal; a capa e o progresso do principal são preservados.</p>
+      <div class="audio-parts-actions">
+        <button type="button" id="audioMergeCancel">Cancelar</button>
+        <button type="button" id="audioMergeConfirm" class="audio-parts-confirm">Unir audiolivros</button>
       </div>
     </form>
   </dialog>
