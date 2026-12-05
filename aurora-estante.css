@@ -138,3 +138,13 @@ input[type=file]{display:none}
 .audio-cover-actions .audio-cover-apply{background:#b58a52;border-color:#d0aa70;color:#21180f}
 .audio-cover-actions button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.audio-cover-review{padding:15px}.audio-cover-review h2{font-size:17px}.audio-cover-actions button{flex:1 1 42%}}
+
+.audio-parts-review>select{
+  width:100%;min-width:0;box-sizing:border-box;padding:11px;
+  border:1px solid #806747;border-radius:8px;background:#26352e;
+  color:#fff4df;font:14px system-ui,sans-serif;
+}
+.audio-parts-review>select:focus-visible,.audio-parts-review>input:focus-visible{
+  outline:2px solid #e4bd7c;outline-offset:2px;
+}
+.audio-parts-review>label[hidden],.audio-parts-review>input[hidden],.audio-parts-review>select[hidden]{display:none!important}
