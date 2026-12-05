@@ -360,10 +360,17 @@
       trigger.disabled=true;
       const book=await appendAudioFiles(review.files,review.targetId);
       if(!book)return;
+      const persisted=await formats.readRecord('books',book.id);
+      const persistedCount=Array.isArray(persisted?.audioParts)
+        ?persisted.audioParts.filter(part=>part?.data).length
+        :(persisted?.data?1:0);
+      if(!persisted||persistedCount!==book.audioPartsCount){
+        throw new Error('A gravação não foi confirmada. O audiolivro original foi preservado; tente novamente com um lote menor.');
+      }
       clearSelectedCover();
-      report('Lote acrescentado. “'+book.name+'” agora tem '+book.audioPartsCount+' parte(s) em um único cadastro.');
+      report('Lote confirmado. “'+persisted.name+'” agora tem '+persistedCount+' parte(s) em um único cadastro.');
       window.LibriaCatalogo?.rememberPosition?.();
-      location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
+      location.href='./ouvir-livro.html?livro='+encodeURIComponent(persisted.id)+'&adicionadas='+encodeURIComponent(review.files.length);
     }catch(error){report('Não foi possível acrescentar as partes: '+(error?.message||String(error)));}
     finally{input.value='';trigger.disabled=false;}
   });
