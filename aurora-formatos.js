@@ -460,6 +460,91 @@
       tx.onerror=()=>{db.close();reject(tx.error||new Error('Não foi possível restaurar as categorias anteriores.'));};
     }));
   }
+  const audioPartNameKey=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase();
+  function storedAudioParts(book){
+    if(Array.isArray(book?.audioParts)&&book.audioParts.length)return book.audioParts.filter(part=>part?.data);
+    return book?.data?[{name:book.name||'Parte 1',mime:book.mime||'audio/mpeg',size:book.data.byteLength||0,data:book.data}]:[];
+  }
+  function validateAudioPartAppend(existing,incoming){
+    const seen=new Set();
+    for(const part of existing){
+      const key=audioPartNameKey(part.name);
+      if(key)seen.add(key);
+    }
+    for(const part of incoming){
+      const key=audioPartNameKey(part.name);
+      if(!part?.data)throw new Error('Uma das partes selecionadas está vazia ou não pôde ser lida.');
+      if(!key)throw new Error('Uma das partes não tem nome de arquivo válido.');
+      if(seen.has(key))throw new Error('O arquivo “'+part.name+'” já existe neste audiolivro. Nenhuma parte foi acrescentada.');
+      seen.add(key);
+    }
+  }
+  function appendAudioParts(id,incoming){
+    const additions=Array.from(incoming||[]);
+    if(!additions.length)return Promise.reject(new Error('Selecione pelo menos uma parte de áudio.'));
+    return database().then(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('books','readwrite'),store=tx.objectStore('books'),request=store.get(id);
+      let updated=null,failure=null;
+      request.onsuccess=()=>{
+        try{
+          const current=request.result;
+          if(!current||current.format!=='audio')throw new Error('O audiolivro escolhido não foi encontrado neste aparelho.');
+          const existing=storedAudioParts(current);
+          validateAudioPartAppend(existing,additions);
+          const combined=sortAudioParts([...existing,...additions]);
+          current.audioParts=combined;
+          current.audioPartsVersion=1;
+          current.audioPartsCount=combined.length;
+          current.data=combined[0].data;
+          current.mime=combined[0].mime||current.mime||'audio/mpeg';
+          current.total=Math.max(130,Math.floor(combined.reduce((sum,part)=>sum+Number(part.size||part.data?.byteLength||0),0)/50000));
+          current.fingerprint='';
+          store.put(current);
+          updated=current;
+        }catch(error){failure=error;tx.abort();}
+      };
+      request.onerror=()=>{failure=request.error||new Error('Não foi possível abrir o audiolivro.');tx.abort();};
+      tx.oncomplete=()=>{db.close();resolve(updated);};
+      tx.onabort=()=>{db.close();reject(failure||tx.error||new Error('Não foi possível acrescentar as partes.'))};
+      tx.onerror=()=>{failure=failure||tx.error;};
+    }));
+  }
+  function mergeAudioBooks(targetId,sourceId){
+    if(String(targetId)===String(sourceId))return Promise.reject(new Error('Escolha dois audiolivros diferentes.'));
+    return database().then(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('books','readwrite'),store=tx.objectStore('books');
+      const targetRequest=store.get(targetId),sourceRequest=store.get(sourceId);
+      let target=null,source=null,loaded=0,updated=null,failure=null,finished=false;
+      const fail=error=>{if(finished)return;finished=true;failure=error;tx.abort();};
+      const combine=()=>{
+        if(loaded!==2||finished)return;
+        try{
+          if(!target||!source||target.format!=='audio'||source.format!=='audio')throw new Error('Os dois itens precisam ser audiolivros existentes.');
+          const first=storedAudioParts(target),second=storedAudioParts(source);
+          if(!second.length)throw new Error('O audiolivro de origem não contém partes de áudio.');
+          validateAudioPartAppend(first,second);
+          const combined=sortAudioParts([...first,...second]);
+          target.audioParts=combined;
+          target.audioPartsVersion=1;
+          target.audioPartsCount=combined.length;
+          target.data=combined[0].data;
+          target.mime=combined[0].mime||target.mime||'audio/mpeg';
+          target.total=Math.max(130,Math.floor(combined.reduce((sum,part)=>sum+Number(part.size||part.data?.byteLength||0),0)/50000));
+          target.fingerprint='';
+          store.put(target);
+          store.delete(sourceId);
+          updated=target;
+        }catch(error){fail(error);}
+      };
+      targetRequest.onsuccess=()=>{target=targetRequest.result;loaded++;combine();};
+      sourceRequest.onsuccess=()=>{source=sourceRequest.result;loaded++;combine();};
+      targetRequest.onerror=()=>fail(targetRequest.error||new Error('Não foi possível localizar o audiolivro principal.'));
+      sourceRequest.onerror=()=>fail(sourceRequest.error||new Error('Não foi possível localizar o audiolivro que será incorporado.'));
+      tx.oncomplete=()=>{db.close();resolve(updated);};
+      tx.onabort=()=>{db.close();reject(failure||tx.error||new Error('Não foi possível unir os audiolivros.'))};
+      tx.onerror=()=>{failure=failure||tx.error;};
+    }));
+  }
   // Aplica somente as faces, sobre a versão atual do registro e na mesma transação.
   function updateBookArt(id,update){return database().then(db=>new Promise((resolve,reject)=>{
     const tx=db.transaction('books','readwrite');
@@ -472,7 +557,7 @@
     tx.oncomplete=()=>{db.close();resolve(current);};
     tx.onabort=()=>{db.close();reject(tx.error);};
   }));}
-  window.AuroraFormats={updateBookArt,reclassifyCategories,restoreBookRecords,openEpub,epubChapter,epubChapterContent,audioMetadata,audioPartsFingerprint,audioPartsTitle,sortAudioParts,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
+  window.AuroraFormats={appendAudioParts,mergeAudioBooks,updateBookArt,reclassifyCategories,restoreBookRecords,openEpub,epubChapter,epubChapterContent,audioMetadata,audioPartsFingerprint,audioPartsTitle,sortAudioParts,database,readRecord,readAllRecords,inspectDuplicate,saveRecord,cleanName,blobToData,createEpubCover,createDigitalCover,catalogCover,catalogCoverURL};
   if(document.body?.classList.contains('epub-reader')||document.getElementById('reader')){
     const notebook=document.createElement('script');notebook.src='./aurora-reader-notes.js?v=1';notebook.async=false;document.head.append(notebook);
   }
