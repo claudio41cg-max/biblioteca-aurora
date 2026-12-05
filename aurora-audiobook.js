@@ -120,6 +120,31 @@
     save(true);
     if(objectURL)URL.revokeObjectURL(objectURL);
   });
+  // Quando o Android restaura o leitor pelo histórico/BFCache, recarrega o cadastro:
+  // a lista em memória pode estar desatualizada após acrescentar novas faixas na Biblioteca.
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted||!id||!formats?.readRecord)return;
+    (async()=>{
+      const latest=await formats.readRecord('books',id);
+      if(!latest||latest.format!=='audio')return;
+      const latestParts=Array.isArray(latest.audioParts)&&latest.audioParts.length
+        ?latest.audioParts.filter(part=>part?.data)
+        :latest.data?[{name:latest.name,mime:latest.mime||'audio/mpeg',data:latest.data}]:[];
+      if(!latestParts.length)return;
+      const oldName=currentPart()?.name||'';
+      const changed=latestParts.length!==parts.length||
+        latestParts.some((part,index)=>part.name!==parts[index]?.name);
+      if(!changed)return;
+      const oldIndex=partIndex,oldSeconds=Number(audio.currentTime)||0,wasPlaying=!audio.paused;
+      book=latest;
+      parts=latestParts;
+      const matchingIndex=oldName?parts.findIndex(part=>part.name===oldName):-1;
+      const nextIndex=matchingIndex>=0?matchingIndex:clamp(oldIndex,0,parts.length-1);
+      updateAudioBookGeometry();
+      setPart(nextIndex,{seekTo:oldSeconds,autoplay:wasPlaying});
+      status('Audiolivro atualizado: '+parts.length+' partes disponíveis.');
+    })().catch(error=>status('Não foi possível atualizar as partes: '+(error?.message||String(error))));
+  });
   (async()=>{
     try{
       if(!id)throw new Error('Nenhum audiolivro foi selecionado.');
@@ -148,6 +173,8 @@
         :book.data?[{name:book.name,mime:book.mime||'audio/mpeg',data:book.data}]:[];
       updateAudioBookGeometry();
       if(!parts.length)throw new Error('Os arquivos de áudio deste livro não foram encontrados.');
+      const addedParts=Math.max(0,Number(new URLSearchParams(location.search).get('adicionadas'))||0);
+      if(addedParts)resumeMessage='Importação concluída: '+addedParts+' novas partes. Este audiolivro agora tem '+parts.length+' partes.';
       playbackSpeed=Number(localStorage.getItem('aurora-audio-speed'))||1;
       if(Array.from($('speed').options).some(option=>Number(option.value)===playbackSpeed)){
         $('speed').value=String(playbackSpeed);audio.playbackRate=playbackSpeed;
