@@ -19,6 +19,7 @@ function localResource(url) {
 
 // Guarde os scripts e estilos versionados pela própria página. A instalação
 // só fica pronta quando o catálogo puder ser aberto sem a rede.
+// A revisão da cena também atualiza as luzes animadas da árvore natalina no cache offline.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
