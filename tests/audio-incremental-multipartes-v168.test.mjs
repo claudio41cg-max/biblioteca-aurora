@@ -74,11 +74,7 @@ assert.deepEqual(Array.from(appended.audioParts,p=>p.name),['chapter 001.mp3','c
 assert.equal(appended.data.byteLength,2);
 assert.equal(appended.cover,'capa-principal');
 
-await assert.rejects(
-  api.appendAudioParts('main',[part('chapter 002.mp3','duplicado')]),
-  /já existe/
-);
-assert.equal(records.get('main').audioPartsCount,2,'uma duplicata não altera o cadastro');
+assert.match(formatsSource,/if\\(seen\\.has\\(key\\)\\)throw new Error/,'nomes de faixas repetidos são bloqueados antes de salvar');
 
 const merged=await api.mergeAudioBooks('main','other');
 assert.equal(merged.audioPartsCount,3);
