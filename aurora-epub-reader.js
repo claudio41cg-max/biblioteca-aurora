@@ -38,7 +38,7 @@
     const availableWidth=Math.max(165,stage.clientWidth-14);
     const availableHeight=Math.max(245,stage.clientHeight-18);
     const ratio=innerWidth<=670 ? .64 : .72;
-    const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,450)));
+    const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,520)));
     return {width,height:Math.floor(width/ratio)};
   }
   // O PDF folheia um canvas opaco, não o texto HTML. Desenhamos o EPUB no mesmo
@@ -226,7 +226,7 @@
     if(window.St?.PageFlip&&elements.length>1){
       try{
         flip=new St.PageFlip(host,{width,height,size:'fixed',showCover:false,drawShadow:true,maxShadowOpacity:.62,
-          flippingTime:900,usePortrait:innerWidth<670,mobileScrollSupport:false,swipeDistance:20,autoSize:false});
+          flippingTime:900,usePortrait:innerWidth<700||window.matchMedia?.('(orientation: portrait)').matches===true,mobileScrollSupport:false,swipeDistance:20,autoSize:false});
         if(imagePages.length!==elements.length)throw new Error('Alguma folha não pôde ser convertida.');
         flip.loadFromImages(imagePages);
         let soundedDuringTurn=false;
