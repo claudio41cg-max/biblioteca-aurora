@@ -333,7 +333,7 @@
     if(selected.length>100)throw new Error('Selecione até 100 arquivos por lote. Você poderá acrescentar quantos lotes forem necessários.');
     const totalBytes=selected.reduce((sum,file)=>sum+Number(file.size||0),0);
     if(totalBytes>200*1024*1024)throw new Error('Para proteger a memória do celular, cada lote deve ter até 200 MB. Continue com outro lote depois.');
-    if(selected.some(file=>!/\\.(mp3|m4a|m4b)$/i.test(file.name)))throw new Error('Todos os arquivos precisam ser MP3, M4A ou M4B.');
+    if(selected.some(file=>!/\.(mp3|m4a|m4b)$/i.test(file.name)))throw new Error('Todos os arquivos precisam ser MP3, M4A ou M4B.');
     if(selected.some(file=>!file.size))throw new Error('Um dos arquivos selecionados está vazio.');
     if(navigator.storage?.estimate){
       const estimate=await navigator.storage.estimate().catch(()=>null);
