@@ -79,6 +79,8 @@
       {name:'Aquário',src:'./assets/customizador/aquario.webp'},
       {name:'Abajur de latão',src:'./assets/customizador/abajur.webp'},
       {name:'Abóbora',src:'./assets/customizador/abobora.webp'},
+    ],
+    magia:[
       {name:'Coruja mensageira',src:'./assets/customizador/coruja-mensageira.png'},
       {name:'Chapéu de bruxo',src:'./assets/customizador/chapeu-bruxo.png'},
       {name:'Poções mágicas',src:'./assets/customizador/pocoes-magicas.png'},
@@ -149,6 +151,7 @@
   };
   const themeCategories=[
     {id:'natal',label:'Natal',description:'Árvore, Papai Noel e enfeites',symbol:'✦',preview:'linear-gradient(145deg,#244d38 0%,#173426 62%,#a67a3e 100%)',available:true},
+    {id:'magia',label:'Magia',description:'Objetos mágicos e encantamentos',symbol:'✧',preview:'linear-gradient(145deg,#51336f 0%,#241a3e 62%,#b58bd0 100%)',available:true},
     {id:'professor',label:'Professor',description:'Livros, diplomas e materiais escolares',symbol:'✎',preview:'linear-gradient(145deg,#344f6a,#1d3045)',available:true},
     {id:'medico',label:'Médico',description:'Saúde e ciência · Em breve',symbol:'✚',preview:'linear-gradient(145deg,#42665e,#203d38)',available:false},
     {id:'advocacia',label:'Advocacia',description:'Direito e justiça · Em breve',symbol:'⚖',preview:'linear-gradient(145deg,#65513b,#33291f)',available:false}
