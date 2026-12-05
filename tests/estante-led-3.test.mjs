@@ -126,7 +126,7 @@ assert.ok(sceneCss.includes('filter:blur(5px)'));
 assert.ok(!sceneCss.includes('0 5px 12px 4px #efb35f8c'),'remove brilho concentrado da fita');
 assert.ok(editorCss.includes('.shelf-model-sample-board:nth-child(3)'));
 assert.ok(editorHtml.includes('aurora-nova-estante.css?v=19'));
-assert.ok(editorHtml.includes('aurora-nova-estante.js?v=31'));
+assert.ok(editorHtml.includes('aurora-nova-estante.js?v=32'));
 assert.ok(editorHtml.includes('aurora-estante-cena.css?v=12'));
 assert.ok(editorHtml.includes('aurora-estante-cena.js?v=11'));
 assert.ok(home.includes('aurora-minhas-estantes.js?v=11'));
