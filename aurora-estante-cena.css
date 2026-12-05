@@ -104,3 +104,32 @@
     var(--led-near-end) 100%);
   filter:blur(2px);
 }
+
+
+/* Pequenos pontos de luz da árvore natalina: brilho quente, ritmos independentes e discretos. */
+.shelf-object > .aurora-natal-luzes{
+  position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
+  overflow:visible;pointer-events:none;
+}
+.shelf-object > .aurora-natal-luzes .aurora-natal-lamp{
+  opacity:.38;transform-box:fill-box;transform-origin:center;
+  filter:drop-shadow(0 0 1.6px var(--natal-cor));
+}
+.shelf-object > .aurora-natal-luzes .aurora-natal-lamp-halo{
+  fill:var(--natal-cor);opacity:.48;
+}
+.shelf-object > .aurora-natal-luzes .aurora-natal-lamp-core{
+  fill:#fff8e8;opacity:.9;
+}
+@media(prefers-reduced-motion:no-preference){
+  .shelf-object > .aurora-natal-luzes .aurora-natal-lamp{
+    animation:aurora-natal-piscar var(--natal-duracao,3s) ease-in-out var(--natal-atraso,0s) infinite;
+  }
+}
+@keyframes aurora-natal-piscar{
+  0%,100%{opacity:.28;transform:scale(.88)}
+  20%{opacity:.82;transform:scale(1.06)}
+  42%{opacity:.46;transform:scale(.95)}
+  70%{opacity:.34;transform:scale(.9)}
+  88%{opacity:.84;transform:scale(1.08)}
+}
