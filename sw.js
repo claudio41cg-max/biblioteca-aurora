@@ -25,6 +25,7 @@ function localResource(url) {
 // Os testes do fluxo incremental também acompanham a versão publicada do importador.
 // Correção menor no teste de regressão do fluxo de audiolivros.
 // Confirmação final do teste de regressão do importador incremental.
+// Atualização da validação de extensões para os lotes MP3, M4A e M4B.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
