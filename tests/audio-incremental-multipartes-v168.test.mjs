@@ -7,6 +7,7 @@ const importer=read('aurora-novos-formatos.js');
 const index=read('index.html');
 const css=read('aurora-estante.css');
 const packageJson=JSON.parse(read('package.json'));
+const testPath='tests/audio-incremental-multipartes-v168.test.mjs';
 
 assert.match(formats,/function appendAudioParts\(/);
 assert.match(formats,/function mergeAudioBooks\(/);
