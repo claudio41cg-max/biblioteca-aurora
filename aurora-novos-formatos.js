@@ -244,13 +244,16 @@
     [reviewFiles[index],reviewFiles[next]]=[reviewFiles[next],reviewFiles[index]];
     renderAudioParts();
   });
-  const reviewAudioParts=(files,{append=false}={})=>new Promise(async resolve=>{
+  const reviewAudioParts=async(files,{append=false}={})=>{
     reviewFiles=formats.sortAudioParts(files);
     const total=reviewFiles.reduce((sum,file)=>sum+Number(file.size||0),0);
     const titleLabel=$('audioPartsTitleLabel'),targetLabel=$('audioPartsTargetLabel'),targetSelect=$('audioPartsTarget');
     if(append){
       const books=await loadExistingAudioBooks();
-      if(!books.length){report('Cadastre primeiro as partes iniciais do audiolivro. Depois use “Adicionar partes ao audiolivro existente”.');resolve(null);return;}
+      if(!books.length){
+        report('Cadastre primeiro as partes iniciais do audiolivro. Depois use “Adicionar partes ao audiolivro existente”.');
+        return null;
+      }
       targetSelect.replaceChildren();
       for(const book of books){
         const option=document.createElement('option'),count=Array.isArray(book.audioParts)?book.audioParts.length:(book.data?1:0);
@@ -271,27 +274,28 @@
     $('confirmAudioParts').textContent=append?'Adicionar '+reviewFiles.length+' partes ao audiolivro':'Importar '+reviewFiles.length+' partes como 1 audiolivro';
     renderAudioParts();
     if(!audioPartsDialog?.showModal){
-      const accepted=window.confirm('Importar '+reviewFiles.length+' arquivos em um único audiolivro? A ordem será numérica pelo nome.');
-      resolve(accepted?{files:reviewFiles.slice(),title:append?'':$('audioPartsTitle').value.trim(),targetId:append?targetSelect.value:''}:null);
-      return;
+      const accepted=window.confirm((append?'Adicionar ':'Importar ')+reviewFiles.length+' arquivos '+(append?'ao audiolivro escolhido?':'em um único audiolivro? A ordem será numérica pelo nome.'));
+      return accepted?{files:reviewFiles.slice(),title:append?'':$('audioPartsTitle').value.trim(),targetId:append?targetSelect.value:''}:null;
     }
-    let settled=false;
-    const finish=result=>{
-      if(settled)return;
-      settled=true;
-      $('cancelAudioParts').removeEventListener('click',cancel);
-      $('confirmAudioParts').removeEventListener('click',confirm);
-      audioPartsDialog.removeEventListener('cancel',cancel);
-      if(audioPartsDialog.open)audioPartsDialog.close();
-      resolve(result);
-    };
-    const cancel=()=>finish(null);
-    const confirm=()=>finish({files:reviewFiles.slice(),title:append?'':$('audioPartsTitle').value.trim(),targetId:append?targetSelect.value:''});
-    $('cancelAudioParts').addEventListener('click',cancel);
-    $('confirmAudioParts').addEventListener('click',confirm);
-    audioPartsDialog.addEventListener('cancel',cancel);
-    audioPartsDialog.showModal();
-  });
+    return new Promise(resolve=>{
+      let settled=false;
+      const finish=result=>{
+        if(settled)return;
+        settled=true;
+        $('cancelAudioParts').removeEventListener('click',cancel);
+        $('confirmAudioParts').removeEventListener('click',confirm);
+        audioPartsDialog.removeEventListener('cancel',cancel);
+        if(audioPartsDialog.open)audioPartsDialog.close();
+        resolve(result);
+      };
+      const cancel=()=>finish(null);
+      const confirm=()=>finish({files:reviewFiles.slice(),title:append?'':$('audioPartsTitle').value.trim(),targetId:append?targetSelect.value:''});
+      $('cancelAudioParts').addEventListener('click',cancel);
+      $('confirmAudioParts').addEventListener('click',confirm);
+      audioPartsDialog.addEventListener('cancel',cancel);
+      audioPartsDialog.showModal();
+    });
+  };
 
   const handleImport=async(input,format)=>{
     const files=Array.from(input.files||[]);
