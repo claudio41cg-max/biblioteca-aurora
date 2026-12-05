@@ -29,7 +29,7 @@ assert.ok(importer.includes('if(window.AuroraShelfViewer?.open)window.AuroraShel
 assert.match(importer,/if\(changed&&button\.isConnected\)showEdition\(button,book\)/);
 assert.match(index,/aurora-importados\.js\?v=35/);
 assert.match(index,/manifest\.webmanifest\?v=167/);
-assert.match(worker,/const CACHE = 'libria-v166'/);
+assert.match(worker,/const CACHE = 'libria-v167'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=167'/);
 assert.equal(manifest.start_url,'./index.html?v=167');
 new Function(importer);
