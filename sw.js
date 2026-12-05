@@ -23,6 +23,7 @@ function localResource(url) {
 // As versões novas do importador e do banco local habilitam a inclusão progressiva de partes de audiolivros.
 // A revisão do fluxo também inclui a união segura de dois cadastros de audiolivro já existentes.
 // Os testes do fluxo incremental também acompanham a versão publicada do importador.
+// Correção menor no teste de regressão do fluxo de audiolivros.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
