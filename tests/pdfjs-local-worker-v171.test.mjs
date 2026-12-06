@@ -29,7 +29,7 @@ assert.match(reader,/fallback=1/);
 assert.match(helper,/Android/);
 assert.match(helper,/window\.pdfjsWorker\?\.WorkerMessageHandler/);
 assert.match(helper,/script\.onload/);
-assert.match(helper,/GlobalWorkerOptions\.workerSrc=workerURL/);
+assert.ok(helper.includes('window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerURL;'));
 assert.match(worker,/const CACHE = 'libria-v168'/);
 assert.match(worker,/pdf\.worker\.min\.js\?v=3\.11\.174&fallback=1/);
 assert.equal(manifest.start_url,'./index.html?v=168');
