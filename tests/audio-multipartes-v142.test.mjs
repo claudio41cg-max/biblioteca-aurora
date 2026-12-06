@@ -30,7 +30,7 @@ assert.match(player,/Audiolivro atualizado/);
 assert.match(player,/partsCount:parts\.length/);
 assert.match(player,/formats\.saveRecord\('progress'/);
 assert.match(reader,/id="audioPart"/);
-assert.match(reader,/aurora-audiobook\.js\?v=6/);
+assert.match(reader,/aurora-audiobook\.js\?v=7/);
 assert.ok(shelf.includes('ouvir-livro.html?livro=')&&shelf.includes('&v=2'));
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/assets\/customizador\/ampulheta-celestial\.png/);
