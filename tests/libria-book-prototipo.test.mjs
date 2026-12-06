@@ -62,7 +62,7 @@ test('o menu principal fica limpo e os controles antigos permanecem ocultos',()=
   assert.ok(html.includes('id="libriaMenuToggle"'));
   assert.ok(html.includes('id="libriaAppMenu"'));
   assert.ok(html.includes('href="./explorar-livros.html">⌕ <span>Buscar livros</span>'));
-  assert.ok(html.includes('Conectar catálogo por link'));
+  assert.ok(html.includes('Conectar catálogo do Notion'));
   assert.ok(html.includes('id="statsButton"'));
   assert.ok(html.includes('href="./configuracoes.html">⚙ <span>Configurações</span>'));
   assert.equal(html.includes('class="library-tools"'),false);
