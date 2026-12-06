@@ -3,7 +3,7 @@
    handler UMD no contexto principal para o fallback oficial do PDF.js. */
 (() => {
   'use strict';
-  const workerURL = new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=2', document.baseURI).href;
+  const workerURL = new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=3', document.baseURI).href;
   window.LibriaPDFWorkerReady = (async () => {
     if (!window.pdfjsLib) throw new Error('A biblioteca PDF.js não foi carregada.');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerURL;
