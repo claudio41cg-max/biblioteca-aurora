@@ -182,9 +182,9 @@
   function getDraftAppearance(key) {
     const member = active?.members.find(entry => entry.key === key);
     if (!member) return null;
-    const size = appearance(member,'size'), pose = appearance(member,'pose');
-    if (active.session) observedBook(active,key).shown = {size:{...size},pose:{...pose}};
-    return {size,pose,section:appearance(member,'section').section};
+    const size = appearance(member,'size'), pose = appearance(member,'pose'), section = appearance(member,'section');
+    if (active.session) observedBook(active,key).shown = {size:{...size},pose:{...pose},section:{...section}};
+    return {size,pose,section:section.section};
   }
 
   function notePreview(key,kind,next,row,previous) {
