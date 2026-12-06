@@ -35,7 +35,7 @@
   const savedGenerated=new Map();
   const deferredHomeSections=new WeakMap();
   const PAGE_SIZE=9;
-  const DEFAULT_TURN=22;
+  const DEFAULT_TURN=28;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   let paperEdgeURL='';
   function paperEdges(){
@@ -99,7 +99,7 @@
     volume.className='aurora-catalog-volume';
     volume.style.setProperty('--catalog-turn',DEFAULT_TURN+'deg');
     // Espessura proporcional ao volume, sem alterar a imagem da capa.
-    const thickness=clamp((parseFloat(button.style.getPropertyValue('--book-width'))||46)*.45,18,26);
+    const thickness=clamp((parseFloat(button.style.getPropertyValue('--book-width'))||46)*.55,22,34);
     volume.style.setProperty('--catalog-depth',thickness+'px');
 
     const front=document.createElement('span');

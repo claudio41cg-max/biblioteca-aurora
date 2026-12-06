@@ -12,8 +12,9 @@ const manifest=JSON.parse(read('manifest.webmanifest'));
 // O acabamento não pode depender do nome de um único livro.
 assert.match(reader,/classList\.add\('aurora-page-curl-preview'\)/);
 assert.doesNotMatch(reader,/visualTitle|reasonPdf|razao e sensibilidade/);
-assert.match(reader,/session\.physicalBook=mobile/);
-assert.match(reader,/if\(innerWidth>=670\|\|!session\.physicalBook\)return/);
+assert.match(reader,/session\.physicalBook=true/);
+assert.doesNotMatch(reader,/if\(innerWidth>=670\|\|!session\.physicalBook\)return/);
+assert.match(reader,/if\(!session\|\|session.closed\|\|!session.physicalBook\)return/);
 assert.match(reader,/const physicalSheet=session\.physicalBook&&session\.leafRatio>0/);
 assert.match(reader,/async function referencePageForPdf\(pdf,fallback\)/);
 assert.match(reader,/session\.leafRatio=width\/height/);
@@ -46,6 +47,6 @@ for(const selector of [
 // Cache PWA e folhas de estilo versionados para que o celular receba o leitor novo.
 assert.equal(manifest.start_url,'./index.html?v=171');
 assert.match(worker,/const CACHE = 'libria-v171'/);
-assert.match(reader,/aurora-reader\.css\?v=14/);
+assert.match(reader,/aurora-reader\.css\?v=15/);
 assert.match(reader,/manifest\.webmanifest\?v=171/);
 console.log('LIBRIA v165: leitor físico universal, primeira página preservada e cabeçalho alinhado verificados.');

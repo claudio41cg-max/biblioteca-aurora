@@ -17,23 +17,23 @@ const pdfWorker=read('vendor/pdf.worker.min.js');
 assert.match(index,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
 assert.doesNotMatch(index,/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js/);
 assert.match(index,/libria-id\.js\?v=1/);
-assert.match(index,/libria-pdf-worker\.js\?v=6/);
+assert.match(index,/libria-pdf-worker\.js\?v=7/);
 assert.match(index,/aurora-novos-formatos\.js\?v=18/);
-assert.match(index,/aurora-pdf-import\.js\?v=17/);
-assert.match(index,/aurora-importados\.js\?v=40/);
+assert.match(index,/aurora-pdf-import\.js\?v=18/);
+assert.match(index,/aurora-importados\.js\?v=41/);
 assert.ok(index.indexOf('vendor/pdf.min.js')<index.indexOf('libria-pdf-worker.js'));
 assert.ok(index.indexOf('libria-pdf-worker.js')<index.indexOf('aurora-pdf-import.js'));
 assert.match(importer,/await window\.LibriaPDFWorkerReady/);
-assert.match(importer,/fallback=4/);
+assert.match(importer,/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174/);
 assert.match(imported,/await window\.LibriaPDFWorkerReady/);
-assert.match(imported,/fallback=4/);
+assert.match(imported,/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174/);
 assert.match(reader,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
 assert.match(reader,/libria-id\.js\?v=1/);
-assert.match(reader,/libria-pdf-worker\.js\?v=6/);
+assert.match(reader,/libria-pdf-worker\.js\?v=7/);
 assert.match(reader,/await window\.LibriaPDFWorkerReady/);
-assert.match(reader,/fallback=4/);
-assert.match(helper,/new Function\('exports','module','define', source\)/);
-assert.match(helper,/executeWorker\(undefined, undefined, undefined\)/);
+assert.match(reader,/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174/);
+assert.doesNotMatch(helper,/new Function|eval\(/);
+assert.match(helper,/document\.createElement\('script'\)/);
 assert.match(helper,/globalThis\.pdfjsWorker/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/pdf\.worker\.min\.js\?v=3\.11\.174&fallback=4/);
@@ -45,12 +45,33 @@ assert.ok(pdfWorker.length>900000,'matching PDF worker local distribution must b
 assert.match(pdfjs,/pdfjsLib/);
 assert.match(pdfWorker,/WorkerMessageHandler/);
 
-// Execute the exact PDF.js UMD bundle with isolated CommonJS globals, as the app does.
-const workerContext={source:pdfWorker};
-runInNewContext("new Function('exports','module','define', source)(undefined,undefined,undefined);",workerContext);
+// O bundle UMD deve publicar o manipulador global sem eval ou new Function.
+const workerContext={};
+runInNewContext(pdfWorker,workerContext);
 assert.ok(workerContext.pdfjsWorker?.WorkerMessageHandler,'PDF.js must publish WorkerMessageHandler globally');
 assert.ok(workerContext['pdfjs-dist/build/pdf.worker']?.WorkerMessageHandler);
+
+// Simula o carregamento real do script local no WebView Android.
+const browserContext={
+  document:{
+    baseURI:'https://example.test/biblioteca/',
+    querySelector:()=>null,
+    createElement:()=>({dataset:{},async:false,src:'',onload:null,onerror:null})
+  },
+  pdfjsLib:{GlobalWorkerOptions:{}},
+  URL,console
+};
+browserContext.window=browserContext;
+browserContext.document.head={append(script){
+  runInNewContext(pdfWorker,browserContext);
+  script.onload?.();
+}};
+runInNewContext(helper,browserContext);
+await browserContext.LibriaPDFWorkerReady;
+assert.ok(browserContext.pdfjsWorker?.WorkerMessageHandler);
+assert.equal(browserContext.pdfjsLib.GlobalWorkerOptions.workerSrc,
+  'https://example.test/biblioteca/vendor/pdf.worker.min.js?v=3.11.174');
 new Function(helper);
 new Function(importer);
 new Function(imported);
-console.log('LIBRIA: PDF.js UMD worker export, same-origin worker, cache PWA and import scripts verified.');
+console.log('LIBRIA: PDF.js UMD worker, script clássico Android, importação e cache PWA verificados.');

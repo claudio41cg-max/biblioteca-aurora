@@ -30,12 +30,12 @@
     /* O livro permanece físico e fechado até o usuário tocar na capa. */
     .showcase{display:none;position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#62432e 0%,#24160f 54%,#0f0907 100%);flex-direction:column;align-items:center;overflow:auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}.showcase.active{display:flex}
     .showhead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:770px;margin:12px 0 8px;font:14px system-ui}.showhead button{padding:9px 12px;flex-shrink:0}.showhead h2{font:normal 18px Georgia,serif;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}.scene{flex:1;min-height:370px;width:100%;display:flex;justify-content:center;align-items:center;perspective:1150px;perspective-origin:50% 48%;touch-action:none;user-select:none}
-    .book3d{position:relative;width:min(61vw,285px);height:min(88vw,415px);transform-style:preserve-3d;transform:rotateX(-5deg) rotateY(-22deg);filter:drop-shadow(22px 27px 13px #0008);will-change:transform;cursor:grab}.book3d:active{cursor:grabbing}
+    .book3d{position:relative;width:min(61vw,340px);height:min(88vw,470px);transform-style:preserve-3d;transform:rotateX(-7deg) rotateY(-32deg);filter:drop-shadow(22px 27px 13px #0008);will-change:transform;cursor:grab}.book3d:active{cursor:grabbing}
     .book3d .volume-back,.book3d .volume-paper,.book3d .volume-edge,.book3d .volume-spine,.book3d .volume-cover{position:absolute;display:block;backface-visibility:visible}.volume-back{inset:0;background:linear-gradient(115deg,#493225,#bd925c);border:3px solid #d5aa6b;border-radius:5px 12px 12px 4px;transform:translateZ(-18px)}
     .volume-paper{inset:7px 3px 7px 7px;background:repeating-linear-gradient(0deg,#ead8b9 0px,#fff5df 1px,#d6c1a0 2px,#faf0d9 3px);border:1px solid #9d8465;border-radius:3px 8px 8px 3px;transform:translateZ(13px);box-shadow:inset -10px 0 8px #8b785842}
     .volume-edge{right:0;top:7px;bottom:7px;width:36px;transform-origin:right center;transform:translateZ(-18px) rotateY(90deg);background:repeating-linear-gradient(90deg,#ddc6a2 0,#fdf0d5 1px,#c3ac86 2px,#efe0c2 3px);border:1px solid #a48b6b}
     .volume-spine{left:0;top:0;bottom:0;width:36px;transform-origin:left center;transform:translateZ(-18px) rotateY(-90deg);background:linear-gradient(90deg,#291a14,#916344 25%,#e2b37a 50%,#573423 83%,#25160f);border:2px solid #c29a68}
-    .volume-cover{inset:0;transform-origin:0 50%;transform:translateZ(20px);border:4px solid #8e673e;border-left:10px solid #4e3424;border-radius:3px 10px 10px 4px;background:#4d3428;box-shadow:inset 9px 0 9px #0009,4px 3px 8px #0005;overflow:hidden;transition:transform .65s cubic-bezier(.22,.7,.25,1)}.volume-cover img{width:100%;height:100%;display:block;object-fit:fill}.volume-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#160e0a6e,transparent 18%,#fff7d515 60%,#21130e25);pointer-events:none}.book3d.opening .volume-cover{transform:translateZ(20px) rotateY(-153deg)}
+    .volume-cover{inset:0;transform-origin:0 50%;transform:translateZ(20px);border:4px solid #8e673e;border-left:10px solid #4e3424;border-radius:3px 10px 10px 4px;background:#4d3428;box-shadow:inset 9px 0 9px #0009,4px 3px 8px #0005;overflow:hidden;transition:transform .65s cubic-bezier(.22,.7,.25,1)}.volume-cover img{width:100%;height:100%;display:block;object-fit:contain;background:#2a1c13}.volume-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#160e0a6e,transparent 18%,#fff7d515 60%,#21130e25);pointer-events:none}.book3d.opening .volume-cover{transform:translateZ(20px) rotateY(-153deg)}
     .showhint{font:13px/1.5 system-ui;color:#e7c79f;text-align:center;margin:0 0 15px}.showresume{font:12px system-ui;color:#bea88c;text-align:center;min-height:22px}
     /* Leitura completa do PDF, com folha curvada, navegação rápida e marcador. */
     .reader{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at center,#382317,#130d09 90%);display:none;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.reader.active{display:flex}
@@ -51,7 +51,7 @@
     .aurora-webgl{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
     .aurora-webgl:active{cursor:grabbing}
     .aurora-webgl:focus-visible{outline:2px solid #f1d4a6;outline-offset:-4px;border-radius:12px}
-    .book3d{--half-depth:27px;--depth:54px}
+    .book3d{--half-depth:36px;--depth:72px}
     .volume-cover{backface-visibility:hidden!important;transform:translateZ(var(--half-depth))}
     .book3d.opening .volume-cover{transform:translateZ(var(--half-depth)) rotateY(-153deg)}
     .volume-back{transform:translateZ(calc(0px - var(--half-depth))) rotateY(180deg);background:#573926;backface-visibility:visible}
@@ -72,7 +72,7 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=14">
+  <link rel="stylesheet" href="./aurora-reader.css?v=15">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=2">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -183,7 +183,7 @@
   </section>
 
   <script src="./vendor/pdf.min.js?v=3.11.174"></script>
-  <script src="./libria-pdf-worker.js?v=6"></script>
+  <script src="./libria-pdf-worker.js?v=7"></script>
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
@@ -191,7 +191,7 @@
   <script src="./aurora-formatos.js?v=16"></script>
   <script src="./aurora-exclusao-particulas.js?v=10"></script>
   <script src="./aurora-acoes-livro.js?v=4"></script>
-  <script src="./aurora-pdf-covers.js?v=2"></script>
+  <script src="./aurora-pdf-covers.js?v=4"></script>
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
   <script src="./aurora-edition-surfaces.js?v=12"></script>
   <script src="./libria-generos.js?v=3"></script>
@@ -249,8 +249,8 @@
     const applySharp=()=> $('reader').classList.toggle('aurora-sharp-text',sharpToggle.checked);
     sharpToggle.addEventListener('change',()=>{localStorage.setItem('aurora-sharp-pdf-v1',sharpToggle.checked?'1':'0');applySharp();});
     applySharp();
-    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=4',document.baseURI).href;
-    let database, catalog = [], selectedId = null, active = null, down = null, rotation = {x:-5,y:-22}, generation = 0;
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.js?v=3.11.174',document.baseURI).href;
+    let database, catalog = [], selectedId = null, active = null, down = null, rotation = {x:-7,y:-32}, generation = 0;
     const recoveringCovers = new Set();
     const recoveringBacks = new Set();
     const retriedBrokenCovers = new Set();
@@ -407,10 +407,15 @@
         $('scene').classList.remove('cover-loading');
       const format=Math.max(.59,Math.min(.84,Number(book.ratio)||.72));
       $('book3d').style.setProperty('--book-ratio',String(format));
-      $('book3d').style.width = 'min('+(65*format/.72).toFixed(1)+'vw,'+Math.round(326*format/.72)+'px)';
+      // Aproveita a área real do tablet sem deformar a proporção da capa.
+      const tablet=innerWidth>=670;
+      const availableHeight=Math.max(260,$('scene').clientHeight-26);
+      const coverWidth=Math.min(tablet?440:340,innerWidth*(tablet?.52:.66),availableHeight*format);
+      $('book3d').style.width=Math.round(coverWidth)+'px';
+      $('book3d').style.height=Math.round(coverWidth/format)+'px';
       $('book3d').querySelector('.volume-back').style.backgroundImage = book.back ? 'url('+JSON.stringify(book.back)+')' : '';
       $('book3d').querySelector('.volume-spine').style.backgroundImage = book.spine ? 'url('+JSON.stringify(book.spine)+')' : '';
-      const halfDepth=Math.max(22,Math.min(41,23+(book.total||180)/70));
+      const halfDepth=Math.max(tablet?34:30,Math.min(tablet?62:50,(tablet?36:30)+(book.total||180)/(tablet?52:65)));
       $('book3d').style.setProperty('--half-depth',halfDepth+'px');
       $('book3d').style.setProperty('--depth',(halfDepth*2)+'px');
       $('bookCategory').value = book.category;
@@ -423,7 +428,7 @@
       $('descriptionText').textContent=known?.description||book.description||'Esta edição ainda não tem sinopse cadastrada. O conteúdo original está disponível ao abrir o livro.';
       $('coverNotice').textContent=book.cover?'':'Recuperando a imagem original da capa do PDF…';
       $('book3d').classList.remove('opening');
-      rotation = {x:-5,y:-22};
+      rotation = {x:-7,y:-32};
       updateRotation();
       window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,ratio:book.ratio,total:book.total};
       window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
@@ -585,7 +590,7 @@
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
-      return canvas.toDataURL('image/jpeg',.9);
+      return canvas.toDataURL('image/jpeg',.97);
     }
     $('file').addEventListener('change',async event => {
       const file = event.target.files?.[0];
@@ -866,7 +871,7 @@
       }
     }
     function installReaderVolume(session,book,meta){
-      if(innerWidth>=670||!session.physicalBook)return;
+      if(!session||session.closed||!session.physicalBook)return;
       const frame=document.createElement('div');
       frame.className='aurora-reader-volume';
       frame.setAttribute('aria-hidden','true');
@@ -991,7 +996,7 @@
         if (session !== active || token !== generation) return;
         const mobile = innerWidth < 670;
         const portraitLayout = mobile || window.matchMedia?.('(orientation: portrait)').matches === true;
-        session.physicalBook=mobile;
+        session.physicalBook=true;
         // Se a primeira folha estiver realmente vazia, use a capa salva.
         // Páginas com texto, imagem ou arte vetorial permanecem originais.
         if(await isBlankPdfPage(firstPage)){
@@ -1238,6 +1243,6 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();
   </script>
-  <script type="module" src="./aurora-livro-3d.mjs?v=24"></script>
+  <script type="module" src="./aurora-livro-3d.mjs?v=26"></script>
 </body>
 </html>

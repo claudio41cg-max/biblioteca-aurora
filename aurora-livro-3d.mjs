@@ -1,7 +1,7 @@
 /* Livro físico em WebGL: capa, contracapa, lombada e miolo são faces distintas.
    Arte original na frente, acabamento de estúdio e movimento com inércia limitada.
    O visor CSS permanece disponível se o WebGL não conseguir exibir a capa. */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
+import * as THREE from './vendor/three.module.js?v=0.187.0';
 
 const stage=document.getElementById('scene');
 const fallback=document.getElementById('book3d');
@@ -13,7 +13,7 @@ function initialize(){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   // Em aparelhos com até 3 GB, limitar a densidade do framebuffer reduz a carga da GPU
   // sem alterar as texturas originais nem o tamanho físico do livro.
-  const pixelRatioLimit=(Number(navigator.deviceMemory)||4)<=3?1.5:2;
+  const pixelRatioLimit=(Number(navigator.deviceMemory)||4)<=3?1.5:2.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1,pixelRatioLimit));
   renderer.setClearColor(0x000000,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -36,7 +36,7 @@ function initialize(){
   });
 
   const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const maxAniso=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+  const maxAniso=Math.min(renderer.capabilities.getMaxAnisotropy(),12);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(36,1,.1,80);
   // Distância constante: rolar a página não pode ampliar ou reduzir o exemplar.
@@ -99,7 +99,7 @@ function initialize(){
   const shadowMesh=makeContactShadow();
   scene.add(shadowMesh);
 
-  let currentBook=null,frontHinge=null,down=null,rotation={x:-.09,y:.28},opening=false,modelGeneration=0;
+  let currentBook=null,frontHinge=null,down=null,rotation={x:-.12,y:.66},opening=false,modelGeneration=0;
   let scheduled=false,requestId=0,inertiaId=0,velocityY=0,lastMoveTime=0;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const render=()=>renderer.render(scene,camera);
@@ -354,7 +354,10 @@ function initialize(){
   }
   function buildModel(book,root){
     const height=3.13,width=height*clamp(Number(book.ratio)||.72,.59,.84);
-    const thickness=book.spine && book.spineAspect ? clamp((height-.02)*book.spineAspect-.09,.12,1) : clamp(.25+(Number(book.total||180)/1000),.34,.72);
+    const estimatedThickness=clamp(.38+(Number(book.total||180)/850),.48,.92);
+    const thickness=book.spine && book.spineAspect
+      ? clamp((height-.02)*book.spineAspect-.09,.42,.98)
+      : estimatedThickness;
     const richDadOpening=isRichDadOpening(book);
     const previewOpening=hasReasonOpening(book)||richDadOpening;
     const titleLeaf=previewOpening?new THREE.MeshStandardMaterial({
@@ -429,7 +432,7 @@ function initialize(){
     stopMotion();
     currentBook=book;
     opening=false;
-    rotation={x:-.09,y:.28};
+    rotation={x:-.12,y:.66};
     stage.classList.remove('three-ready');
     makeModel(book);
     resize();

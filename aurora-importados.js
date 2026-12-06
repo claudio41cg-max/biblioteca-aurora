@@ -48,7 +48,8 @@
     // tenha marcado o arquivo como verificado antes de conseguir salvar a imagem.
     if(!book.cover||book.coverSource==='unknown')return true;
     if(book.editionArtVersion!==1)return true;
-    if(['epub','pdf'].includes(book.format)&&book.coverSource==='generated')
+    if(book.format==='pdf')return book.coverCheckedVersion!==55;
+    if(book.format==='epub'&&book.coverSource==='generated')
       return book.coverCheckedVersion!==54;
     return false;
   }
@@ -68,14 +69,19 @@
       }else{
         if(!window.pdfjsLib||!window.AuroraPDFCovers)return;
         await window.LibriaPDFWorkerReady;
-        pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=4',document.baseURI).href;
+        pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174',document.baseURI).href;
         const pdf=await pdfjsLib.getDocument({data:new Uint8Array(stored.data.slice(0))}).promise;
         try{
           art=await window.AuroraPDFCovers.edition(pdf);
+          // Re-renderiza a primeira página dos PDFs existentes em alta resolução.
+          // Capas personalizadas nunca entram nesta recuperação.
+          if(!art.cover){
+            const front=await window.AuroraPDFCovers.front(pdf,book.title||book.name,book.author);
+            if(front.coverSource==='original'||!stored.cover||stored.coverSource==='generated'||!stored.coverSource)
+              Object.assign(art,front);
+          }
           if(!stored.back&&!stored.backChecked&&!art.back)
             art.back=await window.AuroraPDFCovers.extractBack(pdf,window.AuroraPDFCovers.renderImage);
-          if(!art.cover&&(!stored.cover||stored.coverSource==='generated'||!stored.coverSource))
-            Object.assign(art,await window.AuroraPDFCovers.front(pdf,book.title||book.name,book.author));
         }finally{await pdf.destroy();}
       }
       if(art.cover&&!art.ratio){
@@ -98,7 +104,7 @@
         if(art.ratio&&!current.customCover)current.ratio=art.ratio;
         current.backChecked=true;
         current.editionArtVersion=1;
-        current.coverCheckedVersion=['pdf','epub'].includes(current.format)?54:52;
+        current.coverCheckedVersion=current.format==='pdf'?55:current.format==='epub'?54:52;
       });
       if(!latest)return;
       const changed=book.cover!==latest.cover||book.spine!==(latest.spine||'')||book.back!==(latest.back||'');

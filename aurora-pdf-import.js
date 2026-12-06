@@ -31,13 +31,13 @@
     canvas.width=Math.ceil(viewport.width);
     canvas.height=Math.ceil(viewport.height);
     await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
-    return canvas.toDataURL('image/jpeg',.9);
+    return canvas.toDataURL('image/jpeg',.96);
   }
   async function importPDF(file,chosenCategory){
     if(!window.pdfjsLib)throw new Error('O leitor PDF não carregou. Confira a conexão e tente novamente.');
     if(!/\.pdf$/i.test(file.name) && file.type!=='application/pdf')throw new Error('Selecione um PDF.');
     await window.LibriaPDFWorkerReady;
-    pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=4',document.baseURI).href;
+    pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174',document.baseURI).href;
     const data=await file.arrayBuffer();
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(data.slice(0))}).promise;
     let database;
@@ -57,7 +57,7 @@
       try {if(!back)back=await window.AuroraPDFCovers?.extractBack(pdf,renderImage)||'';}
       catch(error){console.warn('Não foi possível verificar a contracapa:',error);}
       const {cover,coverSource}=faces.cover?{cover:faces.cover,coverSource:'original'}:await window.AuroraPDFCovers.front(pdf,name,known?.author||author);
-      const item={id:window.LibriaId.create(),name,data,cover,coverSource,back,spine:faces.spine||'',spineAspect:faces.spineAspect||0,editionArtVersion:1,coverCheckedVersion:53,backChecked:true,
+      const item={id:window.LibriaId.create(),name,data,cover,coverSource,back,spine:faces.spine||'',spineAspect:faces.spineAspect||0,editionArtVersion:1,coverCheckedVersion:55,backChecked:true,
         total:pdf.numPages,author:known?.author||(author.length<=120?author:''),
         description:subject.length>50?subject.slice(0,2800):'',
         created:Date.now(),page:0,category:chosenCategory,

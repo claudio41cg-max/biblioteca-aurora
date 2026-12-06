@@ -12,8 +12,9 @@ const showcaseCss=read('aurora-sala-3d.css');
 test('o mesmo acabamento de livro físico é aplicado a qualquer PDF',()=>{
   assert.match(html,/classList\.add\('aurora-page-curl-preview'\)/);
   assert.doesNotMatch(html,/visualTitle|reasonPdf|razao e sensibilidade/);
-  assert.match(html,/session\.physicalBook=mobile/);
-  assert.match(html,/if\(innerWidth>=670\|\|!session\.physicalBook\)return/);
+  assert.match(html,/session\.physicalBook=true/);
+  assert.doesNotMatch(html,/if\(innerWidth>=670\|\|!session\.physicalBook\)return/);
+  assert.match(html,/if\(!session\|\|session.closed\|\|!session.physicalBook\)return/);
   assert.match(html,/aurora-reader-volume__sheets/);
   assert.match(readerCss,/\.reader\.aurora-page-curl-preview \.aurora-reader-volume__sheets/);
   assert.match(html,/flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
