@@ -50,7 +50,7 @@ assert.match(showcase,/ouvir-livro\.html\?livro=.*&v=2/);
 assert.match(html,/aurora-audiobook-3d\.css\?v=1/);
 assert.match(html,/aurora-audiobook\.js\?v=5/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=170'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=171'/);
 assert.equal(manifest.start_url,'./index.html?v=171');
 assert.ok(packageJson.scripts['test:catalogo'].includes('tests/audiobook-3d-v163.test.mjs'));
 
