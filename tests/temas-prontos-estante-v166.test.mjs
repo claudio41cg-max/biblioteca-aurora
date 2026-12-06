@@ -50,7 +50,7 @@ assert.ok(!editor.includes("picker.innerHTML='<span>Colocar na prateleira</span>
 assert.match(html,/aurora-nova-estante\.js\?v=32/);
 assert.match(html,/aurora-nova-estante\.css\?v=19/);
 assert.match(worker,/const CACHE = 'libria-v170'/);
-assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=169'/);
+assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=170'/);
 for(const asset of ['natal-arvore.png','natal-papai-noel.png','natal-rena.png','natal-boneco-de-neve.png','natal-presentes.png','natal-lanterna.png'])assert.ok(worker.includes(asset),'Enfeite ausente do cache offline: '+asset);
 assert.equal(manifest.start_url,'./index.html?v=170');
 assert.ok(pkg.scripts['test:catalogo'].includes('tests/temas-prontos-estante-v166.test.mjs'));
