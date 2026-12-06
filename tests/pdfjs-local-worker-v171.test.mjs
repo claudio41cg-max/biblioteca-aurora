@@ -55,4 +55,7 @@ assert.ok(pdfjs.length>250000,'PDF.js local distribution must be complete');
 assert.ok(pdfWorker.length>900000,'matching PDF worker local distribution must be complete');
 assert.match(pdfjs,/pdfjsLib/);
 assert.match(pdfWorker,/WorkerMessageHandler/);
+new Function(helper);
+new Function(importer);
+new Function(imported);
 console.log('LIBRIA: fallback Android do PDF.js é pré-carregado no contexto principal antes da importação/leitura; Worker local e cache verificados.');
