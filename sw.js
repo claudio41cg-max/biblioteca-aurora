@@ -67,7 +67,8 @@ async function prepareHome() {
     }
   }
   // O módulo 3D é importado dinamicamente pelo loader, então precisa entrar no cache offline explicitamente.
-  resources.add(new URL('./aurora-livro-3d.mjs?v=26', SCOPE).href);
+  resources.add(new URL('./aurora-livro-3d.mjs?v=27', SCOPE).href);
+  resources.add(new URL('./libria-book-geometry.js?v=1', SCOPE).href);
   // Three.js is self-hosted so the physical book remains 3D in an installed PWA,
   // including tablets with no connection to the public CDN.
   resources.add(new URL('./vendor/three.module.js?v=0.187.0', SCOPE).href);
