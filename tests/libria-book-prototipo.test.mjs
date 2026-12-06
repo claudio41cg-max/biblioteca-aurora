@@ -285,7 +285,7 @@ test('o catálogo inicial agrupa livros por gênero, filtra e navega para as est
   window.AuroraMinhasEstantes={refresh:()=>refreshed++};
   window.AuroraEstanteExemplares={layout(){},openPicker:()=>picked++};
   window.scrollTo=()=>{};
-  runInNewContext(catalog,{document:doc,window,location,history,URL,URLSearchParams,requestAnimationFrame:fn=>{fn();return 1;},console});
+  runInNewContext(catalog,{document:doc,window,location,history,URL,URLSearchParams,requestAnimationFrame:fn=>{fn();return 0;},console});
   assert.equal(ids.libriaCatalogHome.hidden,false);
   assert.equal(ids.libriaHomeBooks.children[0].textContent,'Carregando seus livros salvos…');
   doc.fire('aurora:library-data');
