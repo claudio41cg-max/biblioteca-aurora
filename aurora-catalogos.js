@@ -99,7 +99,8 @@
     volume.className='aurora-catalog-volume';
     volume.style.setProperty('--catalog-turn',DEFAULT_TURN+'deg');
     // Espessura proporcional ao volume, sem alterar a imagem da capa.
-    const thickness=clamp((parseFloat(button.style.getPropertyValue('--book-width'))||46)*.55,22,34);
+    const width=parseFloat(button.style.getPropertyValue('--book-width'))||46;
+    const thickness=window.AuroraBookGeometry?.catalogDepth(width)||clamp(width*.48,18,29);
     volume.style.setProperty('--catalog-depth',thickness+'px');
 
     const front=document.createElement('span');
