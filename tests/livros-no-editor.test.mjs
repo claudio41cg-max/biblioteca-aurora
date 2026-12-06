@@ -10,7 +10,7 @@ const importedKey='arquivo:epub-1';
 const initialMembers=[{key:importedKey,section:1},{key:'demo:Dom Casmurro',section:0}];
 const storageKey='aurora-estante-exemplares-v1:romances';
 
-async function openEditor(t,contextOptions={},members=initialMembers){
+async function openEditor(t,contextOptions={},members=initialMembers,sectionCount=2){
   const directory=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES;
   const require=createRequire(directory ? join(directory,'runtime-test.cjs') : import.meta.url);
   const {chromium}=require('playwright');
@@ -26,11 +26,11 @@ async function openEditor(t,contextOptions={},members=initialMembers){
     return url.origin===origin ? route.fulfill({path:join(root,url.pathname)}) : route.abort();
   });
   await page.goto(origin+'/nova-estante.html?id=romances');
-  await page.evaluate(async({initialMembers,storageKey})=>{
+  await page.evaluate(async({initialMembers,storageKey,sectionCount})=>{
     await AuroraFormats.saveRecord('books',{id:'epub-1',format:'epub',name:'Mar de Inverno',author:'Ana'});
-    AuroraEstantesSalvas.save({id:'romances',name:'Romances',genre:'brasileiros',sections:2,objects:[]},true);
+    AuroraEstantesSalvas.save({id:'romances',name:'Romances',genre:'brasileiros',sections:sectionCount,objects:[]},true);
     localStorage.setItem(storageKey,JSON.stringify(initialMembers));
-  },{initialMembers:members,storageKey});
+  },{initialMembers:members,storageKey,sectionCount});
   const sections=page.locator('#shelfScene .shelf-section');
   const sample=sections.nth(0).getByRole('button',{name:'Ajustar medidas de Dom Casmurro',exact:true});
   const imported=sections.nth(1).getByRole('button',{name:'Ajustar medidas de Mar de Inverno',exact:true});
@@ -108,6 +108,34 @@ test('as medidas salvas pertencem ao exemplar desta estante e cancelar descarta 
   assert.deepEqual(await dimensions(),before);
 });
 
+test('um livro pode ser movido entre as três prateleiras sem perder sua aparência',browserOnly,async t=>{
+  const members=[{...initialMembers[0],pose:{angle:5,scale:1.1,x:.3,y:.2}},initialMembers[1]];
+  const {page,sections}=await openEditor(t,{},members,3);
+  const book=page.locator('#shelfScene [data-personal-book-key="arquivo:epub-1"]');
+  const dialog=page.getByRole('dialog');
+  const destination=dialog.getByLabel('Mover para prateleira');
+  const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
+
+  await book.press('Enter');
+  await destination.selectOption('2');
+  await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.deepEqual(await stored(),members,'a mudança de prateleira ainda é uma prévia');
+
+  await dialog.getByRole('button',{name:'Fechar sem salvar'}).click();
+  await sections.nth(1).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.deepEqual(await stored(),members,'cancelar devolve o livro à prateleira original');
+
+  await book.press('Enter');
+  await destination.selectOption('2');
+  await dialog.getByRole('button',{name:'Pronto'}).click();
+  await dialog.waitFor({state:'hidden'});
+  const expected=[{...members[0],section:2},members[1]];
+  assert.deepEqual(await stored(),expected);
+  await page.reload();
+  await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.deepEqual(await stored(),expected);
+});
+
 test('soltar a pressão longa no celular mantém o painel aberto para escolher uma medida',browserOnly,async t=>{
   const {page,sample}=await openEditor(t,{hasTouch:true,isMobile:true});
   await sample.scrollIntoViewIfNeeded();
@@ -151,7 +179,12 @@ test('editar a aparência conserva as medidas antigas, os demais vínculos e a l
   await imported.press('Enter');
   await choose('Horizontal');
   await choose('Capa');
-  await choose('Girar 5°');
+  await choose('Girar 5° para a esquerda');
+  assert.equal(await page.evaluate(key=>AuroraEstanteExemplares.getDraftAppearance(key).pose.angle,importedKey),-5);
+  await choose('Girar 5° para a direita');
+  assert.equal(await page.evaluate(key=>AuroraEstanteExemplares.getDraftAppearance(key).pose.angle,importedKey),0);
+  await choose('Girar 5° para a direita');
+  assert.equal(await page.evaluate(key=>AuroraEstanteExemplares.getDraftAppearance(key).pose.angle,importedKey),5);
   assert.equal(await imported.getAttribute('data-shelf-orientation'),'horizontal');
   assert.equal(await imported.getAttribute('data-shelf-face'),'cover');
   assert.deepEqual(await stored(),members,'a prévia ainda não grava na estante');
@@ -162,7 +195,7 @@ test('editar a aparência conserva as medidas antigas, os demais vínculos e a l
   await imported.press('Enter');
   await choose('Horizontal');
   await choose('Capa');
-  await choose('Girar 5°');
+  await choose('Girar 5° para a direita');
   await choose('Pronto');
   await dialog.waitFor({state:'hidden'});
   const pose={orientation:'horizontal',face:'cover',angle:5};
