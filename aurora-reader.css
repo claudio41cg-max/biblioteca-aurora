@@ -399,3 +399,15 @@
   .reader.aurora-page-curl-preview .aurora-reader-finishing__cut{right:5px;width:18px}
   .reader.aurora-page-curl-preview .aurora-reader-finishing__bottom{left:8px;right:24px;height:5px}
 }
+
+
+/* Em paisagem, o vinco do livro aberto fica entre as duas páginas. */
+@media(min-width:670px) and (orientation:landscape){
+  .reader.aurora-page-curl-preview .aurora-reader-finishing__gutter{
+    left:50%;width:36px;transform:translateX(-50%);
+    background:linear-gradient(90deg,transparent,var(--aurora-fold-shadow),transparent);
+  }
+  .reader.aurora-page-curl-preview .aurora-reader-volume__turned{
+    left:calc(50% - 23px);width:46px;
+  }
+}
