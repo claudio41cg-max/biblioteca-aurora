@@ -99,7 +99,7 @@ function initialize(){
   const shadowMesh=makeContactShadow();
   scene.add(shadowMesh);
 
-  let currentBook=null,frontHinge=null,down=null,rotation={x:-.09,y:.28},opening=false,modelGeneration=0;
+  let currentBook=null,frontHinge=null,down=null,rotation={x:-.12,y:.66},opening=false,modelGeneration=0;
   let scheduled=false,requestId=0,inertiaId=0,velocityY=0,lastMoveTime=0;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const render=()=>renderer.render(scene,camera);
