@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const html=read('index.html');
+const sw=read('sw.js');
+const pkg=JSON.parse(read('package.json'));
+const portal='https://elivroskindle.shop/membros/';
+assert.ok(html.includes('id="externalBooksCatalog"'));
+assert.ok(html.includes('href="'+portal+'" target="_blank" rel="noopener noreferrer"'));
+assert.ok(html.includes('Abrir catálogo para baixar livros'));
+assert.ok(html.includes('Baixar livros · eLivros Kindle'));
+assert.ok(html.includes('Conectar catálogo do Notion'));
+assert.ok(pkg.scripts['test:catalogo'].includes('tests/libria-external-books-catalog-link.test.mjs'));
+assert.ok(sw.includes('portal externo de livros'));
+console.log('LIBRIA: atalho externo do catálogo e acesso Notion separados e disponíveis na home.');
