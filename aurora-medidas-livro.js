@@ -200,6 +200,7 @@
         <button class="medidas-fechar" type="button" aria-label="Fechar sem salvar">×</button>
       </header>
       <p class="medidas-instrucao">Toque em um livro para selecionar. Arraste para reposicionar ou escolha a prateleira de destino.</p>
+      <p class="medidas-origem-arte" aria-live="polite"></p>
       <div class="medidas-conteudo">
       <div class="medidas-abas" role="tablist" aria-label="Medida do livro">
         <button type="button" role="tab" id="medidas-tab-height" aria-controls="medidas-panel-height" data-tab="height">Altura</button>
@@ -405,6 +406,14 @@
     sheet.style.setProperty('--medidas-posicao', style.backgroundPosition);
     sheet.style.setProperty('--medidas-textura', style.backgroundSize);
     sheet.toggleAttribute('data-sem-capa', !cover);
+    const coverOrigin = button.dataset.coverSource === 'original' ? 'Capa frontal: original do arquivo' :
+      button.dataset.coverSource === 'custom' ? 'Capa frontal: personalizada' :
+      button.dataset.coverSource === 'generated' ? 'Capa frontal: ilustrativa' :
+      button.dataset.source === 'demo' ? 'Capa frontal: livro demonstrativo' : 'Capa frontal: origem não confirmada';
+    const spineOrigin = button.dataset.realSpine === 'true' ? 'Lombada: imagem original encontrada no arquivo' :
+      button.dataset.coverDerived === 'true' ? 'Lombada: reconstruída a partir da capa; não é foto original' :
+      'Lombada: nenhuma imagem original identificada';
+    sheet.querySelector('.medidas-origem-arte').textContent = coverOrigin+'\n'+spineOrigin;
     sheet.querySelector('.medidas-status').textContent = '';
     closeStackOptions();
     sheet.querySelector('.medidas-pronto').disabled = false;
