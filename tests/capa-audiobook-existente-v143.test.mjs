@@ -13,7 +13,7 @@ assert.match(index,/id="audioCoverLinkDialog"/);
 assert.match(index,/id="audioCoverTarget"/);
 assert.match(index,/id="audioCoverPreview"/);
 assert.match(index,/id="audioCoverApplyButton"/);
-assert.match(index,/aurora-novos-formatos\.js\?v=18/);
+assert.match(index,/aurora-novos-formatos\.js\?v=19/);
 assert.match(index,/aurora-importados\.js\?v=42/);
 assert.match(importer,/formats\.readAllRecords\('books'\)/);
 assert.match(importer,/book\?\.format==='audio'/);
