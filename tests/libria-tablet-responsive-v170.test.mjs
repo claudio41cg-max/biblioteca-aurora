@@ -32,7 +32,7 @@ assert.match(pdf,/const portraitLayout = mobile \|\| window\.matchMedia\?\.\('\(
 assert.match(pdf,/usePortrait:portraitLayout/);
 assert.match(pdf,/Math\.min\(540,innerWidth-36\)/);
 assert.match(worker,/const CACHE = 'libria-v168'/);
-assert.match(worker,/index\.html\?v=167/);
-assert.match(worker,/nova-estante\.html\?v=167/);
+assert.match(worker,/index\.html\?v=168/);
+assert.match(worker,/nova-estante\.html\?v=168/);
 assert.equal(manifest.start_url,'./index.html?v=168');
 console.log('LIBRIA: breakpoints tablet, catálogo, estantes, PDF/EPUB, audiolivro, orientação vertical/horizontal e cache PWA verificados.');
