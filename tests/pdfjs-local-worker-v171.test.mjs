@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const index=read('index.html');
+const importer=read('aurora-pdf-import.js');
+const imported=read('aurora-importados.js');
+const reader=read('meus-livros.html');
+const worker=read('sw.js');
+const manifest=JSON.parse(read('manifest.webmanifest'));
+const license=read('vendor/PDFJS-LICENSE.md');
+const pdfjs=read('vendor/pdf.min.js');
+const pdfWorker=read('vendor/pdf.worker.min.js');
+
+assert.match(index,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
+assert.doesNotMatch(index,/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js/);
+assert.match(importer,/GlobalWorkerOptions\.workerSrc='\.\/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174'/);
+assert.match(imported,/GlobalWorkerOptions\.workerSrc='\.\/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174'/);
+assert.match(reader,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
+assert.match(reader,/\.\/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174/);
+assert.match(worker,/const CACHE = 'libria-v168'/);
+assert.match(worker,/resources\.add\(new URL\('\.\/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174', SCOPE\)\.href\)/);
+assert.equal(manifest.start_url,'./index.html?v=168');
+assert.match(license,/PDF\.js 3\.11\.174/);
+assert.match(license,/Apache License 2\.0/);
+assert.ok(pdfjs.length>250000,'PDF.js local distribution must be complete');
+assert.ok(pdfWorker.length>900000,'matching PDF worker local distribution must be complete');
+assert.match(pdfjs,/pdfjsLib/);
+assert.match(pdfWorker,/WorkerMessageHandler/);
+console.log('LIBRIA: PDF.js 3.11.174 e worker correspondente estão locais, versionados e incluídos no cache do PWA.');
