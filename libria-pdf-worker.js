@@ -31,7 +31,11 @@
     // Executa a distribuição UMD verificada como script clássico via Blob.
     // Isso contorna diferenças de MIME/cache encontradas em alguns WebViews Android.
     await new Promise((resolve, reject) => {
-      const blob = new Blob([source], {type:'text/javascript'});
+      // Alguns WebViews expõem "exports" ou "module" no escopo global.
+      // O UMD do PDF.js então escolhe CommonJS e não cria window.pdfjsWorker.
+      // Isolamos esses identificadores para forçar a exportação global oficial.
+      const isolatedUMD = '(function(exports,module,define){\\n' + source + '\\n})(undefined,undefined,undefined);';
+      const blob = new Blob([isolatedUMD], {type:'text/javascript'});
       const blobURL = URL.createObjectURL(blob);
       const script = document.createElement('script');
       let settled = false;
@@ -46,7 +50,7 @@
       script.onload = () => {
         const handler = getHandler();
         if (!handler) {
-          const globals = Object.keys(window).filter(key => /pdfjs|worker/i.test(key)).join(', ') || 'nenhum global PDF/Worker';
+          const globals = Object.keys(window).filter(key => /pdfjs|worker|module|exports/i.test(key)).join(', ') || 'nenhum global PDF/Worker';\n          const umd = 'exports=' + typeof window.exports + ', module=' + typeof window.module + ', define=' + typeof window.define;
           finish(new Error('O JavaScript correto foi recebido (HTTP ' + response.status + ', ' + contentType + '), mas o Android não publicou WorkerMessageHandler. Globais: ' + globals));
           return;
         }
