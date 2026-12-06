@@ -186,7 +186,7 @@
     if(!total){
       const empty=document.createElement('p');empty.className='libria-catalog-empty';
       empty.textContent=libraryLoadFailed
-        ?'Não foi possível carregar todos os livros deste aparelho. Feche e abra o LIBRIA novamente.'
+        ?'Não foi possível carregar os livros deste aparelho. Feche e abra o LIBRIA novamente.'
         :search.value.trim()||formatFilter?.value
           ?'Nenhum livro corresponde à pesquisa ou aos filtros selecionados.'
           :'Seu catálogo está vazio. Toque em + para importar um livro.';
