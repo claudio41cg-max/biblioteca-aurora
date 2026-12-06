@@ -353,11 +353,10 @@ function initialize(){
     }
   }
   function buildModel(book,root){
-    const height=3.13,width=height*clamp(Number(book.ratio)||.72,.59,.84);
-    const estimatedThickness=clamp(.38+(Number(book.total||180)/850),.48,.92);
-    const thickness=book.spine && book.spineAspect
-      ? clamp((height-.02)*book.spineAspect-.09,.42,.98)
-      : estimatedThickness;
+    const scale=window.AuroraBookGeometry?.coverScale(book)||1;
+    const height=3.13*scale,width=height*clamp(Number(book.ratio)||.72,.59,.84);
+    const thickness=window.AuroraBookGeometry?.webglThickness(book,height)
+      ??clamp(.32+Math.sqrt(Math.max(1,Number(book.total)||180))*.012,.42,.74);
     const richDadOpening=isRichDadOpening(book);
     const previewOpening=hasReasonOpening(book)||richDadOpening;
     const titleLeaf=previewOpening?new THREE.MeshStandardMaterial({

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <script src="./libria-id.js?v=1"></script>
+  <script src="./libria-book-geometry.js?v=1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
@@ -312,7 +313,7 @@
         cover:b.cover || '',coverSource:b.coverSource,customCover:!!b.customCover,spine:b.spine||'',
         format:b.format||'pdf',editionArtVersion:b.editionArtVersion||0,spineAspect:Number(b.spineAspect)||0,back:b.back||'',backChecked:!!b.backChecked,
         ratio:Number(b.ratio)||.72,status:b.status||'quero-ler',
-        total:b.total || 0,created:b.created || 0,
+        total:b.total || 0,audioPartsCount:Number(b.audioPartsCount)||b.audioParts?.length||0,created:b.created || 0,
         category:validCategories.includes(window.LibriaGenres?.normalizeId(b.category)||b.category)?(window.LibriaGenres?.normalizeId(b.category)||b.category):guessCategory(b.name),
         page:byId.get(b.id)?.page ?? b.page ?? 0,bookmark:byId.get(b.id)?.bookmark ?? null
       }));
@@ -407,15 +408,18 @@
         $('scene').classList.remove('cover-loading');
       const format=Math.max(.59,Math.min(.84,Number(book.ratio)||.72));
       $('book3d').style.setProperty('--book-ratio',String(format));
-      // Aproveita a área real do tablet sem deformar a proporção da capa.
+      // O volume ocupa menos área no tablet e varia discretamente com o tamanho físico.
       const tablet=innerWidth>=670;
       const availableHeight=Math.max(260,$('scene').clientHeight-26);
-      const coverWidth=Math.min(tablet?440:340,innerWidth*(tablet?.52:.66),availableHeight*format);
+      const baseWidth=Math.min(tablet?410:315,innerWidth*(tablet?.48:.60),availableHeight*format);
+      const scale=window.AuroraBookGeometry?.coverScale(book)||1;
+      const coverWidth=Math.min(availableHeight*format,baseWidth*scale);
       $('book3d').style.width=Math.round(coverWidth)+'px';
       $('book3d').style.height=Math.round(coverWidth/format)+'px';
       $('book3d').querySelector('.volume-back').style.backgroundImage = book.back ? 'url('+JSON.stringify(book.back)+')' : '';
       $('book3d').querySelector('.volume-spine').style.backgroundImage = book.spine ? 'url('+JSON.stringify(book.spine)+')' : '';
-      const halfDepth=Math.max(tablet?34:30,Math.min(tablet?62:50,(tablet?36:30)+(book.total||180)/(tablet?52:65)));
+      const halfDepth=window.AuroraBookGeometry?.cssHalfDepth(book)
+        ??Math.max(27,Math.min(44,22+Math.sqrt(Math.max(1,Number(book.total)||180))*.95));
       $('book3d').style.setProperty('--half-depth',halfDepth+'px');
       $('book3d').style.setProperty('--depth',(halfDepth*2)+'px');
       $('bookCategory').value = book.category;
@@ -430,7 +434,7 @@
       $('book3d').classList.remove('opening');
       rotation = {x:-7,y:-32};
       updateRotation();
-      window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,ratio:book.ratio,total:book.total};
+      window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,format:book.format,audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,ratio:book.ratio,total:book.total};
       window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
       document.body.style.overflow = 'hidden';
       if(!book.cover) void recoverOriginalCover(id);
@@ -1243,6 +1247,6 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();
   </script>
-  <script type="module" src="./aurora-livro-3d.mjs?v=26"></script>
+  <script type="module" src="./aurora-livro-3d.mjs?v=27"></script>
 </body>
 </html>
