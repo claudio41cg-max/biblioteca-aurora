@@ -136,6 +136,48 @@ test('um livro pode ser movido entre as três prateleiras sem perder sua aparên
   assert.deepEqual(await stored(),expected);
 });
 
+test('um livro pode ser transferido entre as três prateleiras sem perder medidas ou posição',browserOnly,async t=>{
+  const original={...initialMembers[0],height:'brochura',width:'medio',pose:{angle:5,scale:1.1,x:.3,y:.2}};
+  const members=[original,initialMembers[1]];
+  const {page,sections}=await openEditor(t,{},members,3);
+  const book=page.locator('#shelfScene [data-personal-book-key="arquivo:epub-1"]');
+  const dialog=page.getByRole('dialog');
+  const destination=dialog.getByLabel('Mover para prateleira');
+  const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
+  assert.equal(await destination.locator('option').count(),3);
+
+  await book.press('Enter');
+  await destination.selectOption('2');
+  await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.deepEqual(await stored(),members,'a transferência é uma prévia até confirmar');
+
+  await dialog.getByRole('button',{name:'Fechar sem salvar'}).click();
+  await sections.nth(1).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.deepEqual(await stored(),members,'cancelar restaura a prateleira original');
+
+  await book.press('Enter');
+  await destination.selectOption('0');
+  await sections.nth(0).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  await dialog.getByRole('button',{name:'Pronto'}).click();
+  await dialog.waitFor({state:'hidden'});
+  const firstShelf=[{...original,section:0},initialMembers[1]];
+  assert.deepEqual(await stored(),firstShelf);
+  await page.reload();
+  await sections.nth(0).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+
+  const movedBook=sections.nth(0).locator('[data-personal-book-key="arquivo:epub-1"]');
+  await movedBook.press('Enter');
+  await dialog.getByLabel('Mover para prateleira').selectOption('2');
+  await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  await dialog.getByRole('button',{name:'Pronto'}).click();
+  await dialog.waitFor({state:'hidden'});
+  const thirdShelf=[{...original,section:2},initialMembers[1]];
+  assert.deepEqual(await stored(),thirdShelf,'o livro também pode sair da primeira e ir para a terceira prateleira');
+  await page.reload();
+  await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.deepEqual(await stored(),thirdShelf);
+});
+
 test('soltar a pressão longa no celular mantém o painel aberto para escolher uma medida',browserOnly,async t=>{
   const {page,sample}=await openEditor(t,{hasTouch:true,isMobile:true});
   await sample.scrollIntoViewIfNeeded();
