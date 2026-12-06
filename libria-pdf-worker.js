@@ -34,7 +34,7 @@
       // Alguns WebViews expõem "exports" ou "module" no escopo global.
       // O UMD do PDF.js então escolhe CommonJS e não cria window.pdfjsWorker.
       // Isolamos esses identificadores para forçar a exportação global oficial.
-      const isolatedUMD = '(function(exports,module,define){\\n' + source + '\\n})(undefined,undefined,undefined);';
+      const isolatedUMD = '(function(exports,module,define){\n' + source + '\n})(undefined,undefined,undefined);';
       const blob = new Blob([isolatedUMD], {type:'text/javascript'});
       const blobURL = URL.createObjectURL(blob);
       const script = document.createElement('script');
