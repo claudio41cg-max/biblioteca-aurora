@@ -160,7 +160,7 @@
   function observedBook(view,key) {
     let draft = view.drafts.get(key);
     if (!draft) {
-      draft = {size:new Map(),pose:new Map(),shown:{},origins:{}};
+      draft = {size:new Map(),pose:new Map(),section:new Map(),shown:{},origins:{}};
       view.drafts.set(key,draft);
     }
     return draft;
