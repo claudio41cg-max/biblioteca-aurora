@@ -36,7 +36,8 @@
   async function importPDF(file,chosenCategory){
     if(!window.pdfjsLib)throw new Error('O leitor PDF não carregou. Confira a conexão e tente novamente.');
     if(!/\.pdf$/i.test(file.name) && file.type!=='application/pdf')throw new Error('Selecione um PDF.');
-    pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js?v=3.11.174';
+    await window.LibriaPDFWorkerReady;
+    pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=1',document.baseURI).href;
     const data=await file.arrayBuffer();
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(data.slice(0))}).promise;
     let database;
