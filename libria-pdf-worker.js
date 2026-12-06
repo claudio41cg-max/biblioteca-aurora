@@ -28,42 +28,24 @@
       throw new Error('A URL do PDF Worker respondeu, mas não trouxe o JavaScript esperado. Tipo: ' + contentType + '. Início da resposta: ' + preview);
     }
 
-    // Executa a distribuição UMD verificada como script clássico via Blob.
-    // Isso contorna diferenças de MIME/cache encontradas em alguns WebViews Android.
-    await new Promise((resolve, reject) => {
-      // Alguns WebViews expõem "exports" ou "module" no escopo global.
-      // O UMD do PDF.js então escolhe CommonJS e não cria window.pdfjsWorker.
-      // Isolamos esses identificadores para forçar a exportação global oficial.
-      const isolatedUMD = '(function(exports,module,define){\n' + source + '\n})(undefined,undefined,undefined);';
-      const blob = new Blob([isolatedUMD], {type:'text/javascript'});
-      const blobURL = URL.createObjectURL(blob);
-      const script = document.createElement('script');
-      let settled = false;
-      const finish = (error) => {
-        if (settled) return;
-        settled = true;
-        URL.revokeObjectURL(blobURL);
-        if (error) reject(error); else resolve();
-      };
-      script.src = blobURL;
-      script.async = false;
-      script.onload = () => {
-        const handler = getHandler();
-        if (!handler) {
-          const globals = Object.keys(window).filter(key => /pdfjs|worker|module|exports/i.test(key)).join(', ') || 'nenhum global PDF/Worker';
-          const umd = 'exports=' + typeof window.exports + ', module=' + typeof window.module + ', define=' + typeof window.define;
-          finish(new Error('O JavaScript correto foi recebido (HTTP ' + response.status + ', ' + contentType + '), mas o Android não publicou WorkerMessageHandler. Globais: ' + globals + '. UMD: ' + umd));
-          return;
-        }
-        if (!globalThis.pdfjsWorker) globalThis.pdfjsWorker = {};
-        if (!globalThis.pdfjsWorker.WorkerMessageHandler) {
-          globalThis.pdfjsWorker.WorkerMessageHandler = handler;
-        }
-        finish();
-      };
-      script.onerror = () => finish(new Error('O Android bloqueou a execução do PDF Worker local em Blob.'));
-      (document.head || document.documentElement).appendChild(script);
-    });
+    // Executa o bundle UMD isolando exports/module/define. Assim o PDF.js
+    // escolhe a exportação global (globalThis.pdfjsWorker) em vez de CommonJS.
+    // new Function também propaga SyntaxError/CSP como erro explícito, sem onload falso.
+    try {
+      const executeWorker = new Function('exports','module','define', source);
+      executeWorker(undefined, undefined, undefined);
+    } catch (error) {
+      throw new Error('O Android recebeu o Worker, mas não conseguiu executá-lo: ' + (error?.message || String(error)));
+    }
+    const handler = getHandler();
+    if (!handler) {
+      const globals = Object.keys(window).filter(key => /pdfjs|worker|module|exports/i.test(key)).join(', ') || 'nenhum global PDF/Worker';
+      throw new Error('O bundle PDF.js foi executado, mas não publicou WorkerMessageHandler. Globais: ' + globals);
+    }
+    if (!globalThis.pdfjsWorker) globalThis.pdfjsWorker = {};
+    if (!globalThis.pdfjsWorker.WorkerMessageHandler) {
+      globalThis.pdfjsWorker.WorkerMessageHandler = handler;
+    }
     return true;
   })();
 })();
