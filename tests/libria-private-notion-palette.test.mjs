@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const css=read('aurora-online.css');
+const html=read('minha-biblioteca-privada.html');
+const pkg=JSON.parse(read('package.json'));
+assert.match(html,/theme-color" content="#684a33"/);
+assert.match(html,/aurora-online\.css\?v=7/);
+assert.match(css,/\.private-notion-page\s*\{/);
+assert.match(css,/linear-gradient\(180deg,#f5ecdd 0%,#eee0ca 54%,#e4d0b1 100%\)/);
+assert.match(css,/\.private-notion-page \.private-notion-reader/);
+assert.match(css,/\.private-notion-page \.private-notion-access/);
+assert.match(css,/\.private-notion-page \.private-notion-open/);
+assert.doesNotMatch(css.slice(css.indexOf('/* LIBRIA BOOK — biblioteca particular')),/background:#172d27|background:linear-gradient\(145deg,#2b4a3b/);
+assert.ok(pkg.scripts['test:catalogo'].includes('tests/libria-private-notion-palette.test.mjs'));
+console.log('LIBRIA: tela da biblioteca particular alinhada à paleta creme, madeira e dourado.');
