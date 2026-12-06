@@ -14,7 +14,7 @@ assert.match(index,/id="audioCoverTarget"/);
 assert.match(index,/id="audioCoverPreview"/);
 assert.match(index,/id="audioCoverApplyButton"/);
 assert.match(index,/aurora-novos-formatos\.js\?v=17/);
-assert.match(index,/aurora-importados\.js\?v=37/);
+assert.match(index,/aurora-importados\.js\?v=38/);
 assert.match(importer,/formats\.readAllRecords\('books'\)/);
 assert.match(importer,/book\?\.format==='audio'/);
 assert.match(importer,/formats\.updateBookArt\(id,current=>/);
@@ -32,7 +32,7 @@ assert.match(imported,/showEdition\(button,book\)/);
 assert.match(formats,/function updateBookArt\(id,update\)/);
 assert.match(css,/\.audio-cover-dialog/);
 assert.match(css,/\.audio-cover-preview/);
-assert.match(worker,/const CACHE = 'libria-v169'/);
+assert.match(worker,/const CACHE = 'libria-v170'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=169'/);
 
 const block=importer.match(/const applyCoverToExisting=async\(\)=>\{([\s\S]*?)\n  \};/);
