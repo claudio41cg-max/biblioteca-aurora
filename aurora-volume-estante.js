@@ -5,7 +5,7 @@
   const paper = new Map();
   const radians = Math.PI / 180;
   // Na pilha, o olhar vem de cima e deixa uma faixa da capa visível atrás da lombada.
-  const viewAngle = (yaw,horizontal) => (yaw + (horizontal ? 5 : 0))*radians;
+  const viewAngle = yaw => yaw*radians;
   function project(_height,cover,spine,yaw,horizontal = false) {
     const angle = viewAngle(yaw,horizontal);
     return Math.abs(Math.sin(angle))*cover + Math.abs(Math.cos(angle))*spine;
