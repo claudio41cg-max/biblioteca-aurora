@@ -27,7 +27,7 @@ assert.match(importer,/current\.coverCheckedVersion=\['pdf','epub'\]\.includes\(
 assert.match(importer,/await recoverEdition\(button,book\)/);
 assert.ok(importer.includes('if(window.AuroraShelfViewer?.open)window.AuroraShelfViewer.open(button,book);'));
 assert.match(importer,/if\(changed&&button\.isConnected\)showEdition\(button,book\)/);
-assert.match(index,/aurora-importados\.js\?v=36/);
+assert.match(index,/aurora-importados\.js\?v=37/);
 assert.match(index,/manifest\.webmanifest\?v=168/);
 assert.match(worker,/const CACHE = 'libria-v168'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=168'/);
