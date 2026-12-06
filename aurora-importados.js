@@ -129,11 +129,12 @@
   }
   request.onsuccess=()=>{
     const db=request.result;
-    const readAll=store=>new Promise(resolve=>{
+    const readAll=store=>new Promise((resolve,reject)=>{
       const tx=db.transaction(store,'readonly');
       const query=tx.objectStore(store).getAll();
       query.onsuccess=()=>resolve(query.result||[]);
-      query.onerror=()=>resolve([]);
+      query.onerror=()=>reject(query.error||new Error('Não foi possível ler o acervo local.'));
+      tx.onabort=()=>reject(tx.error||new Error('A leitura do acervo local foi interrompida.'));
     });
     Promise.all([readAll('books'),readAll('progress')]).then(([books,progress])=>{
       db.close();
