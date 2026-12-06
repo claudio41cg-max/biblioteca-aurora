@@ -12,8 +12,10 @@
 .wall-stone:before{background-image:repeating-linear-gradient(0deg,#292c30 0 2px,#202226 2px 30px),repeating-linear-gradient(90deg,transparent 0 45px,#101214 45px 48px);filter:contrast(.9)}
 .wall-cream:before{background-image:radial-gradient(ellipse at top,#d6c7ab,#877765 60%,#39322b);opacity:.48}
 .wall-rose:before{background-image:radial-gradient(ellipse at 60% 5%,#7a4d50,transparent 55%),linear-gradient(130deg,#332327,#171315)}
-.studio .shelf-scene{min-height:100%}
-.studio .shelf-section::before{content:"";position:absolute;inset:0;pointer-events:none;border:1px dashed #d5ad70aa;border-bottom:0;border-radius:9px 9px 0 0}
+.studio .shelf-scene{min-height:100%;padding-left:4px;padding-right:4px}
+.studio .shelf-section::before{display:none}
+.studio .shelf-board{left:-4px;right:-4px}
+.studio .personal-book-row{padding-left:1px;padding-right:1px}
 button.shelf-object{pointer-events:auto;touch-action:none;cursor:grab}
 button.shelf-object:active{cursor:grabbing}
 .shelf-object.selected{outline:1px dashed #f0d19b;outline-offset:2px;border-radius:5px}
