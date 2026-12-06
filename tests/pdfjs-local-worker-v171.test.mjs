@@ -29,7 +29,7 @@ assert.match(reader,/fallback=2/);
 assert.match(helper,/Android/);
 assert.match(helper,/window\.pdfjsWorker\?\.WorkerMessageHandler/);
 assert.match(helper,/window\['pdfjs-dist\/build\/pdf\.worker'\]/);
-assert.match(helper,/Globais encontrados/);
+assert.match(helper,/Globais:/);
 assert.match(helper,/script\.onload/);
 assert.match(helper,/fetch\(workerURL, \{cache:'no-store', credentials:'same-origin'\}\)/);
 assert.match(helper,/response\.ok/);
