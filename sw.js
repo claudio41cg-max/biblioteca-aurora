@@ -32,6 +32,7 @@ function localResource(url) {
 // O editor inclui a categoria Magia separada das decorações gerais.
 // v174: a home aguarda o IndexedDB e mostra apenas o acervo real do aparelho.
 // v175: audiolivros aceitam até 300 partes, armazenam Blobs e mesclam duplicatas idênticas com segurança.
+// Atalho para o portal externo de livros e acesso separado ao catálogo Notion.
 // As verificações de versão do editor foram atualizadas para a nova categoria.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
