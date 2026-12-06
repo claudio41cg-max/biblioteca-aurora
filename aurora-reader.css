@@ -354,8 +354,7 @@
    sem deformação. O branco do PDF era uma placa menor em cima do sépia:
    a multiplicação mistura o branco original com a cor do papel inteiro,
    inclusive nos cantos dobrados pela animação do StPageFlip. */
-@media(max-width:669px){
-  .reader.aurora-page-curl-preview .page:not(.text-page){
+.reader.aurora-page-curl-preview .page:not(.text-page){
     background:var(--aurora-sheet);
   }
   .reader.aurora-page-curl-preview .page:not(.text-page) canvas{
@@ -372,7 +371,6 @@
   .reader.aurora-page-curl-preview[data-reader-theme="night"] .page:not(.text-page){
     background:#1f2422;
   }
-}
 
 /* Leitura nítida opcional: reforça letras do PDF sem ampliar o livro. */
 .reader.aurora-sharp-text .page:not(.text-page) canvas{
