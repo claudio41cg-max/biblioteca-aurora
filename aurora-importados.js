@@ -46,6 +46,8 @@
   const tasks=new Map();
   function needsEdition(book){
     if(!['epub','pdf','audio'].includes(book.format))return false;
+    // A capa personalizada não elimina a busca pela lombada original da edição.
+    if(!book.spine&&book.spineCheckedVersion!==1)return true;
     if(book.customCover||book.coverSource==='custom')return false;
     // Ausência de capa sempre exige extração, mesmo que uma versão anterior
     // tenha marcado o arquivo como verificado antes de conseguir salvar a imagem.
@@ -105,15 +107,19 @@
         if(art.back&&!current.back)current.back=art.back;
         if(art.spine&&!current.spine){current.spine=art.spine;current.spineAspect=art.spineAspect;}
         if(art.ratio&&!current.customCover)current.ratio=art.ratio;
+        current.spineCheckedVersion=1;
         current.backChecked=true;
         current.editionArtVersion=1;
         current.coverCheckedVersion=current.format==='pdf'?55:current.format==='epub'?54:52;
       });
       if(!latest)return;
       const changed=book.cover!==latest.cover||book.spine!==(latest.spine||'')||book.back!==(latest.back||'');
-      for(const key of ['cover','spine','back','spineAspect','ratio','coverSource','backChecked','editionArtVersion','coverCheckedVersion'])
+      for(const key of ['cover','spine','spineCheckedVersion','back','spineAspect','ratio','coverSource','backChecked','editionArtVersion','coverCheckedVersion'])
         if(latest[key]!==undefined)book[key]=latest[key];
-      if(changed&&button.isConnected)showEdition(button,book);
+      if(changed){
+        if(button?.isConnected)showEdition(button,book);
+        else document.dispatchEvent(new CustomEvent('aurora:book-cover-updated',{detail:{id:String(book.id),spine:Boolean(book.spine)}}));
+      }
     })();
     tasks.set(book.id,task);
     try{await task;}finally{tasks.delete(book.id);}
@@ -147,6 +153,7 @@
         year:book.year||'',
         description:book.description||'',
         coverCheckedVersion:book.coverCheckedVersion||0,
+        spineCheckedVersion:book.spineCheckedVersion||0,
         back:book.back||'',
         backChecked:book.backChecked===true,
         editionArtVersion:book.editionArtVersion||0,
@@ -156,12 +163,14 @@
       const usedDemo=new Set();
       const recoverQueue=[];
       for(const book of imported){
+        // O editor não possui as fileiras do catálogo principal, mas ainda
+        // precisa auditar a arte original no IndexedDB.
         const row=document.getElementById('shelf-'+book.category);
+        const needsRecovery=needsEdition(book);
+        if(needsRecovery)recoverQueue.push({button:null,book});
         if(!row) continue;
         const button=shelf.makeSpine(book);
-        if(needsEdition(book)){
-          recoverQueue.push({button,book});
-        }
+        if(needsRecovery)recoverQueue[recoverQueue.length-1].button=button;
         button.title=book.title+(book.coverSource==='generated'?' • capa ilustrativa; tocar para abrir em 3D':' • tocar para ver a edição em 3D');
         button.addEventListener('click',()=>{
           takeBookFromShelf(button,book).catch(error=>{
