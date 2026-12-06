@@ -865,12 +865,19 @@
     }
     rows.forEach((row,i) => {
       const children = contents[i];
+      // Reconcile by identity, not by removing the last child. A book can be
+      // anywhere in the source row, so positional removal can leave it behind
+      // or remove a different book when transferring between shelf levels.
+      const seats = children.map(copy => slots.get(copy) || copy);
+      const expected = new Set(seats);
+      for (const child of [...row.children]) {
+        if (!expected.has(child)) child.remove();
+      }
       children.forEach((copy,index) => {
+        const seat = seats[index];
         const atIndex = row.children[index];
-        const seat = slots.get(copy) || copy;
         if (atIndex !== seat) row.insertBefore(seat,atIndex || null);
       });
-      while (row.childElementCount > children.length) row.lastElementChild.remove();
       row.hidden = children.length === 0;
       if (!row.hidden) {
         placeRow(row);
