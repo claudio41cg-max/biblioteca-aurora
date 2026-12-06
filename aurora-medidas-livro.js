@@ -26,6 +26,7 @@
 
   function showChoice() {
     for (const input of sheet.querySelectorAll('.medidas-opcoes input')) input.checked = session.draft[input.name] === input.value;
+    sheet.querySelector('#medidas-prateleira').value = String(session.section);
     const pending = api().removalPending(session.key);
     const remove = sheet.querySelector('[data-action=remove]');
     remove.textContent = pending ? 'Desfazer exclusão' : 'Excluir da estante';
@@ -161,7 +162,8 @@
       case 'smaller':
       case 'larger':
         return preview({...session.pose,scale:Math.round(scale * 10 + (action === 'larger' ? 1 : -1))/10},'pose');
-      case 'rotate': return preview({...session.pose,angle:angle === 180 ? -175 : angle+5},'pose');
+      case 'rotate-left': return preview({...session.pose,angle:angle === -180 ? 175 : angle-5},'pose');
+      case 'rotate-right': return preview({...session.pose,angle:angle === 180 ? -175 : angle+5},'pose');
       case 'front':
       case 'back': return preview(api().layerPose(session.key,action),'pose');
       case 'stack': return openStackOptions();
@@ -180,16 +182,22 @@
     dialog.id = 'bookSizeDialog';
     dialog.setAttribute('closedby','closerequest');
     dialog.setAttribute('aria-labelledby','medidas-caption medidas-title');
+    const shelfOptions = Array.from(scene.querySelectorAll('.shelf-section'),(_,index) =>
+      '<option value="'+index+'">Prateleira '+(index+1)+'</option>').join('');
     dialog.innerHTML = `
       <header class="medidas-cabecalho">
         <div><p id="medidas-caption">Ajustar livro</p><h2 id="medidas-title" aria-live="polite"></h2></div>
         <button class="medidas-fechar" type="button" aria-label="Fechar sem salvar">×</button>
       </header>
-      <p class="medidas-instrucao">Toque em um livro para selecionar. Arraste para mover.</p>
+      <p class="medidas-instrucao">Toque em um livro para selecionar. Arraste para reposicionar ou escolha a prateleira de destino.</p>
       <div class="medidas-conteudo">
       <div class="medidas-abas" role="tablist" aria-label="Medida do livro">
         <button type="button" role="tab" id="medidas-tab-height" aria-controls="medidas-panel-height" data-tab="height">Altura</button>
         <button type="button" role="tab" id="medidas-tab-width" aria-controls="medidas-panel-width" data-tab="width">Largura</button>
+      </div>
+      <div class="medidas-mover-prateleira">
+        <label for="medidas-prateleira">Mover para prateleira</label>
+        <select id="medidas-prateleira" aria-label="Mover para prateleira">${shelfOptions}</select>
       </div>
       <div class="medidas-paineis"></div>
       <div class="medidas-posicao" role="group" aria-label="Posição e aparência do livro">
@@ -199,7 +207,11 @@
             <span class="medidas-escala" aria-live="polite"></span>
             <button type="button" data-action="larger" aria-label="Aumentar livro">+</button>
           </div>
-          <button type="button" data-action="rotate" aria-label="Girar 5°"><span aria-hidden="true">↻</span> Girar 5° <small class="medidas-angulo"></small></button>
+          <div class="medidas-rotacao" role="group" aria-label="Rotação do livro">
+            <button type="button" data-action="rotate-left" aria-label="Girar 5° para a esquerda" title="Girar 5° para a esquerda"><span aria-hidden="true">↶</span> 5°</button>
+            <button type="button" data-action="rotate-right" aria-label="Girar 5° para a direita" title="Girar 5° para a direita"><span aria-hidden="true">↷</span> 5°</button>
+          </div>
+          <small class="medidas-angulo"></small>
         </div>
         <div class="medidas-pares">
           <div role="group" aria-label="Orientação">
@@ -275,6 +287,19 @@
     }
     dialog.addEventListener('change', event => {
       if (event.target.matches('.medidas-opcoes input')) preview({...session.draft, [event.target.name]:event.target.value});
+    });
+    dialog.querySelector('#medidas-prateleira').addEventListener('change',event => {
+      if (!session || session.saving) return;
+      const target = event.target.valueAsNumber;
+      if (!api().previewSection(session.key,target)) {
+        event.target.value = String(session.section);
+        sheet.querySelector('.medidas-status').textContent = 'Retire o livro da pilha antes de movê-lo para outra prateleira.';
+        return;
+      }
+      session.section = target;
+      sheet.querySelector('.medidas-status').textContent = 'Livro movido para a prateleira '+(target+1)+'.';
+      showChoice();
+      revealBook();
     });
     dialog.querySelector('#medidas-giro').addEventListener('input', event => {
       preview({...session.pose,yaw:event.target.valueAsNumber},'pose');
@@ -360,7 +385,7 @@
     const appearance = api().getDraftAppearance(key);
     if (!appearance) return false;
     markSelected(session.button,false);
-    Object.assign(session,{button,key,draft:{...appearance.size},pose:{...appearance.pose}});
+    Object.assign(session,{button,key,draft:{...appearance.size},pose:{...appearance.pose},section:appearance.section});
     markSelected(button,true);
     const title = button.querySelector('.spine-title')?.textContent.trim() || button.dataset.rawTitle;
     sheet.querySelector('h2').textContent = title;
