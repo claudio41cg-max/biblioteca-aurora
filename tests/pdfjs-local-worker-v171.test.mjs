@@ -27,7 +27,6 @@ assert.match(importer,/await window\.LibriaPDFWorkerReady/);
 assert.match(importer,/fallback=4/);
 assert.match(imported,/await window\.LibriaPDFWorkerReady/);
 assert.match(imported,/fallback=4/);
-assert.match(imported,/fallback=4/);
 assert.match(reader,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
 assert.match(reader,/libria-id\.js\?v=1/);
 assert.match(reader,/libria-pdf-worker\.js\?v=6/);
