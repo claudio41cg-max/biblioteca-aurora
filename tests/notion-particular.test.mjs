@@ -1,43 +1,40 @@
-import {strict as assert} from 'node:assert';
+import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
+import {runInNewContext} from 'node:vm';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const index=read('index.html');
+const explore=read('explorar-livros.html');
+const shortcut=read('libria-notion-shortcut.js');
+const invite=read('libria-link-convite.js');
+const sw=read('sw.js');
+const notion='https://fresh-cart-13d.notion.site/1bb6c85ec4978320bdb5810664167c39?v=97b6c85ec49782489e058888fab6d380';
+assert.match(index,/libria-notion-shortcut\.js\?v=1/);
+assert.match(index,/id="libriaNotionMenuLink" data-libria-notion/);
+assert.match(index,/id="libriaNotionImportLink" data-libria-notion/);
+assert.match(index,/Abrir catálogo do Notion/);
+assert.match(index,/Baixar livros · eLivros Kindle/);
+assert.match(explore,/data-libria-notion/);
+assert.match(explore,/libria-notion-shortcut\.js\?v=1/);
+assert.doesNotMatch(index+explore,/minha-biblioteca-privada\.html/,'a navegação do app não deve mais abrir a página intermediária');
+assert.doesNotMatch(sw,/minha-biblioteca-privada\.html/,'a página verde não deve ser necessária para instalar o app');
+assert.match(invite,/aurora-private-notion-link-v1/);
+assert.match(shortcut,/aurora-private-notion-link-v1/);
+assert.match(shortcut,/window\.prompt/);
+assert.match(shortcut,/link\.click/);
+assert.doesNotMatch(index+explore+shortcut,/fresh-cart-13d|1bb6c85ec4978320bdb5810664167c39/i,'o endereço privado não deve ficar embutido no código público');
 
-const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
-const page=read('minha-biblioteca-privada.html');
-const code=read('aurora-notion-privado.js');
-assert.match(read('index.html'),/href="\.\/minha-biblioteca-privada\.html"/);
-assert.match(read('explorar-livros.html'),/href="\.\/minha-biblioteca-privada\.html"/);
-assert.match(page,/id="notionOutside"/);
-assert.match(page,/id="notionUrl"/);
-assert.doesNotMatch(page+code+read('sw.js'),/fresh-cart-13d|1bb6c85ec4978320bdb5810664167c39/i,'acesso pago não pode ir ao GitHub');
-assert.match(read('sw.js'),/aurora-notion-privado\.js\?v=2/);
-
-class Element{
-  constructor(){this.handlers={};this.value='';this.src='';this.href='';this.hidden=true;this.open=true;this.textContent='';}
-  addEventListener(type,handler){this.handlers[type]=handler;}
-  removeAttribute(name){if(name==='src')this.src='';}
-}
-const elements=new Map(),get=id=>{
-  if(!elements.has(id))elements.set(id,new Element());
-  return elements.get(id);
+const handlers=[],created=[],saved=new Map([['aurora-private-notion-link-v1',notion]]);
+const document={
+  querySelectorAll:()=>[{addEventListener:(type,fn)=>handlers.push(fn)}],
+  createElement:()=>({href:'',target:'',rel:'',style:{},click(){created.push({href:this.href,target:this.target,rel:this.rel});},remove(){}}),
+  body:{append(){}}
 };
-const saved=new Map(),historyCalls=[];
-const localStorage={getItem:key=>saved.get(key)||null,setItem:(key,value)=>saved.set(key,value),removeItem:key=>saved.delete(key)};
-const privateUrl='https://example-library.notion.site/0123456789abcdef?view=books';
-const location={hash:'#conectar='+encodeURIComponent(privateUrl),pathname:'/biblioteca-aurora/minha-biblioteca-privada.html',search:''};
-vm.runInNewContext(code,{
-  document:{getElementById:get},localStorage,URL,URLSearchParams,location,
-  history:{replaceState(...args){historyCalls.push(args);}}
-});
-assert.equal(saved.get('aurora-private-notion-link-v1'),privateUrl);
-assert.equal(get('notionOutside').href,privateUrl,'atalho particular é exibido apenas no aparelho');
-assert.equal(get('privateNotionReader').hidden,false);
-assert.equal(get('notionConfiguration').open,false);
-assert.equal(historyCalls.length,1,'fragmento de conexão deve ser removido do histórico');
-get('notionUrl').value='https://notion.site.evil.example/catalogo';
-get('notionConnectForm').handlers.submit({preventDefault(){}});
-assert.equal(saved.get('aurora-private-notion-link-v1'),privateUrl,'não aceita endereços externos');
-get('notionDisconnect').handlers.click();
-assert.equal(saved.size,0,'desconectar limpa o endereço local');
-assert.equal(get('privateNotionReader').hidden,true);
-console.log('Notion: integração privada, validação de domínio, conexão e exclusão local validadas.');
+const context={document,localStorage:{getItem:key=>saved.get(key)||null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},URL,window:{prompt:()=>'',alert:message=>{throw Error(message);}},console};
+runInNewContext(shortcut,context);
+let prevented=false;
+handlers[0]({preventDefault(){prevented=true;}});
+assert.equal(prevented,true);
+assert.equal(created[0].href,notion);
+assert.equal(created[0].target,'_blank');
+assert.equal(created[0].rel,'noopener noreferrer');
+console.log('LIBRIA: o Notion abre diretamente pelo menu do app e não passa pela página particular verde.');

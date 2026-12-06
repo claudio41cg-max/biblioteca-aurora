@@ -9,7 +9,7 @@ assert.ok(html.includes('id="externalBooksCatalog"'));
 assert.ok(html.includes('href="'+portal+'" target="_blank" rel="noopener noreferrer"'));
 assert.ok(html.includes('Abrir catálogo para baixar livros'));
 assert.ok(html.includes('Baixar livros · eLivros Kindle'));
-assert.ok(html.includes('Conectar catálogo do Notion'));
+assert.ok(html.includes('Abrir catálogo do Notion'));
 assert.ok(pkg.scripts['test:catalogo'].includes('tests/libria-external-books-catalog-link.test.mjs'));
 assert.ok(sw.includes('portal externo de livros'));
 console.log('LIBRIA: atalho externo do catálogo e acesso Notion separados e disponíveis na home.');

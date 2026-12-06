@@ -34,6 +34,7 @@ function localResource(url) {
 // v175: audiolivros aceitam até 300 partes, armazenam Blobs e mesclam duplicatas idênticas com segurança.
 // Atalho para o portal externo de livros e acesso separado ao catálogo Notion.
 // Link único de instalação: salva o endereço Notion no aparelho antes de instalar o PWA.
+// v176: o catálogo Notion abre diretamente da biblioteca principal, sem página intermediária.
 // As verificações de versão do editor foram atualizadas para a nova categoria.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
@@ -41,7 +42,7 @@ async function prepareHome() {
   const editorURL = new URL(EDITOR, SCOPE);
   const readerURLs = [
     './meus-livros.html','./ler-epub.html','./ouvir-livro.html',
-    './ler-online.html','./explorar-livros.html','./minha-biblioteca-privada.html'
+    './ler-online.html','./explorar-livros.html'
   ].map(path => new URL(path, SCOPE));
   const [response, settingsResponse, editorResponse, ...readerResponses] = await Promise.all([
     fetchWithTimeout(homeURL, 12000),
