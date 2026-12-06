@@ -36,9 +36,9 @@
 .personal-book-row > [data-shelf-height="capa-dura"] {height:min(80.1%,162px)}
 .personal-book-row > [data-shelf-height="grande"] {height:min(88.2%,185px)}
 .personal-book-row > [data-shelf-width] {min-width:0}
-.personal-book-row > [data-shelf-width="fino"] {flex-basis:24px}
-.personal-book-row > [data-shelf-width="medio"] {flex-basis:38px}
-.personal-book-row > [data-shelf-width="grande"] {flex-basis:53px}
+.personal-book-row > [data-shelf-width="fino"] {flex-basis:18px}
+.personal-book-row > [data-shelf-width="medio"] {flex-basis:28px}
+.personal-book-row > [data-shelf-width="grande"] {flex-basis:40px}
 .personal-book-row > :is([data-shelf-height],[data-shelf-width]) .spine-title {padding:12px 2px 17px}
 .personal-book-row > .book-spine .shelf-book-cover {max-width:100px}
 body.new-shelf-page .editor-book-row > .book-spine[data-has-real-cover]:is(:hover,:focus-visible,:active) {
@@ -148,9 +148,9 @@ body.new-shelf-page .editor-book-row > .book-spine[data-has-real-cover]:is(:hove
   pointer-events:auto;position:absolute;left:0;bottom:1px;
   width:var(--placed-spine-width,var(--book-width,42px));
 }
-.personal-book-row[data-placement] > [data-shelf-width="fino"] {width:24px}
-.personal-book-row[data-placement] > [data-shelf-width="medio"] {width:38px}
-.personal-book-row[data-placement] > [data-shelf-width="grande"] {width:53px}
+.personal-book-row[data-placement] > [data-shelf-width="fino"] {width:18px}
+.personal-book-row[data-placement] > [data-shelf-width="medio"] {width:28px}
+.personal-book-row[data-placement] > [data-shelf-width="grande"] {width:40px}
 .personal-book-row[data-placement] > .book-spine[data-shelf-face="cover"] {width:var(--pose-cover-width,110px)}
 .personal-book-row.books-behind {pointer-events:none}
 .personal-book-row.books-behind > .book-spine {pointer-events:auto}
