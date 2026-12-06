@@ -23,6 +23,7 @@
   const PAGE_SIZE=preview.homePageSize;
   const SESSION_POSITION_KEY='libria-catalog-position-session-v1';
   let genre='',tabSignature='',view='',lastShelfId='',frame=0,pendingResume=null;
+  let libraryReady=false,libraryLoadFailed=false;
   const visibleByGenre=new Map();
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const collator=new Intl.Collator('pt-BR',{sensitivity:'base',numeric:true});
@@ -144,6 +145,16 @@
   }
   function render(){
     if(home.hidden)return;
+    if(!libraryReady){
+      count.textContent='';
+      books.replaceChildren();
+      const loading=document.createElement('p');
+      loading.className='libria-catalog-empty';
+      loading.setAttribute('role','status');
+      loading.textContent='Carregando seus livros salvos…';
+      books.append(loading);
+      return;
+    }
     // O total geral acompanha o primeiro gênero, sem disputar espaço com o título do catálogo.
     if(count&&headingRow&&count.parentElement!==headingRow)headingRow.append(count);
     renderTabs();
@@ -174,7 +185,11 @@
     hydrateVisibleSections(sections);
     if(!total){
       const empty=document.createElement('p');empty.className='libria-catalog-empty';
-      empty.textContent=search.value.trim()||formatFilter?.value?'Nenhum livro corresponde à pesquisa ou aos filtros selecionados.':'Seu catálogo está vazio. Toque em + para importar um livro.';
+      empty.textContent=libraryLoadFailed
+        ?'Não foi possível carregar os livros deste aparelho. Feche e abra o LIBRIA novamente.'
+        :search.value.trim()||formatFilter?.value
+          ?'Nenhum livro corresponde à pesquisa ou aos filtros selecionados.'
+          :'Seu catálogo está vazio. Toque em + para importar um livro.';
       books.append(empty);
     }
   }
@@ -250,7 +265,17 @@
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'){closeMenu();if(!home.hidden&&!searchWrap.hidden&&document.activeElement===search)setSearchOpen(false);}
   });
-  for(const name of ['aurora:library-data','aurora:shelves-drawn','aurora:online-books-ready','aurora:book-cover-updated','aurora:shelf-visibility']){
+  document.addEventListener('aurora:library-data',()=>{
+    libraryReady=true;
+    libraryLoadFailed=false;
+    schedule();
+  });
+  document.addEventListener('aurora:library-load-error',()=>{
+    libraryReady=true;
+    libraryLoadFailed=true;
+    schedule();
+  });
+  for(const name of ['aurora:shelves-drawn','aurora:online-books-ready','aurora:book-cover-updated','aurora:shelf-visibility']){
     document.addEventListener(name,schedule);
   }
   // Novos arquivos são desenhados na linha do gênero escolhido e aparecem aqui sem cópia.

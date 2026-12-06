@@ -36,15 +36,13 @@
       hiddenTitles:new Set(Array.isArray(hidden)?hidden:[])
     };
   }
-  function localBooks(category,{saved,txtCategories,hiddenTitles}) {
-    const texts=Object.keys(saved)
+  function localBooks(category,{saved,txtCategories}) {
+    // O catálogo inicial contém somente conteúdo realmente salvo pelo usuário.
+    // Os livros de demonstração continuam servindo como metadados dos gêneros,
+    // mas nunca são inseridos nas prateleiras nem exibidos na abertura do app.
+    return Object.keys(saved)
       .filter(name=>getCategory(txtCategories[name],name)===category.id)
       .map(title=>({title,author:'Meu arquivo',source:'txt'}));
-    const textTitles=new Set(texts.map(book=>normalize(book.title)));
-    const samples=category.books
-      .filter(([title])=>!hiddenTitles.has(normalize(title))&&!textTitles.has(normalize(title)))
-      .map(([title,author])=>({title,author,source:'demo'}));
-    return [...samples,...texts];
   }
   // Só os campos necessários para desenhar a lombada. O arquivo do livro fica no IndexedDB.
   function importedItem(book,progress) {

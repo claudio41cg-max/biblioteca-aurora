@@ -9,7 +9,10 @@
     if(!db.objectStoreNames.contains('books')) db.createObjectStore('books',{keyPath:'id'});
     if(!db.objectStoreNames.contains('progress')) db.createObjectStore('progress',{keyPath:'id'});
   };
-  request.onerror=()=>console.warn('Não foi possível consultar os PDFs guardados neste aparelho.');
+  request.onerror=()=>{
+    console.warn('Não foi possível consultar os livros guardados neste aparelho.',request.error);
+    document.dispatchEvent(new Event('aurora:library-load-error'));
+  };
   const readerPath=book=>book.format==='epub'?'ler-epub.html':book.format==='audio'?'ouvir-livro.html':'meus-livros.html';
   function showEdition(button,book){
     const fresh=shelf.makeSpine({...book,source:book.format});
@@ -126,11 +129,12 @@
   }
   request.onsuccess=()=>{
     const db=request.result;
-    const readAll=store=>new Promise(resolve=>{
+    const readAll=store=>new Promise((resolve,reject)=>{
       const tx=db.transaction(store,'readonly');
       const query=tx.objectStore(store).getAll();
       query.onsuccess=()=>resolve(query.result||[]);
-      query.onerror=()=>resolve([]);
+      query.onerror=()=>reject(query.error||new Error('Não foi possível ler o acervo local.'));
+      tx.onabort=()=>reject(tx.error||new Error('A leitura do acervo local foi interrompida.'));
     });
     Promise.all([readAll('books'),readAll('progress')]).then(([books,progress])=>{
       db.close();
@@ -197,6 +201,10 @@
       window.AuroraImportedBooks=imported;
       window.AuroraImportedProgress=progress;
       document.dispatchEvent(new CustomEvent('aurora:library-data',{detail:{books:imported,progress}}));
-    }).catch(error=>console.warn('Não foi possível montar os livros importados:',error));
+    }).catch(error=>{
+      console.warn('Não foi possível montar os livros importados:',error);
+      db.close();
+      document.dispatchEvent(new Event('aurora:library-load-error'));
+    });
   };
 })();

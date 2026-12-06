@@ -20,7 +20,7 @@ assert.match(index,/libria-id\.js\?v=1/);
 assert.match(index,/libria-pdf-worker\.js\?v=7/);
 assert.match(index,/aurora-novos-formatos\.js\?v=18/);
 assert.match(index,/aurora-pdf-import\.js\?v=18/);
-assert.match(index,/aurora-importados\.js\?v=41/);
+assert.match(index,/aurora-importados\.js\?v=42/);
 assert.ok(index.indexOf('vendor/pdf.min.js')<index.indexOf('libria-pdf-worker.js'));
 assert.ok(index.indexOf('libria-pdf-worker.js')<index.indexOf('aurora-pdf-import.js'));
 assert.match(importer,/await window\.LibriaPDFWorkerReady/);

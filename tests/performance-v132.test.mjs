@@ -52,7 +52,7 @@ test('a versão PWA e os arquivos de catálogo estão na v162',()=>{
   assert.match(sw,/const CACHE = 'libria-v171'/);
   assert.match(sw,/const HOME = '\.\/index\.html\?v=171'/);
   assert.match(html,/manifest\.webmanifest\?v=171/);
-  assert.match(html,/libria-catalogo\.js\?v=11/);
+  assert.match(html,/libria-catalogo\.js\?v=12/);
   assert.match(html,/aurora-catalogos\.js\?v=11/);
   assert.match(html,/aurora-catalogos\.css\?v=6/);
 });
