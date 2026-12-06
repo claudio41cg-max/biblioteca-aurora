@@ -24,7 +24,7 @@
     }
     const source = await response.text();
     if (!source.includes('WorkerMessageHandler') || !source.includes('webpackUniversalModuleDefinition')) {
-      const preview = source.slice(0,100).replace(/\\s+/g,' ').trim() || 'resposta vazia';
+      const preview = source.slice(0,100).replace(/\s+/g,' ').trim() || 'resposta vazia';
       throw new Error('A URL do PDF Worker respondeu, mas não trouxe o JavaScript esperado. Tipo: ' + contentType + '. Início da resposta: ' + preview);
     }
 
