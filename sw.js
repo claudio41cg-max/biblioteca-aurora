@@ -1,9 +1,9 @@
-const CACHE = 'libria-v167';
-const HOME = './index.html?v=167';
-const EDITOR = './nova-estante.html?v=167';
+const CACHE = 'libria-v168';
+const HOME = './index.html?v=168';
+const EDITOR = './nova-estante.html?v=168';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=167';
+const SETTINGS = './configuracoes.html?v=168';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -65,6 +65,8 @@ async function prepareHome() {
   resources.add(new URL('./aurora-livro-3d.mjs?v=25', SCOPE).href);
   resources.add(new URL('./aurora-reader-notes.js?v=1', SCOPE).href);
   resources.add(new URL('./libria-reader-return.js?v=3', SCOPE).href);
+  // PDF.js and its exact matching worker are hosted locally for reliable tablet/PWA imports.
+  resources.add(new URL('./vendor/pdf.worker.min.js?v=3.11.174', SCOPE).href);
   for (const asset of [
     './assets/ambientes/parede-5.svg','./assets/ambientes/parede-6.svg',
     './assets/ambientes/parede-7.svg','./assets/ambientes/parede-8.svg',
