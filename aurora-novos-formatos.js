@@ -152,7 +152,7 @@
     const cover=details.cover||formats.createDigitalCover(details.name,details.author,format);
     const panel=await window.AuroraEditionArt.decode(cover).catch(()=>null);
     const ratio=panel?panel.naturalWidth/panel.naturalHeight:.72;
-    const item={id:crypto.randomUUID(),name:details.name,author:details.author||'',
+    const item={id:window.LibriaId.create(),name:details.name,author:details.author||'',
       description:details.description||'',format,mime:file.type|| (format==='audio'?'audio/mpeg':'application/epub+zip'),
       data,cover,coverSource:details.coverSource||(details.cover?'original':'generated'),back:details.back||'',editionArtVersion:1,coverCheckedVersion:52,backChecked:true,spine:details.spine||'',spineAspect:details.spineAspect||0,total:details.total,ratio,category:chosenCategory,
       status:'quero-ler',created:Date.now(),page:0,fingerprint:duplicate?.fingerprint||''};
@@ -203,7 +203,7 @@
     const panel=await window.AuroraEditionArt.decode(cover).catch(()=>null);
     const ratio=panel?panel.naturalWidth/panel.naturalHeight:.72;
     const item={
-      id:crypto.randomUUID(),name,author,description:'',format:'audio',
+      id:window.LibriaId.create(),name,author,description:'',format:'audio',
       mime:parts[0].mime,data:parts[0].data,audioParts:parts,audioPartsVersion:1,
       audioPartsCount:parts.length,cover,coverSource:details.coverSource||(details.cover?'original':'generated'),
       back:details.back||'',editionArtVersion:1,coverCheckedVersion:52,backChecked:true,
