@@ -132,6 +132,17 @@
     return member ? sizeOf(member) : null;
   }
 
+  function sectionOf(member) {
+    const count = active?.scene.querySelectorAll('.shelf-section').length || 1;
+    const value = Number(member?.section);
+    return limit(Number.isSafeInteger(value) ? value : 0,0,Math.max(0,count-1));
+  }
+
+  function getSection(key) {
+    const member = active?.members.find(entry => entry.key === key);
+    return member ? {section:sectionOf(member)} : null;
+  }
+
   function applySize(copy,size) {
     if ((copy.dataset.shelfHeight || 'original') === size.height &&
         (copy.dataset.shelfWidth || 'original') === size.width) return;
@@ -156,7 +167,8 @@
   }
 
   function appearance(member,kind) {
-    const values = kind === 'size' ? sizeOf(member) : poseOf(member.pose);
+    const values = kind === 'size' ? sizeOf(member) :
+      kind === 'section' ? {section:sectionOf(member)} : poseOf(member.pose);
     const changes = active.drafts.get(member.key)?.[kind];
     if (changes) for (const [field,change] of changes) values[field] = change.value;
     return values;
@@ -172,13 +184,13 @@
     if (!member) return null;
     const size = appearance(member,'size'), pose = appearance(member,'pose');
     if (active.session) observedBook(active,key).shown = {size:{...size},pose:{...pose}};
-    return {size,pose};
+    return {size,pose,section:appearance(member,'section').section};
   }
 
   function notePreview(key,kind,next,row,previous) {
     const view = active, draft = observedBook(view,key);
     const shown = draft.shown[kind] || previous;
-    const persisted = kind === 'size' ? getSize(key) : getPose(key);
+    const persisted = kind === 'size' ? getSize(key) : kind === 'section' ? getSection(key) : getPose(key);
     for (const [field,value] of Object.entries(next)) {
       if (value === shown[field]) continue;
       const change = draft[kind].get(field);
@@ -330,8 +342,14 @@
   }
 
   function draftMembers() {
-    return active.members.map(member => active.drafts.get(member.key)?.pose.size
-      ? {...member,pose:appearance(member,'pose')} : member);
+    return active.members.map(member => {
+      const draft = active.drafts.get(member.key);
+      return {
+        ...member,
+        ...(draft?.section.size ? {section:appearance(member,'section').section} : {}),
+        ...(draft?.pose.size ? {pose:appearance(member,'pose')} : {})
+      };
+    });
   }
 
   function refreshStacks() {
@@ -514,7 +532,7 @@
       const h = copy.offsetHeight;
       const yaw = displayedYaw(pose), horizontal = pose.orientation === 'horizontal';
       if (yaw != null && window.AuroraVolumeEstante) {
-        const widths = {fino:27,medio:42,grande:59};
+        const widths = {fino:24,medio:38,grande:53};
         const spineWidth = widths[copy.dataset.shelfWidth] || parseFloat(copy.style.getPropertyValue('--book-width')) || 42;
         const coverWidth = h*coverRatio(copy);
         copy.style.setProperty('--pose-volume-width',window.AuroraVolumeEstante.project(h,coverWidth,spineWidth,yaw,horizontal)+'px');
@@ -573,6 +591,23 @@
     if (!slots.has(copy)) layoutPoses(row);
     moveToLayer(copy,row);
     placeRow(row);
+    return true;
+  }
+
+  function previewSection(key,nextSection) {
+    const copy = active?.copies.get(key)?.copy;
+    const target = Number(nextSection);
+    const count = active?.scene.querySelectorAll('.shelf-section').length || 0;
+    if (!active?.editor || !active.session || active.session.saving || !copy?.isConnected ||
+        !Number.isSafeInteger(target) || target < 0 || target >= count) return false;
+    const member = active.members.find(entry => entry.key === key);
+    if (!member) return false;
+    const current = appearance(member,'section');
+    if (current.section === target) return true;
+    if (active.stacks.parents.has(key) || active.stacks.children.has(key)) return false;
+    const row = laneOf(copy);
+    notePreview(key,'section',{section:target},row,current);
+    draw();
     return true;
   }
 
@@ -650,7 +685,7 @@
     return active.members.map(member => {
       const book = active.books.get(member.key);
       return {key:member.key,title:book?.title || member.key.split(':').slice(1).join(':'),
-        section:Math.min(member.section,Math.max(0,count-1)),cover:book?.cover || '',
+        section:appearance(member,'section').section,cover:book?.cover || '',
         available:Boolean(active.copies.get(member.key)?.copy.isConnected)};
     });
   }
@@ -698,6 +733,10 @@
   }
 
   function applyField(member,kind,field,value) {
+    if (kind === 'section') {
+      member.section = value;
+      return;
+    }
     const target = kind === 'size' ? member : (member.pose ||= {});
     if (value === (kind === 'size' ? 'original' : defaults[field])) delete target[field];
     else target[field] = value;
@@ -712,7 +751,7 @@
     session.saving = true;
     const snapshots=[...session.removed].map(captureRemoval);
     try {
-      const changed = [...view.drafts].filter(([key,draft]) => !session.removed.has(key) && (draft.size.size || draft.pose.size));
+      const changed = [...view.drafts].filter(([key,draft]) => !session.removed.has(key) && (draft.size.size || draft.pose.size || draft.section.size));
       if (changed.length || session.removed.size) {
         const members = await updateMembership(view.key,records => {
           if (active !== view || view.session !== session) throw new Error('A estante em edição mudou.');
@@ -720,8 +759,9 @@
           for (const [key,draft] of changed) {
             const member = records.find(record => isMember(record) && record.key === key);
             if (!member) throw editError('BOOK_REMOVED','Um dos livros editados saiu desta estante.');
-            for (const kind of ['size','pose']) {
-              const fresh = kind === 'size' ? sizeOf(member) : poseOf(member.pose);
+            for (const kind of ['size','pose','section']) {
+              const fresh = kind === 'size' ? sizeOf(member) :
+                kind === 'section' ? {section:sectionOf(member)} : poseOf(member.pose);
               for (const [field,{before:original,value}] of draft[kind]) {
                 if (fresh[field] !== original && fresh[field] !== value)
                   throw editError('APPEARANCE_CONFLICT','Uma das medidas ou posições também mudou em outra aba.');
@@ -798,7 +838,8 @@
     const contents = rows.map(() => []);
     const keys = new Set();
     for (const member of members) {
-      const {key,section} = member;
+      const {key} = member;
+      const section = appearance(member,'section').section;
       const book = books.get(key);
       if (!book || keys.has(key)) continue;
       keys.add(key);
@@ -1196,5 +1237,5 @@
   for (const name of ['aurora:library-data','aurora:shelves-drawn','aurora:online-books-ready','aurora:book-cover-updated','aurora:book-category-changed']) {
     document.addEventListener(name,schedule);
   }
-  window.AuroraEstanteExemplares = {render,layout,openPicker,clear,originFor,listBooks,removeBook,previewRemoval,removalPending,getSize,previewSize,saveSize,cancelSize,defaultPose,getPose,previewPose,cancelPose,savePose,saveAppearance,dragOrigin,dragPose,layerPose,stackTargets,stackPose,unstackPose,beginAppearanceSession,getDraftAppearance,saveAppearanceSession,cancelAppearanceSession};
+  window.AuroraEstanteExemplares = {render,layout,openPicker,clear,originFor,listBooks,removeBook,previewRemoval,removalPending,getSize,previewSize,saveSize,cancelSize,defaultPose,getPose,previewPose,cancelPose,getSection,previewSection,savePose,saveAppearance,dragOrigin,dragPose,layerPose,stackTargets,stackPose,unstackPose,beginAppearanceSession,getDraftAppearance,saveAppearanceSession,cancelAppearanceSession};
 })();
