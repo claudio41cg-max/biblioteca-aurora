@@ -11,7 +11,7 @@ const audioPage=read('ouvir-livro.html');
 assert.match(importer,/MAX_AUDIO_PARTS=300/);
 assert.match(importer,/MAX_AUDIO_BYTES=1024\*1024\*1024/);
 assert.match(importer,/file\.slice\(0,file\.size,mime\)/);
-assert.match(importer,/até 300 arquivos por acréscimo/);
+assert.match(importer,/até 300 partes por acréscimo/);
 assert.match(importer,/Espaço insuficiente no armazenamento do LIBRIA/);
 assert.match(importer,/audioPartsAddedCount/);
 assert.match(importer,/audioPartsSkippedCount/);
