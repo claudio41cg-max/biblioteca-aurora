@@ -36,9 +36,9 @@ assert.match(html,/id="ledLightRange"/);
 assert.match(html,/id="finishButton"/);
 
 assert.match(html,/aurora-nova-estante\.js\?v=32/);
-assert.match(worker,/const CACHE = 'libria-v170'/);
+assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=170'/);
-assert.equal(manifest.start_url,'./index.html?v=170');
+assert.equal(manifest.start_url,'./index.html?v=171');
 assert.ok(pkg.scripts['test:catalogo'].includes('tests/barra-estante-sem-duplicados-v164.test.mjs'));
 new Function(editor);
 console.log('LIBRIA v165: ferramentas inferiores sem duplicação, atalhos superiores preservados e cache atualizado.');
