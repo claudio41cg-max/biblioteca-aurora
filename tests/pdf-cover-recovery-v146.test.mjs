@@ -29,7 +29,7 @@ assert.match(importer,/current\.coverCheckedVersion=current\.format==='pdf'\?55:
 assert.match(importer,/await recoverEdition\(button,book\)/);
 assert.ok(importer.includes('if(window.AuroraShelfViewer?.open)window.AuroraShelfViewer.open(button,book);'));
 assert.match(importer,/if\(changed&&button\.isConnected\)showEdition\(button,book\)/);
-assert.match(index,/aurora-importados\.js\?v=41/);
+assert.match(index,/aurora-importados\.js\?v=42/);
 assert.match(index,/manifest\.webmanifest\?v=171/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=171'/);
