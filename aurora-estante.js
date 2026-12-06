@@ -58,6 +58,7 @@
     }
     return {id:book.id,name,title,author,source,cover,coverSource,
       spine:book.spine||'',spineAspect:book.spineAspect||0,ratio:book.ratio||.72,total:book.total||0,
+      audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,
       category:getCategory(book.category,name),created:Number(book.created)||0,bookmarked:Number.isInteger(progress?.bookmark)};
   }
   function makeSpine(item) {
@@ -85,9 +86,13 @@
     ].find(([pattern])=>pattern.test(normalize(displayTitle+' '+item.title)))?.[1]||'':'';
     const fiftyShadesPilot=['Cinquenta Tons de Cinza','Cinquenta Tons Mais Escuros','Cinquenta Tons de Liberdade'].includes(pilotTitle);
     const pilotScale=fiftyShadesPilot?.92:1;
-    const bookHeight=Math.round((realPDF?160+seed%17:151+seed%24)*pilotScale);
-    const estimatedWidth=Math.round((realPDF?Math.max(28,Math.min(62,27+Number(item.total||0)/27)):37+seed%13)*pilotScale);
-    const naturalWidthBase=item.spineAspect?Math.max(22,Math.min(68,bookHeight*Number(item.spineAspect))):estimatedWidth;
+    const geometry=window.AuroraBookGeometry;
+    const sizeScale=geometry?.coverScale(item)||1;
+    const bookHeight=Math.round((realPDF?160+seed%17:151+seed%24)*pilotScale*sizeScale);
+    const estimatedWidth=Math.round((realPDF
+      ?(geometry?.shelfWidth(item,bookHeight)||Math.max(35,Math.min(58,29+Math.sqrt(Math.max(1,Number(item.total)||180))*.95)))
+      :37+seed%13)*pilotScale);
+    const naturalWidthBase=estimatedWidth;
     const naturalWidth=Math.round(naturalWidthBase*(fiftyShadesPilot && !item.spine ? .85 : 1));
     const format=Math.max(.59,Math.min(.84,Number(item.ratio)||.72));
     button.style.setProperty('--book-width',naturalWidth+'px');
