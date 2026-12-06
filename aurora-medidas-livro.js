@@ -209,9 +209,8 @@
           </div>
           <div class="medidas-rotacao" role="group" aria-label="Rotação do livro">
             <button type="button" data-action="rotate-left" aria-label="Girar 5° para a esquerda" title="Girar 5° para a esquerda"><span aria-hidden="true">↶</span> 5°</button>
-            <button type="button" data-action="rotate-right" aria-label="Girar 5° para a direita" title="Girar 5° para a direita"><span aria-hidden="true">↷</span> 5°</button>
+            <button type="button" data-action="rotate-right" aria-label="Girar 5° para a direita" title="Girar 5° para a direita"><span aria-hidden="true">↷</span> 5° <small class="medidas-angulo"></small></button>
           </div>
-          <small class="medidas-angulo"></small>
         </div>
         <div class="medidas-pares">
           <div role="group" aria-label="Orientação">
@@ -290,7 +289,7 @@
     });
     dialog.querySelector('#medidas-prateleira').addEventListener('change',event => {
       if (!session || session.saving) return;
-      const target = event.target.valueAsNumber;
+      const target = Number(event.target.value);
       if (!api().previewSection(session.key,target)) {
         event.target.value = String(session.section);
         sheet.querySelector('.medidas-status').textContent = 'Retire o livro da pilha antes de movê-lo para outra prateleira.';
