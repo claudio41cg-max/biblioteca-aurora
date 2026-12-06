@@ -248,7 +248,7 @@
     const applySharp=()=> $('reader').classList.toggle('aurora-sharp-text',sharpToggle.checked);
     sharpToggle.addEventListener('change',()=>{localStorage.setItem('aurora-sharp-pdf-v1',sharpToggle.checked?'1':'0');applySharp();});
     applySharp();
-    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.js?v=3.11.174';
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=1',document.baseURI).href;
     let database, catalog = [], selectedId = null, active = null, down = null, rotation = {x:-5,y:-22}, generation = 0;
     const recoveringCovers = new Set();
     const recoveringBacks = new Set();
@@ -436,6 +436,7 @@
       try {
         const record=await dbGet('books',id);
         if(!record?.data || record.editionArtVersion===1)return;
+        await window.LibriaPDFWorkerReady;
         const pdf=await pdfjsLib.getDocument({data:new Uint8Array(record.data.slice(0))}).promise;
         let art;
         try {
@@ -461,6 +462,7 @@
         const record=await dbGet('books',id);
         if(!record?.data || !window.pdfjsLib)throw new Error('Arquivo PDF indisponível');
         if(record.cover && !force){await reloadCatalog();if(selectedId===id)showBook(id);return;}
+        await window.LibriaPDFWorkerReady;
         const task=pdfjsLib.getDocument({data:new Uint8Array(record.data.slice(0))});
         const pdf=await task.promise;
         try {
@@ -548,6 +550,7 @@
       if (!window.pdfjsLib) throw new Error('O leitor PDF não carregou. Confira a conexão com a internet.');
       if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw new Error('Escolha um arquivo PDF.');
       const data = await file.arrayBuffer();
+      await window.LibriaPDFWorkerReady;
       const task = pdfjsLib.getDocument({data:new Uint8Array(data.slice(0))});
       const pdf = await task.promise;
       try {
@@ -974,6 +977,7 @@
         const [book,progress] = await Promise.all([dbGet('books',id),dbGet('progress',id)]);
         if (!book?.data) throw new Error('O PDF não está mais salvo neste navegador.');
         if (session !== active || token !== generation) return;
+        await window.LibriaPDFWorkerReady;
         session.pdf = await pdfjsLib.getDocument({data:new Uint8Array(book.data.slice(0))}).promise;
         if (session !== active || token !== generation) return;
         session.total = session.pdf.numPages;
