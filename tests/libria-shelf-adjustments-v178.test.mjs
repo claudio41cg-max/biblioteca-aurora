@@ -32,5 +32,5 @@ test('ajustes da estante reduzem os livros, permitem trocar de prateleira e gira
 
   assert.match(html,/aurora-estante-exemplares\.css\?v=10/);
   assert.match(html,/aurora-medidas-livro\.css\?v=8/);
-  assert.match(html,/aurora-medidas-livro\.js\?v=7/);
+  assert.match(html,/aurora-medidas-livro\.js\?v=8/);
 });
