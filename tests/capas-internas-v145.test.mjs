@@ -22,10 +22,10 @@ assert.match(palette,/\.libria-shell \.libria-genre-tab/);
 assert.match(palette,/font-weight:750/);
 assert.match(index,/libria-palette\.css\?v=4/);
 assert.match(index,/aurora-pdf-covers\.js\?v=3/);
-assert.match(index,/aurora-pdf-import\.js\?v=14/);
-assert.match(index,/aurora-importados\.js\?v=37/);
+assert.match(index,/aurora-pdf-import\.js\?v=15/);
+assert.match(index,/aurora-importados\.js\?v=38/);
 assert.match(index,/aurora-formatos\.js\?v=17/);
-assert.match(worker,/const CACHE = 'libria-v169'/);
+assert.match(worker,/const CACHE = 'libria-v170'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=169'/);
 
 const canvas={
