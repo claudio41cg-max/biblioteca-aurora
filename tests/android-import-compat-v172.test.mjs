@@ -41,6 +41,27 @@ runInNewContext("new Function('exports','module','define', source)(undefined,und
 assert.ok(actualWorkerContext.pdfjsWorker?.WorkerMessageHandler,'PDF.js UMD must publish WorkerMessageHandler to the global object');
 assert.ok(actualWorkerContext['pdfjs-dist/build/pdf.worker']?.WorkerMessageHandler);
 
+// Executa o helper real com uma resposta HTTP simulada no contexto Android.
+// Isso verifica a sequência completa: fetch do worker, execução UMD e exportação.
+const browserContext = {
+  document: {baseURI:'https://example.test/biblioteca/'},
+  pdfjsLib: {GlobalWorkerOptions:{}},
+  fetch: async url => ({
+    ok:true,
+    status:200,
+    headers:{get:()=> 'application/javascript; charset=utf-8'},
+    text:async()=>pdfWorker
+  }),
+  URL,
+  console
+};
+browserContext.window=browserContext;
+runInNewContext(pdfHelper,browserContext);
+await browserContext.LibriaPDFWorkerReady;
+assert.ok(browserContext.pdfjsWorker?.WorkerMessageHandler);
+assert.equal(browserContext.pdfjsLib.GlobalWorkerOptions.workerSrc,
+  'https://example.test/biblioteca/vendor/pdf.worker.min.js?v=3.11.174&fallback=4');
+
 assert.match(index,/libria-pdf-worker\.js\?v=6/);
 assert.match(index,/aurora-novos-formatos\.js\?v=18/);
 assert.match(index,/aurora-pdf-import\.js\?v=17/);
