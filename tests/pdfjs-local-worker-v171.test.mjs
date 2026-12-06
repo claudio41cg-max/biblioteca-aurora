@@ -13,7 +13,7 @@ const license=read('vendor/PDFJS-LICENSE.md');
 const pdfjs=read('vendor/pdf.min.js');
 const pdfWorker=read('vendor/pdf.worker.min.js');
 
-assert.match(index,/\.\/vendor\/pdf\.min\.js\?v=4\.11\.174/);
+assert.match(index,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
 assert.doesNotMatch(index,/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js/);
 assert.match(index,/libria-pdf-worker\.js\?v=5/);
 assert.ok(index.indexOf('vendor/pdf.min.js')<index.indexOf('libria-pdf-worker.js'));
