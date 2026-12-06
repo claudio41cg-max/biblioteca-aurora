@@ -9,7 +9,10 @@
     if(!db.objectStoreNames.contains('books')) db.createObjectStore('books',{keyPath:'id'});
     if(!db.objectStoreNames.contains('progress')) db.createObjectStore('progress',{keyPath:'id'});
   };
-  request.onerror=()=>console.warn('Não foi possível consultar os PDFs guardados neste aparelho.');
+  request.onerror=()=>{
+    console.warn('Não foi possível consultar os livros guardados neste aparelho.',request.error);
+    document.dispatchEvent(new Event('aurora:library-load-error'));
+  };
   const readerPath=book=>book.format==='epub'?'ler-epub.html':book.format==='audio'?'ouvir-livro.html':'meus-livros.html';
   function showEdition(button,book){
     const fresh=shelf.makeSpine({...book,source:book.format});
@@ -197,6 +200,10 @@
       window.AuroraImportedBooks=imported;
       window.AuroraImportedProgress=progress;
       document.dispatchEvent(new CustomEvent('aurora:library-data',{detail:{books:imported,progress}}));
-    }).catch(error=>console.warn('Não foi possível montar os livros importados:',error));
+    }).catch(error=>{
+      console.warn('Não foi possível montar os livros importados:',error);
+      db.close();
+      document.dispatchEvent(new Event('aurora:library-load-error'));
+    });
   };
 })();
