@@ -67,7 +67,7 @@
         art=await formats.audioMetadata(stored.data,stored.mime?.includes('mp4')?'livro.m4b':stored.name);
       }else{
         if(!window.pdfjsLib||!window.AuroraPDFCovers)return;
-        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js?v=3.11.174';
         const pdf=await pdfjsLib.getDocument({data:new Uint8Array(stored.data.slice(0))}).promise;
         try{
           art=await window.AuroraPDFCovers.edition(pdf);
