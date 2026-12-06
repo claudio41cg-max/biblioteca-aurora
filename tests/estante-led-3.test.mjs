@@ -131,11 +131,11 @@ assert.ok(editorHtml.includes('aurora-estante-cena.css?v=12'));
 assert.ok(editorHtml.includes('aurora-estante-cena.js?v=11'));
 assert.ok(home.includes('aurora-minhas-estantes.js?v=11'));
 assert.ok(home.includes('aurora-estante-cena.js?v=11'));
-assert.ok(worker.includes("const CACHE = 'libria-v167'"));
-assert.ok(worker.includes("const HOME = './index.html?v=167'"));
-assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=167'"));
+assert.ok(worker.includes("const CACHE = 'libria-v168'"));
+assert.ok(worker.includes("const HOME = './index.html?v=168'"));
+assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=168'"));
 assert.ok(worker.includes('editorResponse'));
 assert.ok(worker.includes('[editorResponse,editorURL]'));
-assert.equal(manifest.start_url,'./index.html?v=167');
+assert.equal(manifest.start_url,'./index.html?v=168');
 
 console.log('Estante LED 3 níveis: modelo, três prateleiras iniciais, troca de madeira, salvamento, cena e cache offline verificados.');
