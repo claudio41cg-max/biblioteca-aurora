@@ -313,7 +313,7 @@
         cover:b.cover || '',coverSource:b.coverSource,customCover:!!b.customCover,spine:b.spine||'',
         format:b.format||'pdf',editionArtVersion:b.editionArtVersion||0,spineAspect:Number(b.spineAspect)||0,back:b.back||'',backChecked:!!b.backChecked,
         ratio:Number(b.ratio)||.72,status:b.status||'quero-ler',
-        total:b.total || 0,created:b.created || 0,
+        total:b.total || 0,audioPartsCount:Number(b.audioPartsCount)||b.audioParts?.length||0,created:b.created || 0,
         category:validCategories.includes(window.LibriaGenres?.normalizeId(b.category)||b.category)?(window.LibriaGenres?.normalizeId(b.category)||b.category):guessCategory(b.name),
         page:byId.get(b.id)?.page ?? b.page ?? 0,bookmark:byId.get(b.id)?.bookmark ?? null
       }));
