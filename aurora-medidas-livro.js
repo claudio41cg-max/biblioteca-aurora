@@ -147,11 +147,21 @@
     const {action,field} = button.dataset;
     if (field === 'orientation') {
       closeStackOptions();
-      return preview({...session.pose,orientation:button.value,angle:0},'pose');
+      const changed = preview({...session.pose,orientation:button.value,angle:0},'pose');
+      if (changed && button.value === 'vertical' && session.pose.face === 'cover') {
+        preview({height:'brochura',width:'medio'},'size');
+        sheet.querySelector('.medidas-status').textContent = 'Capa frontal vertical ajustada ao tamanho médio (21,6 cm).';
+      }
+      return changed;
     }
     if (field === 'face') {
       const yaw = session.pose.yaw == null ? null : button.value === 'cover' ? 90 : 0;
-      return preview({...session.pose,face:button.value,yaw},'pose');
+      const changed = preview({...session.pose,face:button.value,yaw},'pose');
+      if (changed && button.value === 'cover' && session.pose.orientation === 'vertical') {
+        preview({height:'brochura',width:'medio'},'size');
+        sheet.querySelector('.medidas-status').textContent = 'Capa frontal vertical ajustada ao tamanho médio (21,6 cm).';
+      }
+      return changed;
     }
     const {scale,angle} = session.pose;
     switch (action) {
