@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const index=read('index.html'),explore=read('explorar-livros.html'),sw=read('sw.js'),pkg=JSON.parse(read('package.json'));
+assert.match(index,/libria-notion-shortcut\.js\?v=1/);
+assert.match(index,/id="libriaNotionMenuLink" data-libria-notion/);
+assert.match(index,/id="libriaNotionImportLink" data-libria-notion/);
+assert.match(explore,/class="notion-catalog-link"[^>]*data-libria-notion/);
+assert.match(explore,/aurora-online\.css\?v=9/);
+assert.doesNotMatch(index+explore+sw,/minha-biblioteca-privada\.html/);
+assert.match(index,/https:\/\/elivroskindle\.shop\/membros\//);
+assert.ok(pkg.scripts['test:catalogo'].includes('tests/libria-main-app-notion-access.test.mjs'));
+console.log('LIBRIA: links Notion e eLivros disponíveis na biblioteca principal sem página verde intermediária.');
