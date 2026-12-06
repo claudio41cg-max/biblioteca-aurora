@@ -47,6 +47,6 @@ test('o caderno pode voltar à página anotada em PDF e EPUB',()=>{
 });
 
 test('o módulo do caderno é incluído no cache offline v143',()=>{
-  assert.match(sw,/libria-v169/);
+  assert.match(sw,/libria-v170/);
   assert.match(sw,/aurora-reader-notes\.js\?v=1/);
 });
