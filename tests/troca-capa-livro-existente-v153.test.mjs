@@ -39,9 +39,9 @@ assert.match(audioImporter,/book\?\.format==='audio'/,'o fluxo próprio de audio
 assert.match(index,/id="audioCoverLinkDialog"/,'o diálogo de audiolivros existente permanece');
 assert.match(index,/aurora-sala-3d\.css\?v=9/);
 assert.match(index,/aurora-sala-3d\.js\?v=42/);
-assert.match(worker,/const CACHE = 'libria-v169'/);
+assert.match(worker,/const CACHE = 'libria-v170'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=169'/);
-assert.equal(manifest.start_url,'./index.html?v=169');
+assert.equal(manifest.start_url,'./index.html?v=170');
 
 new Function(viewer);
 console.log('LIBRIA v154: troca direta de capa PDF/EPUB/audiolivro, prévia, sincronização da estante e preservação do arquivo/progresso verificadas.');
