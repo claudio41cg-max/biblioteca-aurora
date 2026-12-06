@@ -24,7 +24,7 @@ assert.match(index,/libria-palette\.css\?v=4/);
 assert.match(index,/aurora-pdf-covers\.js\?v=4/);
 assert.match(index,/aurora-pdf-import\.js\?v=18/);
 assert.match(index,/aurora-importados\.js\?v=42/);
-assert.match(index,/aurora-formatos\.js\?v=17/);
+assert.match(index,/aurora-formatos\.js\?v=18/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=171'/);
 
