@@ -590,7 +590,7 @@
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
-      return canvas.toDataURL('image/jpeg',.9);
+      return canvas.toDataURL('image/jpeg',.97);
     }
     $('file').addEventListener('change',async event => {
       const file = event.target.files?.[0];
