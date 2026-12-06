@@ -16,6 +16,8 @@ const manifest=JSON.parse(read('manifest.webmanifest'));
 
 assert.match(index,/libria-id\.js\?v=1/);
 assert.ok(index.indexOf('libria-id.js')<index.indexOf('aurora-novos-formatos.js'));
+assert.ok(index.indexOf('vendor/pdf.min.js')<index.indexOf('libria-pdf-worker.js'));
+assert.ok(index.indexOf('libria-pdf-worker.js')<index.indexOf('aurora-pdf-import.js'));
 assert.match(reader,/libria-id\.js\?v=1/);
 assert.doesNotMatch(formats,/crypto\.randomUUID\(\)/);
 assert.doesNotMatch(pdfImport,/crypto\.randomUUID\(\)/);
