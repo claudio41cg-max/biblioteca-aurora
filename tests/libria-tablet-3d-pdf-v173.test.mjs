@@ -13,6 +13,7 @@ assert.match(engine,/from '\.\/vendor\/three\.module\.js\?v=0\.187\.0'/);
 assert.match(engine,/rotation=\{x:-\.12,y:\.66\}/);
 assert.match(engine,/AuroraBookGeometry\?\.webglThickness/);
 assert.match(reader,/AuroraBookGeometry\?\.cssHalfDepth/);
+assert.match(reader,/audioPartsCount:Number\(b\.audioPartsCount\)\|\|b\.audioParts\?\.length\|\|0/);
 assert.match(reader,/innerWidth\*\(tablet\?\.48:\.60\)/);
 assert.match(loader,/aurora-livro-3d\.mjs\?v=27/);
 assert.match(reader,/aurora-livro-3d\.mjs\?v=27/);
