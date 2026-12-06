@@ -10,7 +10,7 @@
   animation:audio-book-float 5.8s ease-in-out infinite;
 }
 .audio-book-3d{
-  --half-depth:24px;--depth:48px;
+  --half-depth:26px;--depth:52px;
   position:relative;width:min(64vw,265px);height:auto;
   aspect-ratio:var(--book-ratio,.72);
   transform-style:preserve-3d;transform:rotateX(-5deg) rotateY(-22deg);
