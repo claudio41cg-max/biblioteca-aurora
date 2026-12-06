@@ -9,15 +9,31 @@
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerURL;
     const isAndroid = /Android/i.test(navigator.userAgent || '');
     if (!isAndroid || window.pdfjsWorker?.WorkerMessageHandler) return true;
+    const getHandler = () =>
+      window.pdfjsWorker?.WorkerMessageHandler ||
+      window['pdfjs-dist/build/pdf.worker']?.WorkerMessageHandler ||
+      globalThis.pdfjsWorker?.WorkerMessageHandler ||
+      null;
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = workerURL;
       script.async = true;
       script.onload = () => {
-        if (window.pdfjsWorker?.WorkerMessageHandler) resolve();
-        else reject(new Error('O mecanismo local de leitura PDF não foi inicializado.'));
+        const handler = getHandler();
+        if (handler) {
+          // PDF.js 3.11.174 procura especificamente globalThis.pdfjsWorker.
+          // Alguns WebViews Android expõem primeiro o nome UMD completo.
+          if (!globalThis.pdfjsWorker) globalThis.pdfjsWorker = {};
+          if (!globalThis.pdfjsWorker.WorkerMessageHandler) {
+            globalThis.pdfjsWorker.WorkerMessageHandler = handler;
+          }
+          resolve();
+        } else {
+          const globals = Object.keys(window).filter(key => /pdfjs|worker/i.test(key)).join(', ') || 'nenhum global PDF/Worker';
+          reject(new Error('O arquivo do Worker carregou, mas não exportou WorkerMessageHandler. Globais encontrados: ' + globals));
+        }
       };
-      script.onerror = () => reject(new Error('Não foi possível carregar o mecanismo local de leitura PDF.'));
+      script.onerror = () => reject(new Error('O navegador bloqueou ou não conseguiu executar o Worker local: ' + script.src));
       (document.head || document.documentElement).appendChild(script);
     });
     return true;
