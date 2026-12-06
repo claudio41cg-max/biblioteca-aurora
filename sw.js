@@ -33,6 +33,7 @@ function localResource(url) {
 // v174: a home aguarda o IndexedDB e mostra apenas o acervo real do aparelho.
 // v175: audiolivros aceitam até 300 partes, armazenam Blobs e mesclam duplicatas idênticas com segurança.
 // Atalho para o portal externo de livros e acesso separado ao catálogo Notion.
+// Link único de instalação: salva o endereço Notion no aparelho antes de instalar o PWA.
 // As verificações de versão do editor foram atualizadas para a nova categoria.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
