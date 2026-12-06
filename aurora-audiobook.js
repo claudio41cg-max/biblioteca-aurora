@@ -173,8 +173,12 @@
         :book.data?[{name:book.name,mime:book.mime||'audio/mpeg',data:book.data}]:[];
       updateAudioBookGeometry();
       if(!parts.length)throw new Error('Os arquivos de áudio deste livro não foram encontrados.');
-      const addedParts=Math.max(0,Number(new URLSearchParams(location.search).get('adicionadas'))||0);
-      if(addedParts)resumeMessage='Importação concluída: '+addedParts+' novas partes. Este audiolivro agora tem '+parts.length+' partes.';
+      const params=new URLSearchParams(location.search);
+      const addedParts=Math.max(0,Number(params.get('adicionadas'))||0);
+      const skippedParts=Math.max(0,Number(params.get('ignoradas'))||0);
+      if(addedParts||skippedParts){
+        resumeMessage=addedParts+' nova(s) parte(s) adicionada(s)'+(skippedParts?' e '+skippedParts+' duplicata(s) idêntica(s) ignorada(s)':'')+'. Este audiolivro agora tem '+parts.length+' partes.';
+      }
       playbackSpeed=Number(localStorage.getItem('aurora-audio-speed'))||1;
       if(Array.from($('speed').options).some(option=>Number(option.value)===playbackSpeed)){
         $('speed').value=String(playbackSpeed);audio.playbackRate=playbackSpeed;

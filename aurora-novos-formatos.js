@@ -165,26 +165,48 @@
     const ext=String(file.name).split('.').pop().toLowerCase();
     return ext==='m4a'||ext==='m4b'?'audio/mp4':'audio/mpeg';
   };
+  const MAX_AUDIO_PARTS=300;
+  const MAX_AUDIO_BYTES=1024*1024*1024;
+  async function checkAudioStorage(incomingBytes,existingBytes=0){
+    if(incomingBytes>MAX_AUDIO_BYTES)
+      throw new Error('O lote ultrapassa 1 GB. Divida o audiolivro em lotes menores para proteger o armazenamento do aparelho.');
+    if(!navigator.storage?.estimate)return;
+    const estimate=await navigator.storage.estimate().catch(()=>null);
+    const quota=Number(estimate?.quota),usage=Number(estimate?.usage||0);
+    if(!Number.isFinite(quota)||quota<=0)return;
+    const available=Math.max(0,quota-usage);
+    // O cadastro é gravado como um único registro. Considera também o tamanho
+    // do livro atual que será regravado ao acrescentar novas partes.
+    const required=Math.ceil(existingBytes+incomingBytes*1.12);
+    if(required>available){
+      throw new Error('Espaço insuficiente no armazenamento do LIBRIA. Esta operação precisa de aproximadamente '+(required/1024/1024).toFixed(0)+' MB livres. Libere espaço ou importe em lotes menores.');
+    }
+  }
   const importAudioFiles=async(files,chosenCategory,titleOverride='')=>{
     const selected=Array.from(files||[]);
     if(!selected.length)return null;
-    if(selected.length>100)throw new Error('Selecione no máximo 100 partes por audiolivro.');
+    if(selected.length>MAX_AUDIO_PARTS)throw new Error('O LIBRIA aceita até 300 partes por audiolivro em uma única importação.');
     const totalBytes=selected.reduce((sum,file)=>sum+Number(file.size||0),0);
-    if(totalBytes>600*1024*1024)throw new Error('O conjunto ultrapassa 600 MB. Divida a importação em um audiolivro por vez.');
+    await checkAudioStorage(totalBytes);
     if(selected.some(file=>!/\.(mp3|m4a|m4b)$/i.test(file.name)))throw new Error('Todos os arquivos precisam ser MP3, M4A ou M4B.');
     const parts=[];
     let details=null;
     for(let index=0;index<selected.length;index++){
       const file=selected[index];
       if(!file.size)throw new Error('O arquivo '+file.name+' está vazio.');
-      report('Lendo parte '+(index+1)+' de '+selected.length+': '+file.name);
-      const data=await file.arrayBuffer();
-      const part={name:file.name,mime:audioMime(file),size:file.size,data};
-      parts.push(part);
-      if(index===0)details=await formats.audioMetadata(data,file.name);
+      report('Preparando parte '+(index+1)+' de '+selected.length+': '+file.name);
+      const mime=audioMime(file);
+      // O Blob é persistido diretamente no IndexedDB. Só a primeira parte é
+      // aberta em memória para ler os metadados; centenas de arquivos não são
+      // convertidos simultaneamente em ArrayBuffers.
+      const data=file.slice(0,file.size,mime);
+      parts.push({name:file.name,mime,size:file.size,data});
+      if(index===0)details=await formats.audioMetadata(await file.arrayBuffer(),file.name);
     }
     const suggested=selected.length>1?formats.audioPartsTitle(selected[0].name):formats.cleanName(selected[0].name);
     const name=String(titleOverride||'').trim()||(selected.length===1?(details.title||suggested):suggested)||details.title||'Audiolivro';
+    if(selected.length>1&&!String(titleOverride||'').trim()&&!name)
+      throw new Error('Informe o nome deste audiolivro antes de importar as partes.');
     const author=details.author||'';
     const duplicateFingerprint=selected.length===1?'':await formats.audioPartsFingerprint(parts);
     const duplicate=selected.length===1
@@ -219,22 +241,36 @@
   const audioPartsDialog=$('audioPartsDialog');
   const audioPartsList=$('audioPartsList');
   let reviewFiles=[];
+  let reviewTargetBooks=new Map();
+  let mergeBooksById=new Map();
   const renderAudioParts=()=>{
     audioPartsList.replaceChildren();
-    reviewFiles.forEach((file,index)=>{
+    const largeBatch=reviewFiles.length>60;
+    const visible=largeBatch?reviewFiles.slice(0,30):reviewFiles;
+    visible.forEach((file,index)=>{
       const row=document.createElement('li');
       const name=document.createElement('span');
       name.className='audio-part-name';name.textContent=file.name;
-      const controls=document.createElement('span');
-      controls.className='audio-part-controls';
-      const up=document.createElement('button');
-      up.type='button';up.textContent='↑';up.dataset.audioMove='up';up.dataset.audioIndex=String(index);
-      up.disabled=index===0;up.setAttribute('aria-label','Mover '+file.name+' para cima');
-      const down=document.createElement('button');
-      down.type='button';down.textContent='↓';down.dataset.audioMove='down';down.dataset.audioIndex=String(index);
-      down.disabled=index===reviewFiles.length-1;down.setAttribute('aria-label','Mover '+file.name+' para baixo');
-      controls.append(up,down);row.append(name,controls);audioPartsList.append(row);
+      row.append(name);
+      if(!largeBatch){
+        const controls=document.createElement('span');
+        controls.className='audio-part-controls';
+        const up=document.createElement('button');
+        up.type='button';up.textContent='↑';up.dataset.audioMove='up';up.dataset.audioIndex=String(index);
+        up.disabled=index===0;up.setAttribute('aria-label','Mover '+file.name+' para cima');
+        const down=document.createElement('button');
+        down.type='button';down.textContent='↓';down.dataset.audioMove='down';down.dataset.audioIndex=String(index);
+        down.disabled=index===reviewFiles.length-1;down.setAttribute('aria-label','Mover '+file.name+' para baixo');
+        controls.append(up,down);row.append(controls);
+      }
+      audioPartsList.append(row);
     });
+    if(largeBatch){
+      const summary=document.createElement('li');
+      summary.className='audio-parts-count';
+      summary.textContent='Ordem numérica automática. Exibindo as 30 primeiras de '+reviewFiles.length+' partes.';
+      audioPartsList.append(summary);
+    }
   };
   audioPartsDialog.addEventListener('click',event=>{
     const button=event.target.closest('[data-audio-move]');
@@ -250,6 +286,7 @@
     const titleLabel=$('audioPartsTitleLabel'),targetLabel=$('audioPartsTargetLabel'),targetSelect=$('audioPartsTarget');
     if(append){
       const books=await loadExistingAudioBooks();
+      reviewTargetBooks=new Map(books.map(book=>[String(book.id),book]));
       if(!books.length){
         report('Cadastre primeiro as partes iniciais do audiolivro. Depois use “Adicionar partes ao audiolivro existente”.');
         return null;
@@ -269,13 +306,20 @@
       if(titleLabel)titleLabel.hidden=false;
       $('audioPartsTitle').hidden=false;
       $('audioPartsTitle').value=formats.audioPartsTitle(reviewFiles[0]?.name||'');
+      $('audioPartsTitle').placeholder='Ex.: Antigo Testamento';
     }
     $('audioPartsCount').textContent=reviewFiles.length+' arquivos selecionados • '+(total/1024/1024).toFixed(1)+' MB. '+(append?'As partes serão acrescentadas ao cadastro escolhido.':'Confirme a ordem antes de importar.');
     $('confirmAudioParts').textContent=append?'Adicionar '+reviewFiles.length+' partes ao audiolivro':'Importar '+reviewFiles.length+' partes como 1 audiolivro';
     renderAudioParts();
     if(!audioPartsDialog?.showModal){
       const accepted=window.confirm((append?'Adicionar ':'Importar ')+reviewFiles.length+' arquivos '+(append?'ao audiolivro escolhido?':'em um único audiolivro? A ordem será numérica pelo nome.'));
-      return accepted?{files:reviewFiles.slice(),title:append?'':$('audioPartsTitle').value.trim(),targetId:append?targetSelect.value:''}:null;
+      const title=append?'':String($('audioPartsTitle').value||'').trim();
+      if(accepted&&!append&&!title){
+        report('Informe o nome do audiolivro, por exemplo “Antigo Testamento”.');
+        return null;
+      }
+      const target=reviewTargetBooks.get(targetSelect.value);
+      return accepted?{files:reviewFiles.slice(),title,targetId:target?.id??targetSelect.value}:null;
     }
     return new Promise(resolve=>{
       let settled=false;
@@ -289,7 +333,16 @@
         resolve(result);
       };
       const cancel=()=>finish(null);
-      const confirm=()=>finish({files:reviewFiles.slice(),title:append?'':$('audioPartsTitle').value.trim(),targetId:append?targetSelect.value:''});
+      const confirm=()=>{
+        const title=append?'':String($('audioPartsTitle').value||'').trim();
+        if(!append&&!title){
+          report('Informe o nome do audiolivro, por exemplo “Antigo Testamento”.');
+          $('audioPartsTitle').focus();
+          return;
+        }
+        const target=reviewTargetBooks.get(targetSelect.value);
+        finish({files:reviewFiles.slice(),title,targetId:append?(target?.id??targetSelect.value):''});
+      };
       $('cancelAudioParts').addEventListener('click',cancel);
       $('confirmAudioParts').addEventListener('click',confirm);
       audioPartsDialog.addEventListener('cancel',cancel);
@@ -330,24 +383,24 @@
   const appendAudioFiles=async(files,targetId)=>{
     const selected=Array.from(files||[]);
     if(!selected.length)return null;
-    if(selected.length>100)throw new Error('Selecione até 100 arquivos por lote. Você poderá acrescentar quantos lotes forem necessários.');
-    const totalBytes=selected.reduce((sum,file)=>sum+Number(file.size||0),0);
-    if(totalBytes>200*1024*1024)throw new Error('Para proteger a memória do celular, cada lote deve ter até 200 MB. Continue com outro lote depois.');
+    if(selected.length>MAX_AUDIO_PARTS)throw new Error('O LIBRIA aceita até 300 partes por acréscimo.');
     if(selected.some(file=>!/\.(mp3|m4a|m4b)$/i.test(file.name)))throw new Error('Todos os arquivos precisam ser MP3, M4A ou M4B.');
     if(selected.some(file=>!file.size))throw new Error('Um dos arquivos selecionados está vazio.');
-    if(navigator.storage?.estimate){
-      const estimate=await navigator.storage.estimate().catch(()=>null);
-      const available=Number(estimate?.quota)-Number(estimate?.usage||0);
-      if(Number.isFinite(available)&&available>0&&totalBytes*1.12>available)
-        throw new Error('O espaço disponível do aplicativo pode ser insuficiente para este lote. Libere espaço no aparelho e tente novamente.');
-    }
+    const totalBytes=selected.reduce((sum,file)=>sum+Number(file.size||0),0);
+    const target=await formats.readRecord('books',targetId);
+    if(!target||target.format!=='audio')throw new Error('O audiolivro escolhido não foi encontrado. Selecione novamente o cadastro de destino.');
+    const existingParts=Array.isArray(target.audioParts)&&target.audioParts.length
+      ?target.audioParts.filter(part=>part?.data)
+      :target.data?[{data:target.data,size:target.data.size||target.data.byteLength||0}]:[];
+    const existingBytes=existingParts.reduce((sum,part)=>sum+formats.audioPartBytes(part),0);
+    await checkAudioStorage(totalBytes,existingBytes);
     const parts=[];
     for(let index=0;index<selected.length;index++){
-      const file=selected[index];
+      const file=selected[index],mime=audioMime(file);
       report('Preparando parte '+(index+1)+' de '+selected.length+': '+file.name);
-      parts.push({name:file.name,mime:audioMime(file),size:file.size,data:await file.arrayBuffer()});
+      parts.push({name:file.name,mime,size:file.size,data:file.slice(0,file.size,mime)});
     }
-    report('Acrescentando '+parts.length+' parte(s) ao audiolivro existente…');
+    report('Acrescentando '+parts.length+' parte(s) ao audiolivro “'+target.name+'”…');
     return formats.appendAudioParts(targetId,parts);
   };
 
@@ -358,19 +411,22 @@
       const review=await reviewAudioParts(files,{append:true});
       if(!review)return;
       trigger.disabled=true;
+      const targetBefore=await formats.readRecord('books',review.targetId);
+      if(!targetBefore||targetBefore.format!=='audio')throw new Error('O audiolivro de destino não está mais disponível.');
       const book=await appendAudioFiles(review.files,review.targetId);
       if(!book)return;
-      const persisted=await formats.readRecord('books',book.id);
+      const persisted=await formats.readRecord('books',targetBefore.id);
       const persistedCount=Array.isArray(persisted?.audioParts)
         ?persisted.audioParts.filter(part=>part?.data).length
         :(persisted?.data?1:0);
-      if(!persisted||persistedCount!==book.audioPartsCount){
-        throw new Error('A gravação não foi confirmada. O audiolivro original foi preservado; tente novamente com um lote menor.');
+      if(!persisted||String(persisted.id)!==String(targetBefore.id)||persisted.name!==targetBefore.name||persistedCount!==book.audioPartsCount){
+        throw new Error('A confirmação do cadastro não corresponde ao audiolivro escolhido. O original foi preservado; selecione o destino novamente.');
       }
+      const added=Number(book.audioPartsAddedCount)||0,skipped=Number(book.audioPartsSkippedCount)||0;
       clearSelectedCover();
-      report('Lote confirmado. “'+persisted.name+'” agora tem '+persistedCount+' parte(s) em um único cadastro.');
+      report('“'+persisted.name+'”: '+added+' parte(s) adicionada(s), '+skipped+' duplicata(s) idêntica(s) ignorada(s). Total: '+persistedCount+' partes no mesmo livro.');
       window.LibriaCatalogo?.rememberPosition?.();
-      location.href='./ouvir-livro.html?livro='+encodeURIComponent(persisted.id)+'&adicionadas='+encodeURIComponent(review.files.length);
+      location.href='./ouvir-livro.html?livro='+encodeURIComponent(persisted.id)+'&adicionadas='+encodeURIComponent(added)+'&ignoradas='+encodeURIComponent(skipped);
     }catch(error){report('Não foi possível acrescentar as partes: '+(error?.message||String(error)));}
     finally{input.value='';trigger.disabled=false;}
   });
@@ -378,6 +434,7 @@
   const mergeDialog=$('audioMergeDialog'),mergeTarget=$('audioMergeTarget'),mergeSource=$('audioMergeSource');
   const fillMergeChoices=books=>{
     books=[...books].sort((a,b)=>(Number(a.created)||0)-(Number(b.created)||0));
+    mergeBooksById=new Map(books.map(book=>[String(book.id),book]));
     for(const select of [mergeTarget,mergeSource]){
       select.replaceChildren();
       for(const book of books){
@@ -399,18 +456,21 @@
   });
   $('audioMergeCancel')?.addEventListener('click',()=>mergeDialog?.close());
   $('audioMergeConfirm')?.addEventListener('click',async()=>{
-    const targetId=mergeTarget.value,sourceId=mergeSource.value;
+    const targetId=mergeBooksById.get(mergeTarget.value)?.id??mergeTarget.value;
+    const sourceId=mergeBooksById.get(mergeSource.value)?.id??mergeSource.value;
     if(!targetId||!sourceId||targetId===sourceId){report('Escolha dois audiolivros diferentes.');return;}
-    const target=mergeTarget.selectedOptions[0]?.textContent||'audiolivro principal';
-    const source=mergeSource.selectedOptions[0]?.textContent||'outro audiolivro';
-    if(!window.confirm('Unir as partes de “'+source+'” em “'+target+'”? O cadastro de origem será removido; nenhuma faixa será apagada se a união for concluída.'))return;
+    const target=mergeBooksById.get(String(targetId));
+    const source=mergeBooksById.get(String(sourceId));
+    if(!target||!source||String(targetId)===String(sourceId)){report('Escolha dois audiolivros diferentes.');return;}
+    if(!window.confirm('Unir as partes de “'+source.name+'” em “'+target.name+'”? Partes com mesmo nome e mesmo conteúdo serão ignoradas. Se houver capítulos com mesmo nome, mas conteúdo diferente, a união será cancelada sem apagar nenhum dos livros. O cadastro de origem será removido somente se a união for concluída.'))return;
     $('audioMergeConfirm').disabled=true;
     try{
       const book=await formats.mergeAudioBooks(targetId,sourceId);
       mergeDialog.close();
-      report('Audiolivros unidos. “'+book.name+'” agora tem '+book.audioPartsCount+' parte(s) em um único cadastro.');
+      const added=Number(book.audioPartsAddedCount)||0,skipped=Number(book.audioPartsSkippedCount)||0;
+      report('Audiolivros unidos em “'+book.name+'”: '+added+' parte(s) incorporada(s), '+skipped+' duplicata(s) idêntica(s) ignorada(s). Total: '+book.audioPartsCount+' partes.');
       window.LibriaCatalogo?.rememberPosition?.();
-      location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
+      location.href='./ouvir-livro.html?livro='+encodeURIComponent(book.id)+'&adicionadas='+encodeURIComponent(added)+'&ignoradas='+encodeURIComponent(skipped);
     }catch(error){report('Não foi possível unir os audiolivros: '+(error?.message||String(error)));}
     finally{$('audioMergeConfirm').disabled=false;}
   });

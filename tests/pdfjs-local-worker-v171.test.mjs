@@ -18,7 +18,7 @@ assert.match(index,/\.\/vendor\/pdf\.min\.js\?v=3\.11\.174/);
 assert.doesNotMatch(index,/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js/);
 assert.match(index,/libria-id\.js\?v=1/);
 assert.match(index,/libria-pdf-worker\.js\?v=7/);
-assert.match(index,/aurora-novos-formatos\.js\?v=18/);
+assert.match(index,/aurora-novos-formatos\.js\?v=19/);
 assert.match(index,/aurora-pdf-import\.js\?v=18/);
 assert.match(index,/aurora-importados\.js\?v=42/);
 assert.ok(index.indexOf('vendor/pdf.min.js')<index.indexOf('libria-pdf-worker.js'));
