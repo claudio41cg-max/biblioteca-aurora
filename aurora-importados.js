@@ -68,7 +68,7 @@
       }else{
         if(!window.pdfjsLib||!window.AuroraPDFCovers)return;
         await window.LibriaPDFWorkerReady;
-        pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=3',document.baseURI).href;
+        pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=4',document.baseURI).href;
         const pdf=await pdfjsLib.getDocument({data:new Uint8Array(stored.data.slice(0))}).promise;
         try{
           art=await window.AuroraPDFCovers.edition(pdf);
