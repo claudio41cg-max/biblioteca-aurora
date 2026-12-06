@@ -48,7 +48,7 @@ assert.match(themeTray,/className='tool-button theme-back-button'/);
 assert.match(themeTray,/aria-label','Voltar aos temas'/);
 assert.ok(!editor.includes("picker.innerHTML='<span>Colocar na prateleira</span>'"));
 assert.match(html,/aurora-nova-estante\.js\?v=32/);
-assert.match(html,/aurora-nova-estante\.css\?v=19/);
+assert.match(html,/aurora-nova-estante\.css\?v=20/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=171'/);
 for(const asset of ['natal-arvore.png','natal-papai-noel.png','natal-rena.png','natal-boneco-de-neve.png','natal-presentes.png','natal-lanterna.png'])assert.ok(worker.includes(asset),'Enfeite ausente do cache offline: '+asset);
