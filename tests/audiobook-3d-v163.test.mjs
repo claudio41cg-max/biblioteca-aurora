@@ -30,6 +30,8 @@ assert.match(css,/prefers-reduced-motion/);
 assert.match(player,/audioCover\.naturalWidth\/audioCover\.naturalHeight/);
 assert.match(player,/--book-ratio/);
 assert.match(player,/--half-depth/);
+assert.match(player,/AuroraBookGeometry\?\.cssHalfDepth/);
+assert.match(html,/libria-book-geometry\.js\?v=1/);
 assert.match(player,/book\.back/);
 assert.match(player,/book\.spine/);
 assert.match(player,/audioPlaceholderTitle/);
@@ -47,8 +49,8 @@ assert.match(player,/audio\.currentTime-15/);
 
 // A seleção continua abrindo o mesmo leitor de audiolivro, agora com cache novo.
 assert.match(showcase,/ouvir-livro\.html\?livro=.*&v=2/);
-assert.match(html,/aurora-audiobook-3d\.css\?v=1/);
-assert.match(html,/aurora-audiobook\.js\?v=6/);
+assert.match(html,/aurora-audiobook-3d\.css\?v=2/);
+assert.match(html,/aurora-audiobook\.js\?v=7/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=171'/);
 assert.equal(manifest.start_url,'./index.html?v=171');
