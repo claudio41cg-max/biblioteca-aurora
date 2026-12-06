@@ -20,6 +20,8 @@ assert.match(reader,/session\.physicalBook=true/);
 assert.doesNotMatch(reader,/if\(innerWidth>=670\|\|!session\.physicalBook\)return/);
 assert.match(readerCss,/@media\(min-width:670px\)/);
 assert.match(readerCss,/aurora-reader-volume__cover/);
+assert.match(readerCss,/orientation:landscape/);
+assert.match(readerCss,/left:50%;width:36px/);
 assert.match(covers,/renderImage\(pdf,1,2400\)/);
 assert.match(covers,/toDataURL\('image\/jpeg',\.97\)/);
 assert.match(imported,/coverCheckedVersion!==55/);
