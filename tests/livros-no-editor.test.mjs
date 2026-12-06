@@ -136,6 +136,27 @@ test('um livro pode ser movido entre as três prateleiras sem perder sua aparên
   assert.deepEqual(await stored(),expected);
 });
 
+test('a transferência visual retira o livro da prateleira de origem mesmo quando ele não é o último',browserOnly,async t=>{
+  const members=[
+    {key:importedKey,section:1},
+    {key:'demo:Dom Casmurro',section:1},
+    {key:'demo:Senhora',section:1}
+  ];
+  const {page,sections}=await openEditor(t,{},members,3);
+  const dialog=page.getByRole('dialog');
+  const destination=dialog.getByLabel('Mover para prateleira');
+  const book=()=>page.locator('#shelfScene [data-personal-book-key="arquivo:epub-1"]');
+
+  await book().press('Enter');
+  await destination.selectOption('2');
+  await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').waitFor();
+  assert.equal(await sections.nth(1).locator('[data-personal-book-key="arquivo:epub-1"]').count(),0);
+  assert.equal(await sections.nth(1).locator('[data-personal-book-key="demo:Senhora"]').count(),1,
+    'os outros livros da prateleira de origem permanecem no lugar');
+  assert.equal(await sections.nth(2).locator('[data-personal-book-key="arquivo:epub-1"]').count(),1);
+  await dialog.getByRole('button',{name:'Fechar sem salvar'}).click();
+});
+
 test('um livro pode ser transferido entre as três prateleiras sem perder medidas ou posição',browserOnly,async t=>{
   const original={...initialMembers[0],height:'brochura',width:'medio',pose:{angle:5,scale:1.1,x:.3,y:.2}};
   const members=[original,initialMembers[1]];
