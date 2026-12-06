@@ -32,7 +32,7 @@ assert.match(player,/formats\.saveRecord\('progress'/);
 assert.match(reader,/id="audioPart"/);
 assert.match(reader,/aurora-audiobook\.js\?v=5/);
 assert.ok(shelf.includes('ouvir-livro.html?livro=')&&shelf.includes('&v=2'));
-assert.match(worker,/const CACHE = 'libria-v167'/);
+assert.match(worker,/const CACHE = 'libria-v168'/);
 assert.match(worker,/assets\/customizador\/ampulheta-celestial\.png/);
 assert.match(css,/\.audio-parts-dialog/);
 new Function(importer);
