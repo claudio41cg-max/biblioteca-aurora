@@ -41,7 +41,7 @@ assert.match(helper,/window\.module/);
 assert.match(helper,/UMD: ' \+ umd/);
 assert.match(helper,/fetch\(workerURL, \{cache:'no-store', credentials:'same-origin'\}\)/);
 assert.match(helper,/response\.ok/);
-assert.match(helper,/new Blob\(\[source\], \{type:'text\/javascript'\}\)/);
+assert.match(helper,/new Blob\(\[isolatedUMD\], \{type:'text\/javascript'\}\)/);
 assert.match(helper,/URL\.createObjectURL\(blob\)/);
 assert.match(helper,/script\.src = blobURL/);
 assert.match(helper,/HTTP ' \+ response\.status/);
