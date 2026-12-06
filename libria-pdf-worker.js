@@ -1,5 +1,5 @@
 /* LIBRIA-BOOK — preparação do PDF.js para Android/PWA.
-   O bundle local é carregado como script clássico: sem eval/new Function.
+   O bundle local é carregado como script clássico, sem execução dinâmica de código.
    Assim, o WorkerMessageHandler fica disponível para o fallback oficial do PDF.js
    mesmo em WebViews que bloqueiam execução dinâmica de código. */
 (() => {
