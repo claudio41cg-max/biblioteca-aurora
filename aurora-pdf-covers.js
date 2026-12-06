@@ -25,16 +25,16 @@
     const lastSize = last.getViewport({scale:1});
     const ratioDifference=Math.abs(firstSize.width/firstSize.height-lastSize.width/lastSize.height);
     if (ratioDifference > .12) return '';
-    return renderImage(pdf,pdf.numPages,1400);
+    return renderImage(pdf,pdf.numPages,1800);
   }
   async function renderImage(pdf,number,width){
     const page=await pdf.getPage(number);
     const size=page.getViewport({scale:1});
-    const viewport=page.getViewport({scale:Math.min(width/size.width,2400/size.height)});
+    const viewport=page.getViewport({scale:Math.min(width/size.width,3200/size.height)});
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
     await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
-    return canvas.toDataURL('image/jpeg',.95);
+    return canvas.toDataURL('image/jpeg',.97);
   }
 
   async function edition(pdf){
@@ -57,7 +57,7 @@
     for(const [i,label] of labels.entries()){
       const kind=art.face(label);
       if(kind&&!faces[kind]){
-        const src=await renderImage(pdf,i+1,kind==='wrap'?3400:1600);
+        const src=await renderImage(pdf,i+1,kind==='wrap'?3600:2400);
         if(kind==='spine')Object.assign(faces,await art.spineArt(src));
         else faces[kind]=src;
       }
@@ -82,7 +82,7 @@
         for(const n of [1,pdf.numPages]){
           const outer=(await pdf.getPage(n)).getViewport({scale:1});
           if(Math.abs(outer.height/inner.height-1)>.015||!art.spineFraction(outer.width/outer.height,ratio))continue;
-          spread=await renderImage(pdf,n,3400);break;
+          spread=await renderImage(pdf,n,3600);break;
         }
       }
       if(spread){
@@ -109,7 +109,7 @@
       if(!(await first.getOperatorList()).fnArray.some(op=>graphics.includes(op)))
         return {cover:window.AuroraFormats.createDigitalCover(title,author,'pdf'),coverSource:'generated'};
     }
-    return {cover:await renderImage(pdf,1,1400),coverSource:'original'};
+    return {cover:await renderImage(pdf,1,2400),coverSource:'original'};
   }
 
   async function readEdition(pdf){
