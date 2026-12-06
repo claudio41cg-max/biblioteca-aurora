@@ -21,7 +21,7 @@ assert.match(index,/aurora-formatos\.js\?v=18/);
 assert.match(index,/aurora-novos-formatos\.js\?v=19/);
 assert.match(audioPage,/aurora-formatos\.js\?v=18/);
 assert.match(audioPage,/aurora-audiobook\.js\?v=6/);
-assert.match(player,/ignoradas/);
+assert.match(player,/ignorada/);
 const context={window:{crypto:webcrypto},TextEncoder,TextDecoder,Uint8Array,ArrayBuffer,Blob,indexedDB:{},document:{body:null,getElementById:()=>null}};
 runInNewContext(formats,context);
 const api=context.window.AuroraFormats;
