@@ -269,3 +269,15 @@ body.online-reader-page{height:100dvh;min-height:0;display:flex;flex-direction:c
   .private-notion-page .reader-nav .back-link{transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
   .private-notion-page .private-notion-open:active{transform:translateY(1px)}
 }
+
+
+/* Acesso Notion no explorador público, harmonizado com o LIBRIA creme e dourado. */
+.notion-catalog-link{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  flex-wrap:wrap;margin:0 auto 18px;padding:13px 16px;
+  text-decoration:none;text-align:center;border:1px solid #b88b50;
+  background:linear-gradient(135deg,#f6eddd,#e6d1ad);
+  border-radius:13px;color:#5c4028;font-weight:750;
+  box-shadow:0 7px 18px rgba(75,51,29,.12);
+}
+.notion-catalog-link:hover{background:linear-gradient(135deg,#fbf4e8,#e8d3ae)}
