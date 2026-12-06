@@ -50,8 +50,9 @@
       script.onload = () => {
         const handler = getHandler();
         if (!handler) {
-          const globals = Object.keys(window).filter(key => /pdfjs|worker|module|exports/i.test(key)).join(', ') || 'nenhum global PDF/Worker';\n          const umd = 'exports=' + typeof window.exports + ', module=' + typeof window.module + ', define=' + typeof window.define;
-          finish(new Error('O JavaScript correto foi recebido (HTTP ' + response.status + ', ' + contentType + '), mas o Android não publicou WorkerMessageHandler. Globais: ' + globals));
+          const globals = Object.keys(window).filter(key => /pdfjs|worker|module|exports/i.test(key)).join(', ') || 'nenhum global PDF/Worker';
+          const umd = 'exports=' + typeof window.exports + ', module=' + typeof window.module + ', define=' + typeof window.define;
+          finish(new Error('O JavaScript correto foi recebido (HTTP ' + response.status + ', ' + contentType + '), mas o Android não publicou WorkerMessageHandler. Globais: ' + globals + '. UMD: ' + umd));
           return;
         }
         if (!globalThis.pdfjsWorker) globalThis.pdfjsWorker = {};
