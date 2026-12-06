@@ -519,7 +519,7 @@
     const filtered=await filterDuplicateAudioParts(storedAudioParts(snapshot),additions);
     const skippedCount=filtered.skipped.length;
     if(!filtered.parts.length){
-      return {...snapshot,audioPartsAddedCount:0,audioPartsSkippedCount:skippedCount};
+      return {...snapshot,audioPartsCount:storedAudioParts(snapshot).length,audioPartsAddedCount:0,audioPartsSkippedCount:skippedCount};
     }
     const updated=await database().then(db=>new Promise((resolve,reject)=>{
       const tx=db.transaction('books','readwrite'),store=tx.objectStore('books'),request=store.get(id);
