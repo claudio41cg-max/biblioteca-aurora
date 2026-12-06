@@ -287,6 +287,8 @@ test('o catálogo inicial agrupa livros por gênero, filtra e navega para as est
   window.scrollTo=()=>{};
   runInNewContext(catalog,{document:doc,window,location,history,URL,URLSearchParams,requestAnimationFrame:fn=>{fn();return 1;},console});
   assert.equal(ids.libriaCatalogHome.hidden,false);
+  assert.equal(ids.libriaHomeBooks.children[0].textContent,'Carregando seus livros salvos…');
+  doc.fire('aurora:library-data');
   assert.equal(ids.libriaCatalogTotal.textContent,'67 livros');
   assert.equal(ids.libriaHomeBooks.children.length,2);
   const romanceSection=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='romance');
