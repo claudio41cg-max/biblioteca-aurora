@@ -15,7 +15,9 @@
     const imageRatio=audioCover?.naturalWidth&&audioCover?.naturalHeight
       ?audioCover.naturalWidth/audioCover.naturalHeight:0;
     const ratio=clamp(imageRatio||Number(book?.ratio)||.72,.59,.84);
-    const halfDepth=clamp(18+Math.sqrt(Math.max(1,parts.length||book?.audioParts?.length||1))*2.1,20,34);
+    const halfDepth=window.AuroraBookGeometry?.cssHalfDepth({
+      format:'audio',audioPartsCount:parts.length||book?.audioPartsCount||book?.audioParts?.length||1
+    })??clamp(22+Math.sqrt(Math.max(1,parts.length||1))*.95,24,39);
     audioBook.style.setProperty('--book-ratio',String(ratio));
     audioBook.style.setProperty('--half-depth',halfDepth+'px');
     audioBook.style.setProperty('--depth',(halfDepth*2)+'px');
