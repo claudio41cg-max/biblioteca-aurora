@@ -77,12 +77,11 @@
           // Capas personalizadas nunca entram nesta recuperação.
           if(!art.cover){
             const front=await window.AuroraPDFCovers.front(pdf,book.title||book.name,book.author);
-            if(front.coverSource==='original')Object.assign(art,front);
+            if(front.coverSource==='original'||!stored.cover||stored.coverSource==='generated'||!stored.coverSource)
+              Object.assign(art,front);
           }
           if(!stored.back&&!stored.backChecked&&!art.back)
             art.back=await window.AuroraPDFCovers.extractBack(pdf,window.AuroraPDFCovers.renderImage);
-          if(!art.cover&&(!stored.cover||stored.coverSource==='generated'||!stored.coverSource))
-            Object.assign(art,await window.AuroraPDFCovers.front(pdf,book.title||book.name,book.author));
         }finally{await pdf.destroy();}
       }
       if(art.cover&&!art.ratio){
