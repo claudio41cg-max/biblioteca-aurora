@@ -532,7 +532,7 @@
       const h = copy.offsetHeight;
       const yaw = displayedYaw(pose), horizontal = pose.orientation === 'horizontal';
       if (yaw != null && window.AuroraVolumeEstante) {
-        const widths = {fino:24,medio:38,grande:53};
+        const widths = {fino:18,medio:28,grande:40};
         const spineWidth = widths[copy.dataset.shelfWidth] || parseFloat(copy.style.getPropertyValue('--book-width')) || 42;
         const coverWidth = h*coverRatio(copy);
         copy.style.setProperty('--pose-volume-width',window.AuroraVolumeEstante.project(h,coverWidth,spineWidth,yaw,horizontal)+'px');
