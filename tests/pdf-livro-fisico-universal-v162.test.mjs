@@ -44,8 +44,8 @@ for(const selector of [
 ])assert.ok(readerCss.includes(selector),'Acabamento físico ausente: '+selector);
 
 // Cache PWA e folhas de estilo versionados para que o celular receba o leitor novo.
-assert.equal(manifest.start_url,'./index.html?v=168');
-assert.match(worker,/const CACHE = 'libria-v168'/);
+assert.equal(manifest.start_url,'./index.html?v=169');
+assert.match(worker,/const CACHE = 'libria-v169'/);
 assert.match(reader,/aurora-reader\.css\?v=14/);
-assert.match(reader,/manifest\.webmanifest\?v=168/);
+assert.match(reader,/manifest\.webmanifest\?v=169/);
 console.log('LIBRIA v165: leitor físico universal, primeira página preservada e cabeçalho alinhado verificados.');
