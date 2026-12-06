@@ -464,7 +464,7 @@
       tx.onerror=()=>{db.close();reject(tx.error||new Error('Não foi possível restaurar as categorias anteriores.'));};
     }));
   }
-  const audioPartNameKey=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase();
+  const audioPartNameKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
   const audioPartBytes=part=>Number(part?.size)||Number(part?.data?.size)||Number(part?.data?.byteLength)||0;
   function storedAudioParts(book){
     if(Array.isArray(book?.audioParts)&&book.audioParts.length)return book.audioParts.filter(part=>part?.data);
