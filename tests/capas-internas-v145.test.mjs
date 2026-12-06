@@ -23,7 +23,7 @@ assert.match(palette,/font-weight:750/);
 assert.match(index,/libria-palette\.css\?v=4/);
 assert.match(index,/aurora-pdf-covers\.js\?v=3/);
 assert.match(index,/aurora-pdf-import\.js\?v=13/);
-assert.match(index,/aurora-importados\.js\?v=35/);
+assert.match(index,/aurora-importados\.js\?v=36/);
 assert.match(index,/aurora-formatos\.js\?v=17/);
 assert.match(worker,/const CACHE = 'libria-v168'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=168'/);
