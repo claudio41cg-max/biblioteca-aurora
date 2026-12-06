@@ -131,3 +131,141 @@ body.online-reader-page{height:100dvh;min-height:0;display:flex;flex-direction:c
 .online-reader-page .online-credits{max-width:930px;margin:12px auto 0;padding:9px 0;font-size:11px}
 .online-reader-page .reader-small{margin:9px auto;font-size:11px}
 @media(max-width:650px){.online-reader-page .reader-top{gap:6px;min-height:53px;padding:5px 7px}.online-reader-page .reader-nav .back-link{font-size:11px;padding:6px 5px;min-height:31px}.online-reader-page .reader-top .intro{display:none}.online-reader-page .online-reading-area{padding:4px 5px 9px}.online-reader-page #wikiReader:not([hidden]){height:calc(100dvh - 82px)}.online-reader-page .online-pages{grid-template-columns:1fr}.online-reader-page .online-paper{min-height:0;padding:clamp(19px,5vw,30px)}.online-reader-page .online-paper+.online-paper{display:none}.online-reader-page .online-settings-content{width:100%}.online-reader-page .online-page-controls button{font-size:12px;padding:6px 8px}}
+
+
+/* LIBRIA BOOK — biblioteca particular: paleta creme, madeira e dourado.
+   O verde fica restrito a pequenos acentos; não domina mais a página. */
+.private-notion-page{
+  color-scheme:light;
+  --private-ink:#402b1e;
+  --private-brown:#60432d;
+  --private-gold:#bd9053;
+  --private-gold-light:#dfbd85;
+  --private-cream:#f7f0e4;
+  --private-paper:#efe2cd;
+  --private-sage:#718274;
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(255,250,240,.98) 0%,rgba(247,239,225,.88) 34%,transparent 67%),
+    radial-gradient(ellipse at 100% 72%,rgba(189,144,83,.12),transparent 42%),
+    linear-gradient(180deg,#f5ecdd 0%,#eee0ca 54%,#e4d0b1 100%);
+  color:var(--private-ink);
+}
+.private-notion-page .explore-header,
+.private-notion-page .private-notion-main{position:relative}
+.private-notion-page .reader-nav .back-link{
+  border-color:rgba(150,111,64,.55);
+  background:linear-gradient(155deg,#fbf6ec,#eadcc5);
+  color:var(--private-brown);
+  box-shadow:0 4px 13px rgba(78,52,31,.08);
+}
+.private-notion-page .reader-nav .back-link:hover{
+  background:linear-gradient(155deg,#f6ead6,#e6d2b1);
+}
+.private-notion-page .eyebrow{
+  color:#9c7545;
+  letter-spacing:.34em;
+  font-weight:650;
+}
+.private-notion-page .explore-header h1{
+  color:#49301f;
+  text-shadow:0 2px 10px rgba(111,79,43,.10);
+}
+.private-notion-page .explore-header h1 em{
+  color:#b98749;
+}
+.private-notion-page .intro{
+  color:#695744;
+}
+.private-notion-page .search-status{
+  color:#65503c;
+}
+.private-notion-page .private-notion-configuration{
+  background:linear-gradient(145deg,rgba(251,247,238,.98),rgba(237,224,202,.97));
+  border:1px solid rgba(174,132,76,.58);
+  border-radius:17px;
+  box-shadow:0 9px 24px rgba(79,55,33,.09),inset 0 1px rgba(255,255,255,.85);
+}
+.private-notion-page .private-notion-configuration summary{
+  color:#604329;
+}
+.private-notion-page .private-notion-form label{
+  color:#70583f;
+  font-weight:650;
+}
+.private-notion-page .private-notion-form input{
+  background:#fffaf1;
+  border:1px solid #c7aa7c;
+  color:#3f2b1e;
+  border-radius:11px;
+  box-shadow:inset 0 1px 3px rgba(69,47,27,.06);
+}
+.private-notion-page .private-notion-form input::placeholder{color:#9b8972}
+.private-notion-page .private-notion-form button,
+.private-notion-page .private-notion-footer button,
+.private-notion-page .private-notion-toolbar button{
+  border:1px solid #ad8047;
+  background:linear-gradient(155deg,#d8b77f,#bd9053);
+  color:#382719;
+  border-radius:11px;
+  box-shadow:0 5px 13px rgba(90,62,34,.13);
+}
+.private-notion-page .reader-small{
+  color:#78654f;
+}
+.private-notion-page .private-notion-reader{
+  background:linear-gradient(145deg,rgba(250,245,235,.98),rgba(235,222,201,.98));
+  border:1px solid rgba(169,127,70,.62);
+  border-radius:18px;
+  box-shadow:0 12px 30px rgba(75,52,31,.12),inset 0 1px rgba(255,255,255,.8);
+}
+.private-notion-page .private-notion-toolbar{
+  color:#634b34;
+}
+.private-notion-page .private-notion-access{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(222,190,139,.22),transparent 62%),
+    linear-gradient(145deg,#f8f0e3,#eaddc7);
+  border:1px solid rgba(179,139,83,.58);
+  color:#55412e;
+  border-radius:15px;
+  box-shadow:inset 0 1px rgba(255,255,255,.75);
+}
+.private-notion-page .private-notion-open{
+  background:linear-gradient(155deg,#d9b779 0%,#c39454 58%,#b48245 100%);
+  color:#382719;
+  border:1px solid rgba(145,102,51,.55);
+  border-radius:12px;
+  box-shadow:0 7px 17px rgba(91,62,33,.17),inset 0 1px rgba(255,255,255,.35);
+}
+.private-notion-page .private-notion-open:hover{
+  background:linear-gradient(155deg,#e2c58f,#c99a5b);
+}
+.private-notion-page .private-notion-note{
+  color:#76634e;
+}
+.private-notion-page .private-notion-footer button{
+  background:linear-gradient(155deg,#e9dfcf,#d8c7ac);
+  color:#604b35;
+  border-color:rgba(145,111,70,.55);
+  box-shadow:none;
+}
+.private-notion-page a:focus-visible,
+.private-notion-page button:focus-visible,
+.private-notion-page input:focus-visible{
+  outline:2px solid #b8894d;
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  .private-notion-page .explore-header{padding-top:18px}
+  .private-notion-page .reader-nav .back-link{background:rgba(250,245,235,.92)}
+  .private-notion-page .private-notion-main{padding-top:10px}
+  .private-notion-page .private-notion-access{padding:19px 15px}
+  .private-notion-page .private-notion-open{width:100%;padding:13px 12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .private-notion-page .private-notion-open,
+  .private-notion-page .private-notion-form button,
+  .private-notion-page .private-notion-footer button,
+  .private-notion-page .reader-nav .back-link{transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+  .private-notion-page .private-notion-open:active{transform:translateY(1px)}
+}
