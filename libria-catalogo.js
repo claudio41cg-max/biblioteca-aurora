@@ -155,16 +155,6 @@
       books.append(loading);
       return;
     }
-    if(libraryLoadFailed){
-      count.textContent='';
-      books.replaceChildren();
-      const error=document.createElement('p');
-      error.className='libria-catalog-empty';
-      error.setAttribute('role','status');
-      error.textContent='Não foi possível carregar os livros deste aparelho. Feche e abra o LIBRIA novamente.';
-      books.append(error);
-      return;
-    }
     // O total geral acompanha o primeiro gênero, sem disputar espaço com o título do catálogo.
     if(count&&headingRow&&count.parentElement!==headingRow)headingRow.append(count);
     renderTabs();
@@ -195,7 +185,11 @@
     hydrateVisibleSections(sections);
     if(!total){
       const empty=document.createElement('p');empty.className='libria-catalog-empty';
-      empty.textContent=search.value.trim()||formatFilter?.value?'Nenhum livro corresponde à pesquisa ou aos filtros selecionados.':'Seu catálogo está vazio. Toque em + para importar um livro.';
+      empty.textContent=libraryLoadFailed
+        ?'Não foi possível carregar todos os livros deste aparelho. Feche e abra o LIBRIA novamente.'
+        :search.value.trim()||formatFilter?.value
+          ?'Nenhum livro corresponde à pesquisa ou aos filtros selecionados.'
+          :'Seu catálogo está vazio. Toque em + para importar um livro.';
       books.append(empty);
     }
   }
