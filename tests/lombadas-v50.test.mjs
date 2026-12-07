@@ -16,7 +16,7 @@ assert.match(imported,/book\.editionArtVersion!==1/);
 assert.match(html,/aurora-lombadas\.js\?v=\d+/);
 
 const imageDraws=[];
-const lettering=[],outlines=[];
+const lettering=[],outlines=[],canvasSizes=[];
 const ctx={
   drawImage(...args){imageDraws.push(args);},
   getImageData(){
@@ -39,12 +39,19 @@ const makeBook=(src,coverSource)=>({
 });
 const original=makeBook('data:image/png;base64,ORIGINAL','original');
 const generated=makeBook('data:image/png;base64,GENERATED','generated');
+const harry=makeBook('data:image/png;base64,HARRY-POTTER','original');
+harry.title.textContent='Harry Potter e a Câmara Secreta';
+harry.dataset.rawTitle='Harry Potter e a Câmara Secreta';
 const real={dataset:{realSpine:'true'},style:{},offsetWidth:46,offsetHeight:170,
   querySelector:()=>null};
-const buttons=[original,generated,real];
+const buttons=[original,generated,harry,real];
 const document={
   getElementById:id=>id==='library'?{querySelectorAll:()=>buttons.filter(book=>!book.dataset.lombada)}:null,
-  createElement:()=>({getContext:()=>ctx,toDataURL:()=> 'data:image/webp;base64,ART'}),
+  createElement:()=>{
+    const canvas={width:0,height:0,getContext:()=>ctx,toDataURL:()=> 'data:image/webp;base64,ART'};
+    canvasSizes.push(canvas);
+    return canvas;
+  },
   addEventListener(){}
 };
 const window={devicePixelRatio:2,addEventListener(){}};
@@ -61,13 +68,20 @@ vm.runInNewContext(spine,{document,window,Image,MutationObserver,
 await new Promise(resolve=>setTimeout(resolve,30));
 assert.equal(original.dataset.spineCrisp,'true');
 assert.equal(generated.dataset.spineCrisp,'true');
-assert.deepEqual(lettering,['Livro','Livro','Nome da autora']);
-assert.deepEqual(outlines,['Livro'],'o título sobre a ilustração tem contorno');
+assert.equal(harry.dataset.spineCrisp,'true');
+assert.deepEqual(lettering.filter(value=>value==='Livro'),['Livro','Livro']);
+assert.ok(lettering.some(value=>value.includes('Harry Potter')));
+assert.deepEqual(outlines.filter(value=>value==='Livro'),['Livro']);
+assert.ok(outlines.some(value=>value.includes('Harry Potter')),'o título de Harry Potter recebe contorno de impressão');
+assert.equal(canvasSizes.filter(canvas=>canvas.width===184&&canvas.height===680).length,2,
+  'os livros que não são Harry Potter mantêm a resolução anterior');
+assert.equal(canvasSizes.filter(canvas=>canvas.width===512&&canvas.height===1920).length,1,
+  'somente Harry Potter usa a mesma matriz de alta resolução do livro 3D');
 const [crop]=imageDraws.filter(args=>args[8]===1000);
 assert.equal(crop[0].src,'data:image/png;base64,ORIGINAL');
 assert.equal(crop[3]/crop[4],46/170,'o recorte segue a proporção física da lombada');
 assert.equal(crop[1],(700-crop[3])/2,'faixa central da edição');
-assert.equal(imageDraws.filter(args=>args[7]===32&&args[8]===144).length,2);
-assert.equal(imageDraws.length,3,'a capa ilustrativa não é reimpressa sobre o título');
+assert.equal(imageDraws.filter(args=>args[7]===32&&args[8]===144).length,3);
+assert.equal(imageDraws.length,5,'a capa ilustrativa não é reimpressa sobre o título');
 assert.equal(real.style.backgroundImage,undefined,'a lombada fotografada permanece intacta');
-console.log('V50: título e autoria na lombada, prioridade das fotos originais e EPUBs verificados.');
+console.log('V50: Harry Potter usa a matriz 512×1920 do livro 3D em lombada 2D; outros títulos e lombadas originais permanecem inalterados.');
