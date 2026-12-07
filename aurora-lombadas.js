@@ -29,6 +29,11 @@
       font-=.5;node.style.fontSize=font+'px';
     }
   }
+  function isHarryPotter(button,title){
+    const raw=[title,button.dataset.rawTitle,button.dataset.title].filter(Boolean).join(' ');
+    const normalized=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    return /harry\s*potter/.test(normalized) || /harrypotter/.test(normalized);
+  }
   async function enhance(button){
     if(button.dataset.lombada)return;
     const cover=button.querySelector('.shelf-book-cover img')?.getAttribute('src')||'';
@@ -45,7 +50,14 @@
     const author=button.dataset.author || window.AuroraBookInfo?.find(title)?.author || '';
     const coverSource=button.dataset.coverSource;
     const dpr=Math.min(5,Math.max(4,window.devicePixelRatio||1),2048/h);
-    const key=JSON.stringify([w,h,dpr,title,author,coverSource]);
+    // Piloto exclusivo de Harry Potter: mesma matriz 512×1920 usada pelo
+    // acabamento da lombada no livro 3D, mas aplicada como textura 2D na estante.
+    // Os demais títulos continuam com a resolução e o tratamento atuais.
+    const harryPotter=isHarryPotter(button,title);
+    const renderWidth=harryPotter?512:Math.round(w*dpr);
+    const renderHeight=harryPotter?1920:Math.round(h*dpr);
+    const aspect=w/h;
+    const key=JSON.stringify([w,h,dpr,renderWidth,renderHeight,aspect,title,author,coverSource]);
     const stillCurrent=()=>button.isConnected && button.dataset.realSpine!=='true' &&
       button.dataset.coverSource===coverSource && button.querySelector('.shelf-book-cover img')?.getAttribute('src')===cover;
     try{
@@ -59,7 +71,7 @@
         if(!stillCurrent())return;
         const surfaces=window.AuroraEditionSurfaces;
         const canvas=surfaces.spineCanvas(surfaces.sampleProfile(image),{title,author,coverSource},
-          Math.round(w*dpr),Math.round(h*dpr),w/h,image);
+          renderWidth,renderHeight,aspect,image);
         art=remember(artCache,key,{cover,url:canvas.toDataURL('image/webp',.97)});
       }
       if(!stillCurrent())return;
@@ -126,6 +138,6 @@
     }
     schedule();
   });
-  window.AuroraLombadas={enhance,processAll,hash,luminance,contrast,sampleProfile:window.AuroraEditionSurfaces.sampleProfile,modelFromProfile};
+  window.AuroraLombadas={enhance,processAll,isHarryPotter,hash,luminance,contrast,sampleProfile:window.AuroraEditionSurfaces.sampleProfile,modelFromProfile};
   schedule();
 })();
