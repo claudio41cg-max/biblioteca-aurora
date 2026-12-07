@@ -191,11 +191,14 @@
       const light = vertical ? Math.min(.33,Math.max(.025,.215 - across*.155 - away*.105)) : .045;
       face.style.setProperty('--volume-shade',String(light));
     }
+    // A face superior (corte das folhas) fica atrás das faces verticais.
+    // Pintá-la por último fazia as folhas invadirem o topo da lombada/capa
+    // durante a inclinação e a rotação lateral do exemplar.
+    paint('top',cover,spine,-halfW,-halfD,1,0,0,1,false);
     paint('cover',cover,height,-halfW,halfD,1,0,0,0,true);
     paint('back',cover,height,halfW,-halfD,-1,0,0,0,true);
     paint('spine',spine,height,-halfW,-halfD,0,1,0,0,true);
     paint('fore',spine,height,halfW,halfD,0,-1,0,0,true);
-    paint('top',cover,spine,-halfW,-halfD,1,0,0,1,false);
   }
 
   window.AuroraVolumeEstante = {prepare,project,layout};
