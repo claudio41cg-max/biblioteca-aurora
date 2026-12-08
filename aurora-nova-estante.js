@@ -780,7 +780,7 @@
   });
   $('helpToggle').addEventListener('change',e=>{state.showHelp=e.target.checked;$('emptyHint').hidden=!state.showHelp||state.sections===0;save()});
   $('resetShelf').addEventListener('click',e=>{e.preventDefault();remember();state={...newShelfDefaults,objects:[],id:shelfId,published:state.published};paint();renderTray();$('settingsDialog').close();notify('Prévia reiniciada')});
-  $('importBooksButton').addEventListener('click',()=>selectTool('livro'));
+  $('importTrigger').addEventListener('click',()=>window.AuroraEditorImport?.open());
   $('finishButton').addEventListener('click',()=>finish());
   $('undoButton').addEventListener('click',()=>{if(!history.length){notify('Nada para desfazer ainda');return}state=JSON.parse(history.pop());paint();renderTray();notify('Última mudança desfeita')});
   scene.addEventListener('click',event=>{
