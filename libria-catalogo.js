@@ -31,10 +31,10 @@
   let cardObserver=null;
   const countText=n=>n===1?'1 livro':n+' livros';
   const categories=()=>window.AuroraShelf.categories||[];
-  function rememberPosition(){
+  function rememberPosition(forceAll=false){
     try{
       sessionStorage.setItem(SESSION_POSITION_KEY,JSON.stringify({
-        x:window.scrollX||0,y:window.scrollY||0,genre,
+        x:window.scrollX||0,y:window.scrollY||0,genre:forceAll?'':genre,
         search:search.value||'',searchOpen:!searchWrap.hidden,
         format:formatFilter?.value||'',sort:sortOrder?.value||'title',
         visibleByGenre:Array.from(visibleByGenre.entries())
