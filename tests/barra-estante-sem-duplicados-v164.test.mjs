@@ -27,15 +27,15 @@ assert.match(editor,/Crie uma prateleira primeiro na ferramenta “Adicionar pra
 
 // Os comandos superiores permanecem funcionais: + abre a escolha de livros,
 // enquanto a engrenagem abre o diálogo de ajustes com os controles de luz.
-assert.match(html,/id="importBooksButton"/);
+assert.match(html,/id="importTrigger"/);
 assert.match(html,/id="editorSettingsButton"/);
-assert.match(editor,/\$\('importBooksButton'\)\.addEventListener\('click',\(\)=>selectTool\('livro'\)\)/);
+assert.match(editor,/\$\('importTrigger'\)\.addEventListener\('click',\(\)=>window\.AuroraEditorImport\?\.open\(\)\)/);
 assert.match(editor,/\$\('editorSettingsButton'\)\.addEventListener\('click',[\s\S]*?\$\('settingsDialog'\)\.showModal\(\)/);
 assert.match(html,/id="lightRange"/);
 assert.match(html,/id="ledLightRange"/);
 assert.match(html,/id="finishButton"/);
 
-assert.match(html,/aurora-nova-estante\.js\?v=32/);
+assert.match(html,/aurora-nova-estante\.js\?v=33/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=171'/);
 assert.equal(manifest.start_url,'./index.html?v=171');
