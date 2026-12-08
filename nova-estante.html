@@ -106,11 +106,15 @@
     <label class="editor-import-field" for="importCategory"><span>Gênero no catálogo</span><select id="importCategory" aria-label="Gênero no catálogo"><option value="todos">Todos (sem gênero definido)</option></select></label>
     <label class="editor-import-field" for="editorImportSection"><span>Adicionar na prateleira</span><select id="editorImportSection" aria-label="Prateleira de destino"></select></label>
     <a class="editor-import-download" href="https://elivroskindle.shop/membros/" target="_blank" rel="noopener noreferrer">Abrir catálogo para baixar livros ↗</a>
+    <a class="editor-import-download" href="#" id="libriaNotionImportLink" data-libria-notion target="_blank" rel="noopener noreferrer">Abrir meu catálogo do Notion ↗</a>
     <div class="editor-import-options">
       <label for="pdfFile">▤ Importar livro PDF</label><input id="pdfFile" type="file" accept=".pdf,application/pdf">
       <label for="epubFile">▧ Importar livro EPUB</label><input id="epubFile" type="file" accept=".epub,application/epub+zip">
       <label for="txtFile">≡ Importar livro TXT</label><input id="txtFile" type="file" accept=".txt,text/plain">
       <label for="audioFile">♫ Importar audiolivro (uma ou várias partes)</label><input id="audioFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
+      <label for="audioAppendFile">＋ Adicionar partes a audiolivro existente</label><input id="audioAppendFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
+      <button type="button" id="audioMergeOpen" class="editor-import-extra">Unir audiolivros já cadastrados</button>
+      <label for="audioCoverFile">▣ Capa original / vincular a audiolivro existente</label><input id="audioCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
     </div>
     <p id="pdfImportStatus" class="editor-import-status" role="status" aria-live="polite" hidden></p>
   </section>
@@ -127,6 +131,30 @@
     <ol id="audioPartsList" class="audio-parts-list"></ol>
     <div class="audio-parts-actions"><button type="button" id="cancelAudioParts">Cancelar</button><button type="button" id="confirmAudioParts" class="audio-parts-confirm">Importar partes</button></div>
   </form>
+</dialog>
+<dialog id="audioMergeDialog" class="audio-parts-dialog" aria-labelledby="audioMergeHeading">
+  <form method="dialog" class="audio-parts-review">
+    <h2 id="audioMergeHeading">Unir audiolivros existentes</h2>
+    <p>Escolha qual cadastro será mantido e de qual outro audiolivro as partes serão incorporadas.</p>
+    <label for="audioMergeTarget">Manter este audiolivro</label><select id="audioMergeTarget" required></select>
+    <label for="audioMergeSource">Incorporar as partes deste outro audiolivro</label><select id="audioMergeSource" required></select>
+    <div class="audio-parts-actions"><button type="button" id="audioMergeCancel">Cancelar</button><button type="button" id="audioMergeConfirm" class="audio-parts-confirm">Unir audiolivros</button></div>
+  </form>
+</dialog>
+<dialog id="audioCoverLinkDialog" class="audio-cover-dialog" aria-labelledby="audioCoverLinkHeading">
+  <section class="audio-cover-review">
+    <h2 id="audioCoverLinkHeading">Aplicar capa a um audiolivro existente</h2>
+    <p>Somente a capa será alterada; os arquivos de áudio e o progresso continuarão intactos.</p>
+    <img id="audioCoverPreview" class="audio-cover-preview" alt="Prévia da capa escolhida">
+    <label for="audioCoverTarget">Audiolivro que receberá a capa</label>
+    <select id="audioCoverTarget" aria-label="Escolha o audiolivro existente"></select>
+    <p id="audioCoverTargetInfo" class="audio-cover-target-info"></p>
+    <div class="audio-cover-actions">
+      <button type="button" id="audioCoverCancelButton">Cancelar</button>
+      <button type="button" id="audioCoverUseNextButton">Usar na próxima importação</button>
+      <button type="button" id="audioCoverApplyButton" class="audio-cover-apply">Aplicar capa</button>
+    </div>
+  </section>
 </dialog>
 <script src="./aurora-titulos.js?v=1" defer></script>
 <script src="./aurora-sinopses.js?v=3" defer></script>
@@ -152,6 +180,7 @@
 <script src="./aurora-estante-cena.js?v=11" defer></script>
 <script src="./aurora-nova-estante.js?v=33" defer></script>
 <script src="./aurora-editor-import.js?v=1" defer></script>
+<script src="./libria-notion-shortcut.js?v=1" defer></script>
 <script src="./aurora-pdf-import.js?v=20" defer></script>
 <script src="./aurora-novos-formatos.js?v=21" defer></script>
 <script src="./aurora-mover-exemplar.js?v=5" defer></script>
