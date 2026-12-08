@@ -87,16 +87,20 @@
       await pdf.destroy().catch(()=>{});
     }
   }
+  window.AuroraPDFImport={importPDF};
   input.addEventListener('change',async event=>{
     const file=event.target.files?.[0];
     if(!file)return;
-    const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value;
-    if(!chosenCategory){report('Escolha o gênero e, se selecionou Cursos, escolha também a área ou o curso.');input.value='';return;}
+    const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value||'todos';
     trigger.disabled=true;
     report('Preparando '+file.name+'…');
     try{
       const id=await importPDF(file,chosenCategory);
       if(!id)return;
+      if(await window.AuroraEditorImport?.complete({id,name:readableName(file.name),format:'pdf'})){
+        report('“'+readableName(file.name)+'” foi adicionado à estante e ao catálogo em Todos.');
+        return;
+      }
       // Preserva gênero, filtros e posição do catálogo ao retornar da importação.
       window.LibriaCatalogo?.rememberPosition?.();
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(id);
