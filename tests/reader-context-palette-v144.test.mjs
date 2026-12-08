@@ -54,7 +54,7 @@ test('a versão PWA e os arquivos de estilo estão em v162',()=>{
   assert.match(worker,/const CACHE = 'libria-v171'/);
   assert.match(worker,/const HOME = '\.\/index\.html\?v=171'/);
   assert.match(home,/libria-reader-return\.js\?v=3/);
-  assert.match(home,/libria-catalogo\.js\?v=12/);
+  assert.match(home,/libria-catalogo\.js\?v=13/);
   new Function(returnHelper);
   new Function(catalog);
 });
