@@ -291,14 +291,8 @@
   $('txtFile').addEventListener('change',async event=>{
     const file=event.target.files?.[0];
     if (!file) return;
-    const category=window.LibriaGenres?.selectedImportCategory()||importCategory.value;
+    const category=window.LibriaGenres?.selectedImportCategory()||importCategory.value||'todos';
     const status=$('pdfImportStatus');
-    if(!category){
-      status.hidden=false;
-      status.textContent='Escolha o gênero do livro no campo “Guardar na categoria” antes de importar.';
-      event.target.value='';
-      return;
-    }
     const base=file.name.replace(/\.txt$/i,'').replace(/[_-]+/g,' ').trim()||'Livro em texto';
     try {
       const content=await file.text();
