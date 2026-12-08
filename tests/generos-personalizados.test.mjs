@@ -25,12 +25,12 @@ function createLibrary(seed={}){
   return {genres:window.LibriaGenres,store,calls};
 }
 
-test('o catálogo inicial contém exatamente os 15 gêneros escolhidos',()=>{
+test('o catálogo inicial contém os gêneros escolhidos e a categoria Todos',()=>{
   const {genres}=createLibrary();
   assert.deepEqual(Array.from(genres.topLevel(),item=>item.name),[
     'Romance','Romance adulto','Drama','Suspense','Terror','Fantasia','Aventura','Ficção',
     'Literatura brasileira','Literatura estrangeira','Desenvolvimento pessoal','Psicologia',
-    'Religioso','Cursos','Outros'
+    'Religioso','Cursos','Outros','Todos'
   ]);
   assert.equal(genres.courseAreas().length,0);
 });
@@ -43,7 +43,7 @@ test('cada perfil pode criar gêneros próprios sem alterar a lista padrão',()=
   assert.equal(medicine.name,'Medicina');
   assert.ok(genres.topLevel().some(item=>item.id===history.id));
   assert.ok(genres.topLevel().some(item=>item.id===medicine.id));
-  assert.equal(genres.topLevel().length,17);
+  assert.equal(genres.topLevel().length,18);
   assert.ok(store.has('libria-custom-genres-v1'));
 });
 
@@ -57,7 +57,7 @@ test('Cursos aceita áreas criadas pelo usuário e mantém a relação com a cat
   assert.equal(agronomy.parentId,'cursos');
   assert.deepEqual(Array.from(genres.courseAreas(),item=>item.label),['História','Medicina','Agronomia']);
   assert.ok(genres.list().some(item=>item.id===history.id&&item.name==='Cursos · História'));
-  assert.equal(genres.topLevel().length,15);
+  assert.equal(genres.topLevel().length,16);
 });
 
 test('a criação impede nomes duplicados dentro do mesmo grupo e preserva categorias antigas',()=>{
