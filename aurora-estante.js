@@ -230,6 +230,10 @@
   function toggleMenu(open) {
     importMenu.hidden=!open;
     importTrigger.setAttribute('aria-expanded',String(open));
+    if(open&&importCategory){
+      importCategory.value='todos';
+      window.LibriaGenres?.rememberImportSelection?.();
+    }
   }
   importTrigger.addEventListener('click',()=>toggleMenu(importMenu.hidden));
   document.addEventListener('click',event=>{
