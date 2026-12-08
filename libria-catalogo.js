@@ -111,7 +111,7 @@
     return result;
   }
   function renderTabs(){
-    const entries=[{id:'',name:'Todos'},...categories()];
+    const entries=[{id:'',name:'Todos'},...categories().filter(item=>item.id!=='todos')];
     const signature=JSON.stringify(entries.map(c=>[c.id,c.name]));
     if(signature!==tabSignature){
       tabSignature=signature;
