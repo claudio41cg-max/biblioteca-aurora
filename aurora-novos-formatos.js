@@ -353,11 +353,7 @@
   const handleImport=async(input,format)=>{
     const files=Array.from(input.files||[]);
     if(!files.length)return;
-    const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value;
-    if(!chosenCategory){
-      report('Escolha o gênero e, se selecionou Cursos, escolha também a área ou o curso.');
-      input.value='';return;
-    }
+    const chosenCategory=window.LibriaGenres?.selectedImportCategory()||category.value||'todos';
     let selectedFiles=files,title='';
     if(format==='audio'&&files.length>1){
       const review=await reviewAudioParts(files);
@@ -371,6 +367,10 @@
         :await importFile(files[0],format,chosenCategory);
       if(!book)return;
       clearSelectedCover();
+      if(await window.AuroraEditorImport?.complete(book)){
+        report('“'+book.name+'” foi adicionado à estante e ao catálogo em Todos.');
+        return;
+      }
       report('“'+book.name+'” foi adicionado ao catálogo como um único livro. Escolha uma estante quando quiser.');
       window.LibriaCatalogo?.rememberPosition?.();
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
