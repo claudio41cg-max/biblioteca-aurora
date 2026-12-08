@@ -1,0 +1,29 @@
+.editor-import-dialog{width:min(92vw,520px);max-width:520px;max-height:88vh;padding:0;border:1px solid #65533c;border-radius:20px;background:#202224;color:#f3e8d5;box-shadow:0 24px 80px #0009}
+.editor-import-dialog::backdrop{background:#090b0bd9;backdrop-filter:blur(4px)}
+.editor-import-panel{padding:20px;display:grid;gap:14px}
+.editor-import-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.editor-import-panel h2{margin:3px 0 0;font:600 25px/1.15 Georgia,serif;color:#f3e3c6}
+.editor-import-eyebrow{font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.22em;color:#d9b779}
+.editor-import-panel header button{width:38px;height:38px;border:1px solid #514a40;border-radius:50%;background:#292b2d;color:#f0d7a6;font-size:25px}
+.editor-import-panel p{margin:0;color:#c8c2b7;font:13px/1.5 system-ui,sans-serif}
+.editor-import-field{display:grid;gap:6px;color:#e5c993;font:600 12px system-ui,sans-serif}
+.editor-import-field select{width:100%;min-height:42px;padding:8px 11px;border:1px solid #5a5145;border-radius:10px;background:#292b2d;color:#f4e7d2;font:500 14px system-ui,sans-serif}
+.editor-import-download{display:block;padding:11px 13px;border:1px solid #695538;border-radius:10px;color:#e8c78d;text-decoration:none;font:600 13px system-ui,sans-serif}
+.editor-import-options{display:grid;gap:8px}
+.editor-import-options label{display:block;padding:12px 13px;border:1px solid #51483a;border-radius:10px;background:#2a2c2e;color:#f0d9b0;font:600 14px system-ui,sans-serif}
+.editor-import-options input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.editor-import-options label:active{background:#3a3329}
+.editor-import-status{padding:10px 12px;border-radius:9px;background:#172c27;color:#d8eadf!important}
+.audio-parts-dialog{width:min(92vw,500px);max-height:86vh;padding:0;border:1px solid #67563d;border-radius:16px;background:#202224;color:#f1e5d0}
+.audio-parts-dialog::backdrop{background:#090b0bd9}
+.audio-parts-review{display:grid;gap:10px;padding:18px}
+.audio-parts-review h2{margin:0;font:600 22px Georgia,serif}
+.audio-parts-review p{margin:0;font:13px/1.5 system-ui,sans-serif;color:#c9c0b3}
+.audio-parts-review label{font:600 13px system-ui,sans-serif;color:#e4c58e}
+.audio-parts-review input,.audio-parts-review select{min-height:40px;padding:8px;border:1px solid #51483a;border-radius:9px;background:#2a2c2e;color:#f1e5d0}
+.audio-parts-list{max-height:32vh;overflow:auto;padding-left:24px}
+.audio-parts-list li{padding:5px;color:#e9decb;font:12px system-ui,sans-serif}
+.audio-parts-actions{display:flex;justify-content:flex-end;gap:8px}
+.audio-parts-actions button{padding:10px 14px;border:1px solid #65533c;border-radius:9px;background:#302c26;color:#efd6aa}
+.audio-parts-actions .audio-parts-confirm{background:#e7c58e;color:#201a12;font-weight:700}
+@media(max-width:380px){.editor-import-panel{padding:15px}.editor-import-panel h2{font-size:22px}}
