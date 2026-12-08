@@ -368,7 +368,7 @@
       if(!book)return;
       clearSelectedCover();
       if(await window.AuroraEditorImport?.complete(book)){
-        report('“'+book.name+'” foi adicionado à estante e ao catálogo em Todos.');
+        report('“'+book.name+'” foi adicionado à estante e ao catálogo geral.');
         return;
       }
       report('“'+book.name+'” foi adicionado ao catálogo como um único livro. Escolha uma estante quando quiser.');
