@@ -22,7 +22,8 @@
     {id:'psicologia',name:'Psicologia'},
     {id:'religioso',name:'Religioso'},
     {id:'cursos',name:'Cursos',groupOnly:true},
-    {id:'outros',name:'Outros'}
+    {id:'outros',name:'Outros'},
+    {id:'todos',name:'Todos',groupOnly:true}
   ];
   const LEGACY_IDS={adulto:'romance-adulto',brasileiros:'literatura-brasileira',filmes:'outros',veterinaria:'cursos'};
   const normalizeName=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -113,6 +114,7 @@
     const current=list().find(item=>item.id===id);
     if(!current)throw new Error('Este gênero não está disponível.');
     if(id==='outros')throw new Error('O gênero Outros é necessário para receber livros quando outra categoria é excluída.');
+    if(id==='todos')throw new Error('Todos é a categoria de livros ainda não classificados e não pode ser excluída.');
     const ids=id==='cursos'?['cursos',...courseAreas().map(item=>item.id)]:[id];
     const legacyIds=Object.entries(LEGACY_IDS).filter(([,target])=>ids.includes(target)).map(([legacy])=>legacy);
     const migrationIds=[...new Set([...ids,...legacyIds])];
@@ -176,7 +178,7 @@
     const main=document.getElementById('importCategory');
     if(!main)return false;
     try{
-      if(!main.value){sessionStorage.removeItem(IMPORT_SESSION_KEY);return true;}
+      if(!main.value){sessionStorage.setItem(IMPORT_SESSION_KEY,JSON.stringify({main:'todos',courseArea:''}));return true;}
       const area=document.getElementById('courseArea');
       sessionStorage.setItem(IMPORT_SESSION_KEY,JSON.stringify({main:normalizeId(main.value),courseArea:area?.value||''}));
       return true;
@@ -190,7 +192,7 @@
   }
   function selectedImportCategory(){
     const main=document.getElementById('importCategory');
-    if(!main)return '';
+    if(!main)return 'todos';
     rememberImportSelection();
     if(main.value==='cursos'){
       const area=document.getElementById('courseArea');
@@ -202,10 +204,16 @@
   function fillSelect(select,items,placeholder){
     if(!select)return;
     const previous=select.value;
-    const first=document.createElement('option');first.value='';first.textContent=placeholder;
-    const options=items.map(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;return option;});
+    const isImport=select.id==='importCategory';
+    const first=document.createElement('option');
+    first.value=isImport?'todos':'';
+    first.textContent=isImport?'Todos (sem gênero definido)':placeholder;
+    const options=items.filter(item=>!isImport||item.id!=='todos').map(item=>{
+      const option=document.createElement('option');option.value=item.id;option.textContent=item.name;return option;
+    });
     select.replaceChildren(first,...options);
     if(items.some(item=>item.id===previous))select.value=previous;
+    else if(isImport)select.value='todos';
   }
   function populate(){
     const main=document.getElementById('importCategory'),courseArea=document.getElementById('courseArea'),courseWrap=document.getElementById('courseAreaWrap');
