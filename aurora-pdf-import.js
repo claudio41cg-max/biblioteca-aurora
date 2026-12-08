@@ -102,7 +102,7 @@
         return;
       }
       // Preserva gênero, filtros e posição do catálogo ao retornar da importação.
-      window.LibriaCatalogo?.rememberPosition?.();
+      window.LibriaCatalogo?.rememberPosition?.(chosenCategory==='todos');
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(id);
     }catch(error){
       report('Não foi possível importar o PDF: '+(error.message||String(error)));
