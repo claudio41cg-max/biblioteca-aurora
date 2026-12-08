@@ -44,7 +44,7 @@ assert.match(index,/id="audioAppendFile"/);
 assert.match(index,/id="audioMergeDialog"/);
 assert.match(index,/id="audioPartsTarget"/);
 assert.match(index,/aurora-formatos\.js\?v=18/);
-assert.match(index,/aurora-novos-formatos\.js\?v=20/);
+assert.match(index,/aurora-novos-formatos\.js\?v=21/);
 assert.match(index,/aurora-estante\.css\?v=26/);
 assert.match(css,/\.audio-parts-review>select/);
 assert.ok(packageJson.scripts['test:catalogo'].includes(testPath));
