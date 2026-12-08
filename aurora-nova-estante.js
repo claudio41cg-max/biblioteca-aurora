@@ -679,7 +679,7 @@
       info.append(title,meta);
       const edit=document.createElement('button');edit.type='button';edit.dataset.editGenre=category.id;edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+category.name);
       const remove=document.createElement('button');remove.type='button';remove.dataset.deleteGenre=category.id;remove.textContent='Excluir';remove.setAttribute('aria-label','Excluir '+category.name);
-      if(category.id==='outros'){remove.disabled=true;remove.title='Outros é necessário como destino de segurança.';}
+      if(category.id==='outros'||category.id==='todos'){remove.disabled=true;remove.title=category.id==='outros'?'Outros é necessário como destino de segurança.':'Todos é a categoria padrão para livros sem gênero.';}
       row.append(info,edit,remove);genreManagerList.append(row);
     }
   }
