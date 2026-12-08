@@ -1185,6 +1185,22 @@
     }
   }
 
+  async function addBookToShelf(bookKey,section=0) {
+    if (!active?.editor || typeof bookKey!=='string' || !bookKey) return false;
+    const view=active,key=view.key;
+    const count=view.scene.querySelectorAll('.shelf-section').length;
+    if (!count) throw new Error('Adicione uma prateleira antes de importar o livro.');
+    const target=limit(Number.isSafeInteger(Number(section))?Number(section):0,0,count-1);
+    await updateMembership(key,saved=>{
+      if (saved.some(entry=>isMember(entry)&&entry.key===bookKey)) return saved;
+      saved.push({key:bookKey,section:target});
+      return saved;
+    });
+    if (active!==view) return false;
+    await refresh();
+    return active===view;
+  }
+
   async function changeMembership(bookKey,add) {
     if (!active || !picker || picker.pending.has(bookKey)) return;
     const key = active.key;
@@ -1244,5 +1260,5 @@
   for (const name of ['aurora:library-data','aurora:shelves-drawn','aurora:online-books-ready','aurora:book-cover-updated','aurora:book-category-changed']) {
     document.addEventListener(name,schedule);
   }
-  window.AuroraEstanteExemplares = {render,layout,openPicker,clear,originFor,listBooks,removeBook,previewRemoval,removalPending,getSize,previewSize,saveSize,cancelSize,defaultPose,getPose,previewPose,cancelPose,getSection,previewSection,savePose,saveAppearance,dragOrigin,dragPose,layerPose,stackTargets,stackPose,unstackPose,beginAppearanceSession,getDraftAppearance,saveAppearanceSession,cancelAppearanceSession};
+  window.AuroraEstanteExemplares = {render,layout,openPicker,clear,originFor,listBooks,removeBook,addBookToShelf,previewRemoval,removalPending,getSize,previewSize,saveSize,cancelSize,defaultPose,getPose,previewPose,cancelPose,getSection,previewSection,savePose,saveAppearance,dragOrigin,dragPose,layerPose,stackTargets,stackPose,unstackPose,beginAppearanceSession,getDraftAppearance,saveAppearanceSession,cancelAppearanceSession};
 })();
