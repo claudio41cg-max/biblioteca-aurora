@@ -103,7 +103,7 @@ test('a primeira estante é vazia, editável e usa o mesmo editor das demais',()
   assert.ok(shelfEditorHtml.includes('id="genreManageDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreEditDialog"'));
   assert.ok(shelfEditorHtml.includes('id="genreManagerList"'));
-  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=3') < shelfEditorHtml.indexOf('aurora-nova-estante.js?v=32'));
+  assert.ok(shelfEditorHtml.indexOf('libria-generos.js?v=4') < shelfEditorHtml.indexOf('aurora-nova-estante.js?v=33'));
   assert.ok(shelfEditorHtml.includes('aurora-formatos.js?v=18'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.rename'));
   assert.ok(shelfEditor.includes('window.LibriaGenres.remove'));
@@ -138,9 +138,10 @@ test('cada estante permite escolher livros de qualquer gênero e adicionar ou re
   assert.ok(shelfPicker.includes('saved.has(book.key)'));
 });
 
-test('toda importação exige gênero e a busca online não classifica automaticamente',()=>{
-  assert.ok(html.includes('<select id="importCategory" required aria-label="Gênero do livro">'));
-  assert.ok(html.includes('<option value="" selected disabled>Selecione o gênero...</option>'));
+test('a importação permite deixar o gênero em Todos e a busca online não classifica automaticamente',()=>{
+  assert.ok(html.includes('<select id="importCategory" aria-label="Gênero do livro">'));
+  assert.ok(genres.includes("{id:'todos',name:'Todos',groupOnly:true}"));
+  assert.ok(genres.includes("Todos (sem gênero definido)"));
   assert.ok(html.includes('id="courseAreaWrap"'));
   assert.ok(html.includes('id="courseArea"'));
   assert.ok(html.includes('id="libriaAddGenreButton"'));
