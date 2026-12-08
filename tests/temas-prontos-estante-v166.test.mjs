@@ -47,7 +47,7 @@ assert.doesNotMatch(themeTray,/Escolha uma categoria|Escolha os enfeites|Todos o
 assert.match(themeTray,/className='tool-button theme-back-button'/);
 assert.match(themeTray,/aria-label','Voltar aos temas'/);
 assert.ok(!editor.includes("picker.innerHTML='<span>Colocar na prateleira</span>'"));
-assert.match(html,/aurora-nova-estante\.js\?v=32/);
+assert.match(html,/aurora-nova-estante\.js\?v=33/);
 assert.match(html,/aurora-nova-estante\.css\?v=20/);
 assert.match(worker,/const CACHE = 'libria-v171'/);
 assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=171'/);
