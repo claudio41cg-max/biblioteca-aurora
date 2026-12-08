@@ -372,7 +372,7 @@
         return;
       }
       report('“'+book.name+'” foi adicionado ao catálogo como um único livro. Escolha uma estante quando quiser.');
-      window.LibriaCatalogo?.rememberPosition?.();
+      window.LibriaCatalogo?.rememberPosition?.(chosenCategory==='todos');
       location.href='./index.html?catalogo=1&importado='+encodeURIComponent(book.id);
     }catch(error){
       report('Não foi possível importar: '+(error?.message||String(error)));
