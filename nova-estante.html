@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17191b">
 <script src="./libria-perfis.js?v=1"></script>
-<script src="./libria-generos.js?v=3"></script>
+<script src="./libria-generos.js?v=4"></script>
 <link rel="stylesheet" href="./aurora-livros-estante.css?v=1">
 <link rel="stylesheet" href="./aurora-volume-estante.css?v=1">
 <link rel="stylesheet" href="./aurora-catalogos.css?v=5">
@@ -20,6 +20,7 @@
 <title>Nova estante • LIBRIA - BOOK</title>
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
 <link rel="stylesheet" href="./libria-tablet.css?v=1">
+<link rel="stylesheet" href="./aurora-editor-import.css?v=1">
 </head>
 <body class="new-shelf-page">
 <main class="studio">
@@ -31,7 +32,7 @@
   <div class="studio-actions">
     <button id="shelfNameButton" class="name-chip" type="button"><span id="shelfNameLabel">Minha estante</span><span aria-hidden="true">⌄</span></button>
     <div class="quick-actions">
-      <button id="importBooksButton" class="quick-button" type="button" aria-label="Escolher livros para esta estante" title="Escolher livros">＋</button>
+      <button id="importTrigger" class="quick-button" type="button" aria-label="Importar livros diretamente para esta estante" title="Importar livros">＋</button>
       <button id="editorSettingsButton" class="quick-button" type="button" aria-label="Configurações da estante" title="Configurações">⚙</button>
     </div>
   </div>
@@ -98,10 +99,39 @@
   </div>
 </div><label class="switch-row"><span>Mostrar ajuda inicial</span><input id="helpToggle" type="checkbox" checked></label><div class="dialog-actions"><button value="cancel">Fechar</button><button id="resetShelf" value="default">Recomeçar</button></div></form></dialog>
 <dialog id="layersDialog" class="aurora-dialog"><form method="dialog"><h2>Camadas da estante</h2><div id="layersContent" class="layers-content"></div><div class="dialog-actions"><button value="cancel">Fechar</button></div></form></dialog>
+<dialog id="editorImportDialog" class="editor-import-dialog" aria-labelledby="editorImportTitle">
+  <section class="editor-import-panel">
+    <header><div><span class="editor-import-eyebrow">LIBRIA - BOOK</span><h2 id="editorImportTitle">Adicionar livro à estante</h2></div><button id="editorImportClose" type="button" aria-label="Fechar">×</button></header>
+    <p>Escolha um arquivo que já esteja salvo no seu aparelho. O livro será adicionado a esta estante e também ao catálogo geral.</p>
+    <label class="editor-import-field" for="importCategory"><span>Gênero no catálogo</span><select id="importCategory" aria-label="Gênero no catálogo"><option value="todos">Todos (sem gênero definido)</option></select></label>
+    <label class="editor-import-field" for="editorImportSection"><span>Adicionar na prateleira</span><select id="editorImportSection" aria-label="Prateleira de destino"></select></label>
+    <a class="editor-import-download" href="https://elivroskindle.shop/membros/" target="_blank" rel="noopener noreferrer">Abrir catálogo para baixar livros ↗</a>
+    <div class="editor-import-options">
+      <label for="pdfFile">▤ Importar livro PDF</label><input id="pdfFile" type="file" accept=".pdf,application/pdf">
+      <label for="epubFile">▧ Importar livro EPUB</label><input id="epubFile" type="file" accept=".epub,application/epub+zip">
+      <label for="txtFile">≡ Importar livro TXT</label><input id="txtFile" type="file" accept=".txt,text/plain">
+      <label for="audioFile">♫ Importar audiolivro (uma ou várias partes)</label><input id="audioFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
+    </div>
+    <p id="pdfImportStatus" class="editor-import-status" role="status" aria-live="polite" hidden></p>
+  </section>
+</dialog>
+<dialog id="audioPartsDialog" class="audio-parts-dialog" aria-labelledby="audioPartsHeading">
+  <form method="dialog" class="audio-parts-review">
+    <h2 id="audioPartsHeading">Organizar partes do audiolivro</h2>
+    <p>Os arquivos selecionados serão reunidos em um único livro. Confira a ordem antes de importar.</p>
+    <label id="audioPartsTitleLabel" for="audioPartsTitle">Nome do audiolivro</label>
+    <input id="audioPartsTitle" type="text" maxlength="180" required>
+    <label id="audioPartsTargetLabel" for="audioPartsTarget" hidden>Audiolivro que receberá as novas partes</label>
+    <select id="audioPartsTarget" hidden aria-label="Audiolivro que receberá as novas partes"></select>
+    <p id="audioPartsCount" class="audio-parts-count"></p>
+    <ol id="audioPartsList" class="audio-parts-list"></ol>
+    <div class="audio-parts-actions"><button type="button" id="cancelAudioParts">Cancelar</button><button type="button" id="confirmAudioParts" class="audio-parts-confirm">Importar partes</button></div>
+  </form>
+</dialog>
 <script src="./aurora-titulos.js?v=1" defer></script>
 <script src="./aurora-sinopses.js?v=3" defer></script>
 <script src="./aurora-acoes-livro.js?v=4" defer></script>
-<script src="./aurora-estante.js?v=36" defer></script>
+<script src="./aurora-estante.js?v=37" defer></script>
 <script src="./aurora-edition-surfaces.js?v=12" defer></script>
 <script src="./aurora-lombadas.js?v=10" defer></script>
 <script src="./vendor/jszip.min.js" defer></script>
@@ -115,12 +145,15 @@
 <script src="./aurora-estante-capa.js?v=1" defer></script>
 <script src="./aurora-volume-estante.js?v=4" defer></script>
 <script src="./aurora-exclusao-particulas.js?v=10" defer></script>
-<script src="./aurora-estante-exemplares.js?v=21" defer></script>
+<script src="./aurora-estante-exemplares.js?v=22" defer></script>
 <script src="./aurora-estantes-salvas.js?v=1" defer></script>
 <script src="./aurora-chamas.js?v=1" defer></script>
 <script src="./aurora-aquario.js?v=1" defer></script>
 <script src="./aurora-estante-cena.js?v=11" defer></script>
-<script src="./aurora-nova-estante.js?v=32" defer></script>
+<script src="./aurora-nova-estante.js?v=33" defer></script>
+<script src="./aurora-editor-import.js?v=1" defer></script>
+<script src="./aurora-pdf-import.js?v=20" defer></script>
+<script src="./aurora-novos-formatos.js?v=21" defer></script>
 <script src="./aurora-mover-exemplar.js?v=5" defer></script>
 <script src="./aurora-medidas-livro.js?v=9" defer></script>
 <script src="./aurora-ajustar-objetos.js?v=3" defer></script>
