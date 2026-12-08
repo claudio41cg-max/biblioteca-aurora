@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const genres=read('libria-generos.js');
+const catalog=read('libria-catalogo.js');
+const editor=read('nova-estante.html');
+const editorImport=read('aurora-editor-import.js');
+const pdf=read('aurora-pdf-import.js');
+const formats=read('aurora-novos-formatos.js');
+const members=read('aurora-estante-exemplares.js');
+const home=read('index.html');
+
+assert.match(genres,/\{id:'todos',name:'Todos',groupOnly:true\}/);
+assert.match(genres,/Todos \(sem gênero definido\)/);
+assert.match(genres,/main:'todos'/);
+assert.match(genres,/return normalizeId\(main\.value\);/);
+assert.match(catalog,/categories\(\)\.filter\(item=>item\.id!=='todos'\)/);
+assert.match(editor,/id="importTrigger"/);
+for(const id of ['importCategory','editorImportSection','pdfFile','epubFile','txtFile','audioFile','pdfImportStatus','audioPartsDialog'])
+  assert.ok(editor.includes('id="'+id+'"'),'missing editor import element '+id);
+assert.match(editor,/aurora-editor-import\.js\?v=1/);
+assert.match(editor,/aurora-pdf-import\.js\?v=20/);
+assert.match(editor,/aurora-novos-formatos\.js\?v=21/);
+assert.match(editorImport,/addBookToShelf\(key,Number\(section\.value\)\|\|0\)/);
+assert.match(editorImport,/addBookToShelf\('txt:'\+title/);
+assert.match(pdf,/AuroraEditorImport\?\.complete/);
+assert.match(formats,/AuroraEditorImport\?\.complete/);
+assert.match(members,/async function addBookToShelf\(/);
+assert.match(home,/libria-generos\.js\?v=4/);
+console.log('Editor import: PDF, EPUB, TXT e audiolivros podem ser adicionados à estante atual; livros sem gênero entram em Todos.');
