@@ -98,7 +98,7 @@
       const id=await importPDF(file,chosenCategory);
       if(!id)return;
       if(await window.AuroraEditorImport?.complete({id,name:readableName(file.name),format:'pdf'})){
-        report('“'+readableName(file.name)+'” foi adicionado à estante e ao catálogo em Todos.');
+        report('“'+readableName(file.name)+'” foi adicionado à estante e ao catálogo geral.');
         return;
       }
       // Preserva gênero, filtros e posição do catálogo ao retornar da importação.
