@@ -27,3 +27,16 @@
 .audio-parts-actions button{padding:10px 14px;border:1px solid #65533c;border-radius:9px;background:#302c26;color:#efd6aa}
 .audio-parts-actions .audio-parts-confirm{background:#e7c58e;color:#201a12;font-weight:700}
 @media(max-width:380px){.editor-import-panel{padding:15px}.editor-import-panel h2{font-size:22px}}
+
+.editor-import-extra{display:block;padding:12px 13px;border:1px solid #51483a;border-radius:10px;background:#2a2c2e;color:#f0d9b0;text-align:left;font:600 14px system-ui,sans-serif}
+.audio-cover-dialog{width:min(92vw,480px);max-height:86vh;padding:0;border:1px solid #67563d;border-radius:16px;background:#202224;color:#f1e5d0}
+.audio-cover-dialog::backdrop{background:#090b0bd9}
+.audio-cover-review{display:grid;gap:12px;padding:18px}
+.audio-cover-review h2{margin:0;font:600 22px Georgia,serif}
+.audio-cover-review p{margin:0;color:#c9c0b3;font:13px/1.5 system-ui,sans-serif}
+.audio-cover-review img{display:block;max-width:150px;max-height:210px;object-fit:contain;margin:auto}
+.audio-cover-review label{color:#e4c58e;font:600 13px system-ui,sans-serif}
+.audio-cover-review select{min-height:40px;padding:8px;border:1px solid #51483a;border-radius:9px;background:#2a2c2e;color:#f1e5d0}
+.audio-cover-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.audio-cover-actions button{padding:10px 12px;border:1px solid #65533c;border-radius:9px;background:#302c26;color:#efd6aa}
+.audio-cover-actions .audio-cover-apply{background:#e7c58e;color:#201a12;font-weight:700}
