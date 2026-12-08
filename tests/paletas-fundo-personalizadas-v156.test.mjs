@@ -70,7 +70,7 @@ assert.ok(editorCss.includes(".wall-accent-option"));
 assert.ok(editorCss.includes("overflow-x:auto"));
 assert.ok(editorCss.includes("@media(max-width:420px)"));
 assert.ok(editorHtml.includes("aurora-nova-estante.css?v=20"));
-assert.ok(editorHtml.includes("aurora-nova-estante.js?v=32"));
+assert.ok(editorHtml.includes("aurora-nova-estante.js?v=33"));
 assert.ok(editorHtml.includes("aurora-estante-cena.css?v=12"));
 assert.ok(editorHtml.includes("aurora-estante-cena.js?v=11"));
 assert.ok(editorHtml.includes("aurora-ambiente.css?v=8"));
