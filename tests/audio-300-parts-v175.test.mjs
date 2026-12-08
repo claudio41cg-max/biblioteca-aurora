@@ -18,7 +18,7 @@ assert.match(importer,/audioPartsSkippedCount/);
 assert.match(formats,/async function filterDuplicateAudioParts/);
 assert.match(formats,/audioPartBytes/);
 assert.match(index,/aurora-formatos\.js\?v=18/);
-assert.match(index,/aurora-novos-formatos\.js\?v=20/);
+assert.match(index,/aurora-novos-formatos\.js\?v=21/);
 assert.match(audioPage,/aurora-formatos\.js\?v=18/);
 assert.match(audioPage,/aurora-audiobook\.js\?v=7/);
 assert.match(player,/ignorada/);
