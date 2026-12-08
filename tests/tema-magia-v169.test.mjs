@@ -18,6 +18,6 @@ for(const asset of ['coruja-mensageira.png','chapeu-bruxo.png','pocoes-magicas.p
 assert.ok(decoracao.includes('coracoes-dourados.webp'),'Corações dourados continuam em Decoração');
 assert.match(categories,/id:'magia',label:'Magia',[^\n]*available:true/);
 assert.match(editor,/renderDecorTray\(activeThemeCategory\)/);
-assert.match(html,/aurora-nova-estante\.js\?v=32/);
+assert.match(html,/aurora-nova-estante\.js\?v=33/);
 new Function(editor);
 console.log('LIBRIA: os cinco itens mágicos aparecem somente no tema Magia; Decoração e cache offline preservados.');
