@@ -935,19 +935,27 @@
     window.addEventListener('resize',()=>{
       if(active?.physicalVolume)queueReaderVolumeAlign(active);
     });
+    function readerFullscreenFitScale(){
+      if(!readerFullscreen)return 1;
+      const host=$('flipbook'),viewport=$('viewport');
+      if(!host||!viewport||!host.offsetWidth||!host.offsetHeight)return 1;
+      const fit=Math.min((viewport.clientWidth-12)/host.offsetWidth,(viewport.clientHeight-12)/host.offsetHeight);
+      return clamp(fit,1,1.45);
+    }
     function applyReaderZoom(session,ratio){
       if(!session)return;
       session.zoom=clamp(Math.round(ratio*10)/10,1,2);
       const host=$('flipbook');
+      const fitScale=readerFullscreenFitScale();
       if(session.textMode){
-        // Mantém a geometria do livro e a interação física do StPageFlip:
-        // apenas as letras crescem, com quebra de linha dentro da mesma folha.
-        host.style.transform='translate(0px,0px) scale(1)';
+        // No modo adaptado, a fonte cresce com o zoom; a escala extra é
+        // reservada ao aproveitamento da tela inteira.
+        host.style.transform=`translate(0px,0px) scale(${fitScale})`;
         $('reader').style.setProperty('--reader-text-zoomed-size',(readingPrefs.size*session.zoom).toFixed(1)+'px');
       }else{
-        // A folha ampliada permanece centralizada: o gesto vira a página,
-        // sem deslocar o volume para os lados durante a animação.
-        host.style.transform=`scale(${session.zoom})`;
+        // A escala de tela inteira amplia a folha existente sem recriar o
+        // StPageFlip nem perder a posição da leitura.
+        host.style.transform=`scale(${session.zoom*fitScale})`;
       }
       $('reader').classList.toggle('zoomed',session.zoom>1&&!session.textMode);
       $('reader').classList.toggle('text-mode',session.textMode);
