@@ -73,7 +73,7 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=15">
+  <link rel="stylesheet" href="./aurora-reader.css?v=16">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=2">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -142,6 +142,7 @@
       <span id="title" class="title"></span>
       <div class="readerhead-actions">
         <button id="bookmark" type="button" title="Marcar esta página" aria-label="Marcar página">🔖</button>
+        <button id="readerFullscreen" type="button" title="Abrir leitura em tela inteira" aria-label="Abrir leitura em tela inteira">⛶</button>
         <button id="readerSettings" type="button" aria-controls="readerPrefs" aria-expanded="false" aria-label="Configurações de leitura">Aa</button>
       </div>
     </div>
@@ -949,6 +950,7 @@
         host.style.transform=`scale(${session.zoom})`;
       }
       $('reader').classList.toggle('zoomed',session.zoom>1&&!session.textMode);
+      $('reader').classList.toggle('text-mode',session.textMode);
       $('readerZoom').value=String(Math.round(session.zoom*100));
       $('readerZoomValue').textContent=Math.round(session.zoom*100)+'%';
       if(session.textMode&&session.zoom>1)$('status').textContent='Texto ampliado dentro da folha. Arraste o canto para folhear.';
@@ -1043,7 +1045,7 @@
         host.append(fragment);
         session.flip = new St.PageFlip(host,{
           width,height:leafHeight,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.55,
-          flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
+          flippingTime:760,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:12
         });
         session.flip.loadFromHTML(session.pages);
         host.classList.add('ready');
@@ -1079,7 +1081,25 @@
         if (session === active) $('status').textContent = 'Erro ao abrir o livro: ' + (error?.message || String(error));
       }
     }
+    let readerFullscreen=false;
+    function enterReaderFullscreen(){
+      if(!active||readerFullscreen)return;
+      readerFullscreen=true;
+      history.pushState({libriaReaderFullscreen:true},'',location.href);
+      $('reader').classList.add('reader-fullscreen');
+      requestAnimationFrame(()=>{if(active){applyReaderZoom(active,active.zoom||1);queueReaderVolumeAlign(active);}});
+    }
+    function leaveReaderFullscreen(){
+      if(!readerFullscreen)return;
+      readerFullscreen=false;
+      $('reader').classList.remove('reader-fullscreen');
+      requestAnimationFrame(()=>{if(active){applyReaderZoom(active,active.zoom||1);queueReaderVolumeAlign(active);}});
+    }
+    $('readerFullscreen').addEventListener('click',enterReaderFullscreen);
+    window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen();});
     function closeReader() {
+      readerFullscreen=false;
+      $('reader').classList.remove('reader-fullscreen');
       generation++;
       const session = active;
       active = null;
@@ -1091,7 +1111,8 @@
       }
       freshFlipbook();
       $('reader').classList.remove('active');
-      $('reader').classList.remove('zoomed');
+      $('reader').classList.remove('zoomed','text-mode','reader-fullscreen');
+      readerFullscreen=false;
       $('reader').classList.remove('aurora-page-curl-preview');
       setReaderPrefsOpen(false);
       stopPdfSpeech();
@@ -1234,6 +1255,7 @@
       if (event.target?.tagName === 'INPUT') return;
       if (event.key === 'ArrowRight') jumpPage((active?.page ?? 0)+2);
       if (event.key === 'ArrowLeft') jumpPage(active?.page ?? 0);
+      if(event.key==='Escape'&&readerFullscreen){event.preventDefault();history.back();return;}
       if (event.key === 'Escape') closeReader();
     });
 
