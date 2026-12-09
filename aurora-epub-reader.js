@@ -7,6 +7,27 @@
   const txtTitle=query.get('txt');
   const id=txtTitle?'txt:'+txtTitle:query.get('livro');
   const stage=document.querySelector('.reader-stage');
+  let readerFullscreen=false;
+  let fullscreenResizeTimer=null;
+  function redrawAfterFullscreen(){
+    clearTimeout(fullscreenResizeTimer);
+    fullscreenResizeTimer=setTimeout(()=>{if(epub&&!working)void loadChapter(chapter,page);},90);
+  }
+  function enterReaderFullscreen(){
+    if(readerFullscreen||!epub)return;
+    readerFullscreen=true;
+    history.pushState({libriaEPUBFullscreen:true},'',location.href);
+    document.body.classList.add('reader-fullscreen');
+    requestAnimationFrame(redrawAfterFullscreen);
+  }
+  function leaveReaderFullscreen(){
+    if(!readerFullscreen)return;
+    readerFullscreen=false;
+    document.body.classList.remove('reader-fullscreen');
+    requestAnimationFrame(redrawAfterFullscreen);
+  }
+  $('fullscreenButton').addEventListener('click',enterReaderFullscreen);
+  window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen();});
   // Prova visual restrita ao EPUB Pai Rico, Pai Pobre; TXT e demais EPUBs intactos.
   const isRichDad=(value)=>/\bpai rico pai pobre\b/.test(String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,' ').toLowerCase());
   let host=$('epubFlip');
@@ -226,7 +247,7 @@
     if(window.St?.PageFlip&&elements.length>1){
       try{
         flip=new St.PageFlip(host,{width,height,size:'fixed',showCover:false,drawShadow:true,maxShadowOpacity:.62,
-          flippingTime:900,usePortrait:innerWidth<700||window.matchMedia?.('(orientation: portrait)').matches===true,mobileScrollSupport:false,swipeDistance:20,autoSize:false});
+          flippingTime:760,usePortrait:innerWidth<700||window.matchMedia?.('(orientation: portrait)').matches===true,mobileScrollSupport:false,swipeDistance:12,autoSize:false});
         if(imagePages.length!==elements.length)throw new Error('Alguma folha não pôde ser convertida.');
         flip.loadFromImages(imagePages);
         let soundedDuringTurn=false;
@@ -304,9 +325,10 @@
     const dx=event.changedTouches[0].clientX-touchStart.x;
     const dy=event.changedTouches[0].clientY-touchStart.y;
     touchStart=null;
-    if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.3)return;
+    if(Math.abs(dx)<32||Math.abs(dx)<Math.abs(dy)*1.15)return;
     if(!flip||(dx<0&&page===windowStart+windowLength-1)||(dx>0&&page===windowStart))goPage(dx<0?1:-1);
   },{passive:true});
+  stage.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
   $('progress').addEventListener('change',event=>{if(epub)loadChapter(Math.min(epub.spine.length-1,Math.floor(Number(event.target.value)*epub.spine.length/100)));});
   $('bookmark').addEventListener('click',()=>{const was=$('bookmark').dataset.bookmarked==='true';$('bookmark').dataset.bookmarked=String(!was);$('bookmark').textContent='🔖';$('bookmark').setAttribute('aria-pressed',String(!was));remember();});
   const panel=$('settings');
@@ -354,6 +376,7 @@
     speechSynthesis.speak(speech);$('readAloud').textContent='■ Parar voz';
   });
   document.addEventListener('keydown',event=>{
+    if(readerFullscreen&&event.key==='Escape'){event.preventDefault();history.back();return;}
     if(!epub||!panel.hidden)return;
     if(event.key==='ArrowRight'){event.preventDefault();goPage(1);}
     if(event.key==='ArrowLeft'){event.preventDefault();goPage(-1);}
@@ -361,7 +384,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();});
   window.addEventListener('pagehide',()=>{remember();stopSpeech();});
   let resizeTimer;
-  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(epub)loadChapter(chapter,page);},250);});
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(epub&&!working)loadChapter(chapter,page);},250);});
   (async()=>{
     try{
       if(!id)throw new Error('Nenhum livro foi selecionado.');
