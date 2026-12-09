@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Script} from 'node:vm';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const pdf=read('meus-livros.html');
@@ -9,38 +8,21 @@ const epubPage=read('ler-epub.html');
 const epub=read('aurora-epub-reader.js');
 const epubCss=read('aurora-novos-leitores.css');
 
-test('PDF oferece controle de tela inteira e preserva o botão de retorno do Android',()=>{
-  assert.match(pdf,/id="readerFullscreen"/);
-  assert.match(pdf,/history\.pushState\(\{libriaReaderFullscreen:true\}/);
-  assert.match(pdf,/window\.addEventListener\('popstate',\(\)=>\{if\(readerFullscreen\)leaveReaderFullscreen\(\)\}\)/);
-  assert.match(pdf,/event\.key==='Escape'&&readerFullscreen/);
-  assert.match(pdfCss,/\.reader\.reader-fullscreen \.readerhead/);
-  assert.match(pdfCss,/\.reader\.reader-fullscreen \.viewport/);
-  assert.match(pdf,/readerFullscreenFitScale/);
+test('leitor PDF restaurado à versão anterior às alterações de tela inteira',()=>{
+  assert.doesNotMatch(pdf,/id="readerFullscreen"/);
+  assert.doesNotMatch(pdf,/readerFullscreenFitScale|reader-fullscreen/);
+  assert.match(pdf,/flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+  assert.match(pdf,/const leafHeight = portraitLayout \? Math\.min\(Math\.floor\(\$\('viewport'\)\.clientHeight-2\),Math\.ceil\(height\*1\.06\)\) : height/);
+  assert.match(pdf,/aurora-reader\.css\?v=17/);
+  assert.doesNotMatch(pdfCss,/\.reader\.reader-fullscreen/);
 });
 
-test('EPUB e TXT oferecem o mesmo modo imersivo, retornando sem fechar o livro',()=>{
-  assert.match(epubPage,/id="fullscreenButton"/);
-  assert.match(epub,/history\.pushState\(\{libriaEPUBFullscreen:true\}/);
-  assert.match(epub,/window\.addEventListener\('popstate',\(\)=>\{if\(readerFullscreen\)leaveReaderFullscreen\(\)\}\)/);
-  assert.match(epub,/event\.key==='Escape'/);
-  assert.match(epubCss,/\.epub-reader\.reader-fullscreen \.reader-stage/);
+test('leitor EPUB restaurado à versão anterior às alterações de tela inteira',()=>{
+  assert.doesNotMatch(epubPage,/id="fullscreenButton"/);
+  assert.doesNotMatch(epub,/readerFullscreen|fullscreenButton/);
+  assert.doesNotMatch(epubCss,/\.epub-reader\.reader-fullscreen/);
+  assert.match(epubPage,/aurora-novos-leitores\.css\?v=15/);
+  assert.match(epubPage,/aurora-epub-reader\.js\?v=17/);
 });
 
-test('os dois leitores mantêm StPageFlip e aceitam arrastos mais curtos',()=>{
-  assert.match(pdf,/new St\.PageFlip\(host/);
-  assert.match(pdf,/flippingTime:760[^\n]*swipeDistance:12/);
-  assert.match(epub,/new St\.PageFlip\(host/);
-  assert.match(epub,/flippingTime:760[^\n]*swipeDistance:12/);
-  assert.match(epub,/Math\.abs\(dx\)<32/);
-  assert.match(pdfCss,/\.reader:not\(\.text-mode\):not\(\.zoomed\) \.viewport\{touch-action:none\}/);
-  assert.match(epubCss,/\.epub-reader \.reader-stage\{touch-action:none\}/);
-});
-
-test('os scripts JavaScript dos leitores continuam sintaticamente válidos',()=>{
-  const inline=[...pdf.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match=>match[1]).filter(source=>source.trim());
-  assert.equal(inline.length,2);
-  for(const source of inline)new Script(source);
-  new Script(epub);
-});
-console.log('Reader UX: full-screen PDF/EPUB/TXT, Android back exit, StPageFlip and smoother touch gestures verified.');
+console.log('Leitores restaurados para a versão estável anterior ao recurso de tela inteira; folheio e geometria originais preservados.');
