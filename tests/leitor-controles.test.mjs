@@ -17,7 +17,7 @@ for(const removed of ['minus10','plus10','zoomOut','zoomIn']){
 assert.match(html,/min="100" max="200" step="10"/, 'Zoom deve permitir 100 a 200%');
 assert.match(html,/session\.flip = new St\.PageFlip\(host,/,'Preserva o motor físico de páginas');
 assert.match(html,/drawShadow:true/,'Preserva a sombra da folha');
-assert.match(html,/flippingTime:760/,'Preserva o tempo de virada mais responsivo');
+assert.match(html,/flippingTime:900/,'Preserva o tempo de virada da versão estável');
 assert.match(html,/getTextContent\(\)/,'Modo texto deve extrair conteúdo do PDF');
 assert.match(html,/active\.zoom===1\|\|active\.textMode/,'O zoom do texto não bloqueia o gesto de folhear');
 assert.match(html,/active\.flip\.flipNext\('bottom'\)/,'O PDF ampliado deve poder virar folhas para frente');
