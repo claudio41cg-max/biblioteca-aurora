@@ -13,23 +13,34 @@
     clearTimeout(fullscreenResizeTimer);
     fullscreenResizeTimer=setTimeout(()=>{if(epub&&!working)void loadChapter(chapter,page);},100);
   }
+  function addEPUBFullscreenHistoryFallback(){
+    if(!readerFullscreen||readerFullscreenHistoryEntry)return;
+    readerFullscreenHistoryEntry=true;
+    history.pushState({libriaEPUBFullscreen:true},'',location.href);
+  }
   function enterReaderFullscreen(){
     if(readerFullscreen||!epub)return;
     readerFullscreen=true;
-    readerFullscreenHistoryEntry=true;
-    history.pushState({libriaEPUBFullscreen:true},'',location.href);
     document.body.classList.add('reader-fullscreen');
     requestAnimationFrame(redrawAfterFullscreen);
+    // A API nativa usa o próprio Voltar do Android. Só criamos uma entrada
+    // de histórico se o navegador não oferecer tela inteira ou recusá-la.
     try{
       const request=document.body.requestFullscreen?.({navigationUI:'hide'});
-      if(request?.catch)request.catch(()=>{});
-    }catch(error){console.warn('Tela inteira nativa indisponível; mantendo modo imersivo.',error);}
+      if(request?.catch)request.catch(error=>{
+        console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
+        addEPUBFullscreenHistoryFallback();
+      });
+      else if(!request)addEPUBFullscreenHistoryFallback();
+    }catch(error){
+      console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
+      addEPUBFullscreenHistoryFallback();
+    }
   }
   function leaveReaderFullscreen(fromHistory=false){
     if(!readerFullscreen)return;
     readerFullscreen=false;
-    if(fromHistory)readerFullscreenHistoryEntry=false;
-    else if(readerFullscreenHistoryEntry){readerFullscreenHistoryEntry=false;history.back();}
+    readerFullscreenHistoryEntry=false;
     document.body.classList.remove('reader-fullscreen');
     if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
     requestAnimationFrame(redrawAfterFullscreen);
