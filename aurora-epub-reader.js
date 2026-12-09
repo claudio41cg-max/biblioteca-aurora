@@ -11,7 +11,7 @@
   let fullscreenResizeTimer=null;
   function redrawAfterFullscreen(){
     clearTimeout(fullscreenResizeTimer);
-    fullscreenResizeTimer=setTimeout(()=>{if(epub&&!working)void loadChapter(chapter,page);},90);
+    fullscreenResizeTimer=setTimeout(()=>{if(epub&&!working)void loadChapter(chapter,page);},100);
   }
   function enterReaderFullscreen(){
     if(readerFullscreen||!epub)return;
@@ -19,15 +19,25 @@
     history.pushState({libriaEPUBFullscreen:true},'',location.href);
     document.body.classList.add('reader-fullscreen');
     requestAnimationFrame(redrawAfterFullscreen);
+    try{
+      const request=document.body.requestFullscreen?.({navigationUI:'hide'});
+      if(request?.catch)request.catch(()=>{});
+    }catch(error){console.warn('Tela inteira nativa indisponível; mantendo modo imersivo.',error);}
   }
   function leaveReaderFullscreen(){
     if(!readerFullscreen)return;
     readerFullscreen=false;
     document.body.classList.remove('reader-fullscreen');
+    if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
     requestAnimationFrame(redrawAfterFullscreen);
   }
   $('fullscreenButton').addEventListener('click',enterReaderFullscreen);
   window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen();});
+  document.addEventListener('fullscreenchange',()=>{
+    if(readerFullscreen&&document.fullscreenElement!==document.body)leaveReaderFullscreen();
+    else if(readerFullscreen)redrawAfterFullscreen();
+  });
+  window.visualViewport?.addEventListener('resize',()=>{if(readerFullscreen)redrawAfterFullscreen();});
   // Prova visual restrita ao EPUB Pai Rico, Pai Pobre; TXT e demais EPUBs intactos.
   const isRichDad=(value)=>/\bpai rico pai pobre\b/.test(String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,' ').toLowerCase());
   let host=$('epubFlip');
@@ -46,6 +56,8 @@
   };
   function refresh(){
     const currentContent=pages[page];
+    $('immersiveBookTitle').textContent=window.AuroraTitles?.display(book?.name)||book?.name||'';
+    $('immersivePageCount').textContent=(page+1)+' / '+pages.length;
     const accessible=$('epubAccessibleText');
     if(accessible)accessible.textContent=typeof currentContent==='string'?currentContent:(currentContent?.alt||'Ilustração deste livro');
     $('pageLabel').textContent='Arraste o canto da folha para virar. Sua leitura fica salva.';
@@ -59,7 +71,8 @@
     const availableWidth=Math.max(165,stage.clientWidth-14);
     const availableHeight=Math.max(245,stage.clientHeight-18);
     const ratio=innerWidth<=670 ? .64 : .72;
-    const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,520)));
+    const widthLimit=document.body.classList.contains('reader-fullscreen')?availableWidth:Math.min(availableWidth,520);
+    const width=Math.max(155,Math.floor(Math.min(widthLimit,availableHeight*ratio)));
     return {width,height:Math.floor(width/ratio)};
   }
   // O PDF folheia um canvas opaco, não o texto HTML. Desenhamos o EPUB no mesmo
