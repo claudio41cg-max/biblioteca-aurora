@@ -820,6 +820,27 @@
       container.replaceChildren(host);
       return host;
     }
+
+    // Corrige a geometria vertical da dobra no celular. O StPageFlip, por
+    // padrão, puxa a ponta para dentro da folha durante o gesto; isso fazia
+    // a página parecer encolher e deixava trechos do texto encobertos.
+    // Mantemos o movimento horizontal, a sombra e os 900 ms originais.
+    function softenPageCornerLift(point,height,corner){
+      const inset=Math.min(.85,Math.max(.5,height*.001));
+      return {x:point.x,y:corner==='bottom'?height-inset:inset};
+    }
+    function installFullHeightTurn(session){
+      if(innerWidth>=670||!session.physicalBook)return;
+      const controller=session.flip?.getFlipController?.();
+      if(!controller||typeof controller.do!=='function')return;
+      const drawOriginal=controller.do;
+      controller.do=function(point){
+        const calc=controller.getCalculation?.();
+        const height=session.flip?.getBoundsRect?.()?.height;
+        if(!calc||!(height>0)||!Number.isFinite(point?.y))return drawOriginal.call(this,point);
+        return drawOriginal.call(this,softenPageCornerLift(point,height,calc.getCorner()));
+      };
+    }
     // O folheio PDF mantém a geometria nativa do StPageFlip, igual aos PDFs
     // sem acabamento. O volume decorativo é posicionado fora das folhas e
     // nunca modifica transform, transform-origin ou clip-path do motor.
@@ -1026,9 +1047,8 @@
         const availableHeight = Math.max(270,$('viewport').clientHeight-(portraitLayout?8:45));
         const width = Math.max(150,Math.floor(Math.min(availableWidth,availableHeight*ratio)));
         const height = Math.max(200,Math.floor(width/ratio));
-        // Todos os PDFs ocupam melhor a altura disponível no celular,
-        // mantendo o motor PageFlip, a numeração e a navegação originais.
-        const leafHeight = portraitLayout ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
+        // A folha e o canvas precisam compartilhar exatamente a mesma altura
+        // e proporção. O aumento de 6% fazia a dobra cortar o conteúdo do PDF.
         // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
         session.leafRatio=width/height;
         const fragment = document.createDocumentFragment();
@@ -1042,10 +1062,11 @@
         }
         host.append(fragment);
         session.flip = new St.PageFlip(host,{
-          width,height:leafHeight,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.55,
+          width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.55,
           flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
         });
         session.flip.loadFromHTML(session.pages);
+        installFullHeightTurn(session);
         host.classList.add('ready');
         installReaderVolume(session,book,meta);
         session.flip.on('changeState',event=>{
