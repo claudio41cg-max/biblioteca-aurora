@@ -7,51 +7,6 @@
   const txtTitle=query.get('txt');
   const id=txtTitle?'txt:'+txtTitle:query.get('livro');
   const stage=document.querySelector('.reader-stage');
-  let readerFullscreen=false,readerFullscreenHistoryEntry=false;
-  let fullscreenResizeTimer=null;
-  function redrawAfterFullscreen(){
-    clearTimeout(fullscreenResizeTimer);
-    fullscreenResizeTimer=setTimeout(()=>{if(epub&&!working)void loadChapter(chapter,page);},100);
-  }
-  function addEPUBFullscreenHistoryFallback(){
-    if(!readerFullscreen||readerFullscreenHistoryEntry)return;
-    readerFullscreenHistoryEntry=true;
-    history.pushState({libriaEPUBFullscreen:true},'',location.href);
-  }
-  function enterReaderFullscreen(){
-    if(readerFullscreen||!epub)return;
-    readerFullscreen=true;
-    document.body.classList.add('reader-fullscreen');
-    requestAnimationFrame(redrawAfterFullscreen);
-    // A API nativa usa o próprio Voltar do Android. Só criamos uma entrada
-    // de histórico se o navegador não oferecer tela inteira ou recusá-la.
-    try{
-      const request=document.body.requestFullscreen?.({navigationUI:'hide'});
-      if(request?.catch)request.catch(error=>{
-        console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
-        addEPUBFullscreenHistoryFallback();
-      });
-      else if(!request)addEPUBFullscreenHistoryFallback();
-    }catch(error){
-      console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
-      addEPUBFullscreenHistoryFallback();
-    }
-  }
-  function leaveReaderFullscreen(fromHistory=false){
-    if(!readerFullscreen)return;
-    readerFullscreen=false;
-    readerFullscreenHistoryEntry=false;
-    document.body.classList.remove('reader-fullscreen');
-    if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
-    requestAnimationFrame(redrawAfterFullscreen);
-  }
-  $('fullscreenButton').addEventListener('click',enterReaderFullscreen);
-  window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen(true);});
-  document.addEventListener('fullscreenchange',()=>{
-    if(readerFullscreen&&document.fullscreenElement!==document.body)leaveReaderFullscreen();
-    else if(readerFullscreen)redrawAfterFullscreen();
-  });
-  window.visualViewport?.addEventListener('resize',()=>{if(readerFullscreen)redrawAfterFullscreen();});
   // Prova visual restrita ao EPUB Pai Rico, Pai Pobre; TXT e demais EPUBs intactos.
   const isRichDad=(value)=>/\bpai rico pai pobre\b/.test(String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,' ').toLowerCase());
   let host=$('epubFlip');
@@ -70,8 +25,6 @@
   };
   function refresh(){
     const currentContent=pages[page];
-    $('immersiveBookTitle').textContent=window.AuroraTitles?.display(book?.name)||book?.name||'';
-    $('immersivePageCount').textContent=(page+1)+' / '+pages.length;
     const accessible=$('epubAccessibleText');
     if(accessible)accessible.textContent=typeof currentContent==='string'?currentContent:(currentContent?.alt||'Ilustração deste livro');
     $('pageLabel').textContent='Arraste o canto da folha para virar. Sua leitura fica salva.';
@@ -85,8 +38,7 @@
     const availableWidth=Math.max(165,stage.clientWidth-14);
     const availableHeight=Math.max(245,stage.clientHeight-18);
     const ratio=innerWidth<=670 ? .64 : .72;
-    const widthLimit=document.body.classList.contains('reader-fullscreen')?availableWidth:Math.min(availableWidth,520);
-    const width=Math.max(155,Math.floor(Math.min(widthLimit,availableHeight*ratio)));
+    const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,520)));
     return {width,height:Math.floor(width/ratio)};
   }
   // O PDF folheia um canvas opaco, não o texto HTML. Desenhamos o EPUB no mesmo
@@ -274,7 +226,7 @@
     if(window.St?.PageFlip&&elements.length>1){
       try{
         flip=new St.PageFlip(host,{width,height,size:'fixed',showCover:false,drawShadow:true,maxShadowOpacity:.62,
-          flippingTime:760,usePortrait:innerWidth<700||window.matchMedia?.('(orientation: portrait)').matches===true,mobileScrollSupport:false,swipeDistance:12,autoSize:false});
+          flippingTime:900,usePortrait:innerWidth<700||window.matchMedia?.('(orientation: portrait)').matches===true,mobileScrollSupport:false,swipeDistance:20,autoSize:false});
         if(imagePages.length!==elements.length)throw new Error('Alguma folha não pôde ser convertida.');
         flip.loadFromImages(imagePages);
         let soundedDuringTurn=false;
@@ -352,10 +304,9 @@
     const dx=event.changedTouches[0].clientX-touchStart.x;
     const dy=event.changedTouches[0].clientY-touchStart.y;
     touchStart=null;
-    if(Math.abs(dx)<32||Math.abs(dx)<Math.abs(dy)*1.15)return;
+    if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.3)return;
     if(!flip||(dx<0&&page===windowStart+windowLength-1)||(dx>0&&page===windowStart))goPage(dx<0?1:-1);
   },{passive:true});
-  stage.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
   $('progress').addEventListener('change',event=>{if(epub)loadChapter(Math.min(epub.spine.length-1,Math.floor(Number(event.target.value)*epub.spine.length/100)));});
   $('bookmark').addEventListener('click',()=>{const was=$('bookmark').dataset.bookmarked==='true';$('bookmark').dataset.bookmarked=String(!was);$('bookmark').textContent='🔖';$('bookmark').setAttribute('aria-pressed',String(!was));remember();});
   const panel=$('settings');
@@ -403,7 +354,6 @@
     speechSynthesis.speak(speech);$('readAloud').textContent='■ Parar voz';
   });
   document.addEventListener('keydown',event=>{
-    if(readerFullscreen&&event.key==='Escape'){event.preventDefault();history.back();return;}
     if(!epub||!panel.hidden)return;
     if(event.key==='ArrowRight'){event.preventDefault();goPage(1);}
     if(event.key==='ArrowLeft'){event.preventDefault();goPage(-1);}
@@ -411,7 +361,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();});
   window.addEventListener('pagehide',()=>{remember();stopSpeech();});
   let resizeTimer;
-  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(epub&&!working)loadChapter(chapter,page);},250);});
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(epub)loadChapter(chapter,page);},250);});
   (async()=>{
     try{
       if(!id)throw new Error('Nenhum livro foi selecionado.');
