@@ -18,7 +18,7 @@ assert.match(reader,/if\(!session\|\|session.closed\|\|!session.physicalBook\)re
 assert.match(reader,/const physicalSheet=session\.physicalBook&&session\.leafRatio>0/);
 assert.match(reader,/async function referencePageForPdf\(pdf,fallback\)/);
 assert.match(reader,/session\.leafRatio=width\/height/);
-assert.match(reader,/flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+assert.match(reader,/flippingTime:760,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:12/);
 
 // A primeira folha original é preservada quando tem conteúdo.
 // Só uma página realmente vazia pode receber a capa original/personalizada salva.
