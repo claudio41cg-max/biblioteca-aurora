@@ -546,3 +546,21 @@ body.epub-reader{
     box-shadow:0 1px 3px rgba(0,0,0,.2);
   }
 }
+
+/* Folheio responsivo: o motor recebe o gesto horizontal sem o navegador
+   converter o arrasto em rolagem da página. */
+.epub-reader .reader-stage{touch-action:none}
+.epub-reader .flip-host{touch-action:none;user-select:none;-webkit-user-select:none}
+.epub-reader .epub-sheet{touch-action:none}
+.epub-reader .epub-accessible-content{user-select:text;-webkit-user-select:text}
+.epub-reader .reader-top #fullscreenButton{width:37px;min-width:37px;padding:6px 0;font-size:21px;line-height:1}
+.epub-reader.reader-fullscreen{height:100dvh;min-height:100dvh;overflow:hidden;padding:0}
+.epub-reader.reader-fullscreen .reader-top,
+.epub-reader.reader-fullscreen .page-progress,
+.epub-reader.reader-fullscreen .epub-page-controls,
+.epub-reader.reader-fullscreen .reader-bottom{display:none!important}
+.epub-reader.reader-fullscreen .reader-stage{
+  flex:1;min-height:0;width:100%;height:100dvh;margin:0;padding:0;
+  overflow:hidden;touch-action:none;
+}
+.epub-reader.reader-fullscreen .flip-host{max-width:100vw;max-height:100dvh}
