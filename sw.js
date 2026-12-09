@@ -35,6 +35,7 @@ function localResource(url) {
 // Atalho para o portal externo de livros e acesso separado ao catálogo Notion.
 // Link único de instalação: salva o endereço Notion no aparelho antes de instalar o PWA.
 // v176: o catálogo Notion abre diretamente da biblioteca principal, sem página intermediária.
+// Leitor PDF: restaura a ponta da folha na borda e remove a altura excedente que cortava o conteúdo.
 // As verificações de versão do editor foram atualizadas para a nova categoria.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
