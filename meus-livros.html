@@ -137,6 +137,7 @@
   </section>
 
   <section id="reader" class="reader" role="dialog" aria-modal="true" aria-label="Leitor PDF">
+    <div class="reader-immersive-meta" aria-live="polite"><span id="immersiveTitle"></span><span id="immersiveCount"></span></div>
     <div class="readerhead">
       <button id="close" type="button">← Voltar</button>
       <span id="title" class="title"></span>
@@ -792,6 +793,7 @@
       if (!session || session.closed || session !== active || !session.flip) return;
       try {session.page = safePage(session.flip.getCurrentPageIndex(),session.total);} catch {return;}
       $('count').textContent = `${session.page + 1} / ${session.total}`;
+      $('immersiveCount').textContent = `${session.page + 1} / ${session.total}`;
       $('previousPage').disabled=session.page===0;
       $('nextPage').disabled=session.page>=session.total-1;
       $('pageNumber').value = session.page+1;
@@ -939,8 +941,8 @@
       if(!readerFullscreen)return 1;
       const host=$('flipbook'),viewport=$('viewport');
       if(!host||!viewport||!host.offsetWidth||!host.offsetHeight)return 1;
-      const fit=Math.min((viewport.clientWidth-12)/host.offsetWidth,(viewport.clientHeight-12)/host.offsetHeight);
-      return clamp(fit,1,1.45);
+      const fit=Math.min((viewport.clientWidth-16)/host.offsetWidth,(viewport.clientHeight-16)/host.offsetHeight);
+      return clamp(fit,.5,2);
     }
     function applyReaderZoom(session,ratio){
       if(!session)return;
@@ -988,6 +990,7 @@
       $('readerTextMode').disabled=true;
       setReaderPrefsOpen(false);
       $('title').textContent = meta.name;
+      $('immersiveTitle').textContent = meta.name;
       $('count').textContent = '…';
       $('status').textContent = 'Abrindo o livro completo…';
       buttons.forEach(name => $(name).disabled = true);
@@ -1038,7 +1041,9 @@
         const height = Math.max(200,Math.floor(width/ratio));
         // Todos os PDFs ocupam melhor a altura disponível no celular,
         // mantendo o motor PageFlip, a numeração e a navegação originais.
-        const leafHeight = portraitLayout ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
+        // A folha física e o canvas usam exatamente a mesma proporção:
+        // evita margens vazias que faziam o papel parecer menor que o miolo.
+        const leafHeight = height;
         // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
         session.leafRatio=width/height;
         const fragment = document.createDocumentFragment();
@@ -1090,21 +1095,41 @@
       }
     }
     let readerFullscreen=false;
+    function refreshFullscreenGeometry(){
+      requestAnimationFrame(()=>{
+        if(!active)return;
+        applyReaderZoom(active,active.zoom||1);
+        queueReaderVolumeAlign(active);
+      });
+    }
     function enterReaderFullscreen(){
       if(!active||readerFullscreen)return;
       readerFullscreen=true;
       history.pushState({libriaReaderFullscreen:true},'',location.href);
       $('reader').classList.add('reader-fullscreen');
-      requestAnimationFrame(()=>{if(active){applyReaderZoom(active,active.zoom||1);queueReaderVolumeAlign(active);}});
+      refreshFullscreenGeometry();
+      // Usa o modo nativo quando o navegador Android permitir. O CSS imersivo
+      // continua funcionando como fallback em navegadores sem Fullscreen API.
+      try{
+        const request=$('reader').requestFullscreen?.({navigationUI:'hide'});
+        if(request?.catch)request.catch(()=>{});
+      }catch(error){console.warn('Tela inteira nativa indisponível; mantendo modo imersivo.',error);}
     }
     function leaveReaderFullscreen(){
       if(!readerFullscreen)return;
       readerFullscreen=false;
       $('reader').classList.remove('reader-fullscreen');
-      requestAnimationFrame(()=>{if(active){applyReaderZoom(active,active.zoom||1);queueReaderVolumeAlign(active);}});
+      if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
+      refreshFullscreenGeometry();
     }
     $('readerFullscreen').addEventListener('click',enterReaderFullscreen);
     window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen();});
+    document.addEventListener('fullscreenchange',()=>{
+      if(readerFullscreen&&document.fullscreenElement!==$('reader'))leaveReaderFullscreen();
+      else if(readerFullscreen)refreshFullscreenGeometry();
+    });
+    window.addEventListener('resize',()=>{if(readerFullscreen)refreshFullscreenGeometry();});
+    window.visualViewport?.addEventListener('resize',()=>{if(readerFullscreen)refreshFullscreenGeometry();});
     function closeReader() {
       readerFullscreen=false;
       $('reader').classList.remove('reader-fullscreen');
