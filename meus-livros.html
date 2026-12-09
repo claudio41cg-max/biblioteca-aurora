@@ -73,7 +73,7 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=16">
+  <link rel="stylesheet" href="./aurora-reader.css?v=17">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=2">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -137,7 +137,6 @@
   </section>
 
   <section id="reader" class="reader" role="dialog" aria-modal="true" aria-label="Leitor PDF">
-    <div class="reader-immersive-meta" aria-live="polite"><span id="immersiveTitle"></span><span id="immersiveCount"></span></div>
     <div class="readerhead">
       <button id="close" type="button">← Voltar</button>
       <span id="title" class="title"></span>
@@ -793,7 +792,6 @@
       if (!session || session.closed || session !== active || !session.flip) return;
       try {session.page = safePage(session.flip.getCurrentPageIndex(),session.total);} catch {return;}
       $('count').textContent = `${session.page + 1} / ${session.total}`;
-      $('immersiveCount').textContent = `${session.page + 1} / ${session.total}`;
       $('previousPage').disabled=session.page===0;
       $('nextPage').disabled=session.page>=session.total-1;
       $('pageNumber').value = session.page+1;
@@ -937,27 +935,19 @@
     window.addEventListener('resize',()=>{
       if(active?.physicalVolume)queueReaderVolumeAlign(active);
     });
-    function readerFullscreenFitScale(){
-      if(!readerFullscreen)return 1;
-      const host=$('flipbook'),viewport=$('viewport');
-      if(!host||!viewport||!host.offsetWidth||!host.offsetHeight)return 1;
-      const fit=Math.min((viewport.clientWidth-16)/host.offsetWidth,(viewport.clientHeight-16)/host.offsetHeight);
-      return clamp(fit,.5,2);
-    }
     function applyReaderZoom(session,ratio){
       if(!session)return;
       session.zoom=clamp(Math.round(ratio*10)/10,1,2);
       const host=$('flipbook');
-      const fitScale=readerFullscreenFitScale();
       if(session.textMode){
-        // No modo adaptado, a fonte cresce com o zoom; a escala extra é
-        // reservada ao aproveitamento da tela inteira.
-        host.style.transform=`translate(0px,0px) scale(${fitScale})`;
+        // Mantém a geometria do livro e a interação física do StPageFlip:
+        // apenas as letras crescem, com quebra de linha dentro da mesma folha.
+        host.style.transform='translate(0px,0px) scale(1)';
         $('reader').style.setProperty('--reader-text-zoomed-size',(readingPrefs.size*session.zoom).toFixed(1)+'px');
       }else{
-        // A escala de tela inteira amplia a folha existente sem recriar o
-        // StPageFlip nem perder a posição da leitura.
-        host.style.transform=`scale(${session.zoom*fitScale})`;
+        // A folha ampliada permanece centralizada: o gesto vira a página,
+        // sem deslocar o volume para os lados durante a animação.
+        host.style.transform=`scale(${session.zoom})`;
       }
       $('reader').classList.toggle('zoomed',session.zoom>1&&!session.textMode);
       $('reader').classList.toggle('text-mode',session.textMode);
@@ -990,7 +980,6 @@
       $('readerTextMode').disabled=true;
       setReaderPrefsOpen(false);
       $('title').textContent = meta.name;
-      $('immersiveTitle').textContent = meta.name;
       $('count').textContent = '…';
       $('status').textContent = 'Abrindo o livro completo…';
       buttons.forEach(name => $(name).disabled = true);
@@ -1041,9 +1030,7 @@
         const height = Math.max(200,Math.floor(width/ratio));
         // Todos os PDFs ocupam melhor a altura disponível no celular,
         // mantendo o motor PageFlip, a numeração e a navegação originais.
-        // A folha física e o canvas usam exatamente a mesma proporção:
-        // evita margens vazias que faziam o papel parecer menor que o miolo.
-        const leafHeight = height;
+        const leafHeight = portraitLayout ? Math.min(Math.floor($('viewport').clientHeight-2),Math.ceil(height*1.06)) : height;
         // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
         session.leafRatio=width/height;
         const fragment = document.createDocumentFragment();
@@ -1094,57 +1081,24 @@
         if (session === active) $('status').textContent = 'Erro ao abrir o livro: ' + (error?.message || String(error));
       }
     }
-    let readerFullscreen=false,readerFullscreenHistoryEntry=false;
-    function refreshFullscreenGeometry(){
-      requestAnimationFrame(()=>{
-        if(!active)return;
-        applyReaderZoom(active,active.zoom||1);
-        queueReaderVolumeAlign(active);
-      });
-    }
-    function addReaderFullscreenHistoryFallback(){
-      if(!readerFullscreen||readerFullscreenHistoryEntry)return;
-      readerFullscreenHistoryEntry=true;
-      history.pushState({libriaReaderFullscreen:true},'',location.href);
-    }
+    let readerFullscreen=false;
     function enterReaderFullscreen(){
       if(!active||readerFullscreen)return;
       readerFullscreen=true;
+      history.pushState({libriaReaderFullscreen:true},'',location.href);
       $('reader').classList.add('reader-fullscreen');
-      refreshFullscreenGeometry();
-      // A API nativa usa o próprio Voltar do Android. Só criamos uma entrada
-      // de histórico se o navegador não oferecer tela inteira ou recusá-la.
-      try{
-        const request=$('reader').requestFullscreen?.({navigationUI:'hide'});
-        if(request?.catch)request.catch(error=>{
-          console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
-          addReaderFullscreenHistoryFallback();
-        });
-        else if(!request)addReaderFullscreenHistoryFallback();
-      }catch(error){
-        console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
-        addReaderFullscreenHistoryFallback();
-      }
+      requestAnimationFrame(()=>{if(active){applyReaderZoom(active,active.zoom||1);queueReaderVolumeAlign(active);}});
     }
-    function leaveReaderFullscreen(fromHistory=false){
+    function leaveReaderFullscreen(){
       if(!readerFullscreen)return;
       readerFullscreen=false;
-      readerFullscreenHistoryEntry=false;
       $('reader').classList.remove('reader-fullscreen');
-      if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
-      refreshFullscreenGeometry();
+      requestAnimationFrame(()=>{if(active){applyReaderZoom(active,active.zoom||1);queueReaderVolumeAlign(active);}});
     }
     $('readerFullscreen').addEventListener('click',enterReaderFullscreen);
-    window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen(true);});
-    document.addEventListener('fullscreenchange',()=>{
-      if(readerFullscreen&&document.fullscreenElement!==$('reader'))leaveReaderFullscreen();
-      else if(readerFullscreen)refreshFullscreenGeometry();
-    });
-    window.addEventListener('resize',()=>{if(readerFullscreen)refreshFullscreenGeometry();});
-    window.visualViewport?.addEventListener('resize',()=>{if(readerFullscreen)refreshFullscreenGeometry();});
+    window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen();});
     function closeReader() {
       readerFullscreen=false;
-      readerFullscreenHistoryEntry=false;
       $('reader').classList.remove('reader-fullscreen');
       generation++;
       const session = active;
