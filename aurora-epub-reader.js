@@ -7,7 +7,7 @@
   const txtTitle=query.get('txt');
   const id=txtTitle?'txt:'+txtTitle:query.get('livro');
   const stage=document.querySelector('.reader-stage');
-  let readerFullscreen=false;
+  let readerFullscreen=false,readerFullscreenHistoryEntry=false;
   let fullscreenResizeTimer=null;
   function redrawAfterFullscreen(){
     clearTimeout(fullscreenResizeTimer);
@@ -16,6 +16,7 @@
   function enterReaderFullscreen(){
     if(readerFullscreen||!epub)return;
     readerFullscreen=true;
+    readerFullscreenHistoryEntry=true;
     history.pushState({libriaEPUBFullscreen:true},'',location.href);
     document.body.classList.add('reader-fullscreen');
     requestAnimationFrame(redrawAfterFullscreen);
@@ -24,15 +25,17 @@
       if(request?.catch)request.catch(()=>{});
     }catch(error){console.warn('Tela inteira nativa indisponível; mantendo modo imersivo.',error);}
   }
-  function leaveReaderFullscreen(){
+  function leaveReaderFullscreen(fromHistory=false){
     if(!readerFullscreen)return;
     readerFullscreen=false;
+    if(fromHistory)readerFullscreenHistoryEntry=false;
+    else if(readerFullscreenHistoryEntry){readerFullscreenHistoryEntry=false;history.back();}
     document.body.classList.remove('reader-fullscreen');
     if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
     requestAnimationFrame(redrawAfterFullscreen);
   }
   $('fullscreenButton').addEventListener('click',enterReaderFullscreen);
-  window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen();});
+  window.addEventListener('popstate',()=>{if(readerFullscreen)leaveReaderFullscreen(true);});
   document.addEventListener('fullscreenchange',()=>{
     if(readerFullscreen&&document.fullscreenElement!==document.body)leaveReaderFullscreen();
     else if(readerFullscreen)redrawAfterFullscreen();
