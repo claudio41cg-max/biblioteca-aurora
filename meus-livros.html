@@ -821,26 +821,6 @@
       return host;
     }
 
-    // Corrige a geometria vertical da dobra no celular. O StPageFlip, por
-    // padrão, puxa a ponta para dentro da folha durante o gesto; isso fazia
-    // a página parecer encolher e deixava trechos do texto encobertos.
-    // Mantemos o movimento horizontal, a sombra e os 900 ms originais.
-    function softenPageCornerLift(point,height,corner){
-      const inset=Math.min(.85,Math.max(.5,height*.001));
-      return {x:point.x,y:corner==='bottom'?height-inset:inset};
-    }
-    function installFullHeightTurn(session){
-      if(innerWidth>=670||!session.physicalBook)return;
-      const controller=session.flip?.getFlipController?.();
-      if(!controller||typeof controller.do!=='function')return;
-      const drawOriginal=controller.do;
-      controller.do=function(point){
-        const calc=controller.getCalculation?.();
-        const height=session.flip?.getBoundsRect?.()?.height;
-        if(!calc||!(height>0)||!Number.isFinite(point?.y))return drawOriginal.call(this,point);
-        return drawOriginal.call(this,softenPageCornerLift(point,height,calc.getCorner()));
-      };
-    }
     // O folheio PDF mantém a geometria nativa do StPageFlip, igual aos PDFs
     // sem acabamento. O volume decorativo é posicionado fora das folhas e
     // nunca modifica transform, transform-origin ou clip-path do motor.
@@ -1066,7 +1046,8 @@
           flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
         });
         session.flip.loadFromHTML(session.pages);
-        installFullHeightTurn(session);
+        // Mantém o cálculo nativo do StPageFlip: o dedo define livremente
+        // a altura da dobra, inclusive ao puxar de cima ou de baixo.
         host.classList.add('ready');
         installReaderVolume(session,book,meta);
         session.flip.on('changeState',event=>{
