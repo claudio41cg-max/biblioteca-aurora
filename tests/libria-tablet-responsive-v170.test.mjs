@@ -27,8 +27,7 @@ for(const [name,html] of [['catálogo',index],['editor de estantes',editor],['PD
   assert.ok(html.includes('libria-tablet.css?v=1'),'CSS tablet ausente em '+name);
 }
 assert.match(epubReader,/usePortrait:innerWidth<700\|\|window\.matchMedia\?\.\('\(orientation: portrait\)'\)\.matches===true/);
-assert.match(epubReader,/const widthLimit=document\.body\.classList\.contains\('reader-fullscreen'\)\?availableWidth:Math\.min\(availableWidth,520\)/);
-assert.match(epubReader,/Math\.min\(widthLimit,availableHeight\*ratio\)/);
+assert.match(epubReader,/Math\.min\(availableWidth,availableHeight\*ratio,520\)/);
 assert.match(pdf,/const portraitLayout = mobile \|\| window\.matchMedia\?\.\('\(orientation: portrait\)'\)\.matches === true/);
 assert.match(pdf,/usePortrait:portraitLayout/);
 assert.match(pdf,/Math\.min\(540,innerWidth-36\)/);
