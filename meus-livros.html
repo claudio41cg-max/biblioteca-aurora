@@ -1102,25 +1102,34 @@
         queueReaderVolumeAlign(active);
       });
     }
+    function addReaderFullscreenHistoryFallback(){
+      if(!readerFullscreen||readerFullscreenHistoryEntry)return;
+      readerFullscreenHistoryEntry=true;
+      history.pushState({libriaReaderFullscreen:true},'',location.href);
+    }
     function enterReaderFullscreen(){
       if(!active||readerFullscreen)return;
       readerFullscreen=true;
-      readerFullscreenHistoryEntry=true;
-      history.pushState({libriaReaderFullscreen:true},'',location.href);
       $('reader').classList.add('reader-fullscreen');
       refreshFullscreenGeometry();
-      // Usa o modo nativo quando o navegador Android permitir. O CSS imersivo
-      // continua funcionando como fallback em navegadores sem Fullscreen API.
+      // A API nativa usa o próprio Voltar do Android. Só criamos uma entrada
+      // de histórico se o navegador não oferecer tela inteira ou recusá-la.
       try{
         const request=$('reader').requestFullscreen?.({navigationUI:'hide'});
-        if(request?.catch)request.catch(()=>{});
-      }catch(error){console.warn('Tela inteira nativa indisponível; mantendo modo imersivo.',error);}
+        if(request?.catch)request.catch(error=>{
+          console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
+          addReaderFullscreenHistoryFallback();
+        });
+        else if(!request)addReaderFullscreenHistoryFallback();
+      }catch(error){
+        console.warn('Tela inteira nativa indisponível; usando modo imersivo.',error);
+        addReaderFullscreenHistoryFallback();
+      }
     }
     function leaveReaderFullscreen(fromHistory=false){
       if(!readerFullscreen)return;
       readerFullscreen=false;
-      if(fromHistory)readerFullscreenHistoryEntry=false;
-      else if(readerFullscreenHistoryEntry){readerFullscreenHistoryEntry=false;history.back();}
+      readerFullscreenHistoryEntry=false;
       $('reader').classList.remove('reader-fullscreen');
       if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});
       refreshFullscreenGeometry();
