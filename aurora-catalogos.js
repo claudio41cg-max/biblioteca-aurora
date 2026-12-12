@@ -311,7 +311,7 @@
     });
     return card;
   }
-  const homePageSize=30;
+  const homePageSize=15;
   const bookCount=count=>count===1?'1 livro':count+' livros';
 
   function homeSectionFor(category,items,{limit=homePageSize,makeCard=homeCardFor,emptyMessage,deferCards=false}={}){
