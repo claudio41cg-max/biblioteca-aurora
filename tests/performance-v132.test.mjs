@@ -19,7 +19,7 @@ test('os módulos de catálogo e o carregador 3D mantêm sintaxe válida',()=>{
 test('os cartões 3D de gêneros fora da tela ficam adiados',()=>{
   assert.match(catalog,/deferCards:true/);
   assert.match(catalog,/new IntersectionObserver/);
-  assert.match(catalog,/rootMargin:'520px 0px'/);
+  assert.match(catalog,/rootMargin:'220px 0px'/);
   assert.match(catalog,/preview\.hydrateHomeSection\?\.\(entry\.target\)/);
   assert.match(catalog,/cardObserver\?\.disconnect\(\)/);
   assert.match(preview,/deferredHomeSections=new WeakMap\(\)/);
@@ -50,8 +50,8 @@ test('o WebGL só é importado ao abrir um livro ou solicitar a prévia 3D',()=>
 });
 
 test('a versão PWA e os arquivos de catálogo estão na v162',()=>{
-  assert.match(sw,/const CACHE = 'libria-v171'/);
-  assert.match(sw,/const HOME = '\.\/index\.html\?v=171'/);
+  assert.match(sw,/const CACHE = 'libria-v179'/);
+  assert.match(sw,/const HOME = '\.\/index\.html\?v=179'/);
   assert.match(html,/manifest\.webmanifest\?v=171/);
   assert.match(html,/libria-catalogo\.js\?v=14/);
   assert.match(html,/aurora-catalogos\.js\?v=12/);
