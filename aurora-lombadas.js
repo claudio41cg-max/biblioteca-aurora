@@ -34,7 +34,7 @@
     const normalized=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     return /harry\s*potter/.test(normalized) || /harrypotter/.test(normalized);
   }
-  async function enhance(button){
+  async function renderSpine(button){
     if(button.dataset.lombada)return;
     const cover=button.querySelector('.shelf-book-cover img')?.getAttribute('src')||'';
     if(button.dataset.realSpine==='true'||button.dataset.coverDerived!=='true'||!cover){
@@ -49,7 +49,9 @@
     const title=titleNode?.textContent?.trim()||button.dataset.rawTitle||'';
     const author=button.dataset.author || window.AuroraBookInfo?.find(title)?.author || '';
     const coverSource=button.dataset.coverSource;
-    const dpr=Math.min(5,Math.max(4,window.devicePixelRatio||1),2048/h);
+    // Resolução suficiente para a lombada em tela, sem renderizar cinco vezes
+    // a resolução física de todos os livros no celular.
+    const dpr=Math.min(2.5,Math.max(1.25,window.devicePixelRatio||1),2048/h);
     // Piloto exclusivo de Harry Potter: mesma matriz 512×1920 usada pelo
     // acabamento da lombada no livro 3D, mas aplicada como textura 2D na estante.
     // Os demais títulos continuam com a resolução e o tratamento atuais.
@@ -104,15 +106,49 @@
   }
   const library=document.getElementById('library') || document.getElementById('shelfScene');
   if(!library)return;
-  let scheduled=false;
+  let scheduled=false,running=false;
+  const queue=[];
+  const queued=new WeakSet();
+  const observer=typeof IntersectionObserver==='function'
+    ?new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        observer.unobserve(entry.target);
+        enqueue(entry.target);
+      }
+    },{rootMargin:'220px 0px'})
+    :null;
+  function enqueue(button){
+    if(!button||button.dataset.lombada||queued.has(button))return;
+    queued.add(button);
+    queue.push(button);
+    runQueue();
+  }
+  function runQueue(){
+    if(running||!queue.length)return;
+    running=true;
+    const next=async()=>{
+      const button=queue.shift();
+      try{if(button?.isConnected)await renderSpine(button);}
+      finally{
+        if(button)queued.delete(button);
+        running=false;
+        if(queue.length)runQueue();
+      }
+    };
+    if(typeof requestIdleCallback==='function')requestIdleCallback(()=>{void next();},{timeout:900});
+    else requestAnimationFrame(()=>{void next();});
+  }
+  function observeBook(button){
+    if(!button||button.dataset.lombada||queued.has(button))return;
+    if(observer)observer.observe(button);
+    else enqueue(button);
+  }
+  // A chamada externa também entra na fila; nunca cria várias texturas grandes
+  // em paralelo durante a montagem de uma estante.
+  function enhance(button){observeBook(button);return Promise.resolve();}
   function processAll(){
-    const books=Array.from(library.querySelectorAll('.book-spine:not([data-lombada])'));
-    // Prepara até quatro texturas de cada vez para não travar o celular.
-    let index=0;
-    async function worker(){
-      while(index<books.length){const button=books[index++];await enhance(button);}
-    }
-    return Promise.all(Array.from({length:Math.min(4,books.length)},worker));
+    for(const button of library.querySelectorAll('.book-spine:not([data-lombada])'))observeBook(button);
   }
   function schedule(){
     if(scheduled)return;
