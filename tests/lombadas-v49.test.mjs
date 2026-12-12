@@ -14,7 +14,8 @@ assert.match(surfaces,/ctx\.drawImage\(image,0,0,image\.naturalWidth,image\.natu
 assert.doesNotMatch(surfaces,/image\.naturalWidth\*\.12/);
 assert.doesNotMatch(spine,/tries<14/);
 assert.match(spine,/dataset\.realSpine==='true'/);
-assert.match(imported,/recoverQueue/);
+assert.doesNotMatch(imported,/recoverQueue|recoverInBackground/);
+assert.match(imported,/await recoverEdition\(button,book\)/);
 assert.match(imported,/book\.editionArtVersion!==1/);
 assert.match(imported,/cover:epub\.cover,back:epub\.back,spine:epub\.spineImage/);
 assert.match(covers,/const palettes=\[/);
