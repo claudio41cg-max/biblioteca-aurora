@@ -72,6 +72,7 @@
       }else if(book.format==='audio'){
         art=await formats.audioMetadata(stored.data,stored.mime?.includes('mp4')?'livro.m4b':stored.name);
       }else{
+        if(!window.pdfjsLib&&typeof window.LibriaLoadPdf==='function')await window.LibriaLoadPdf();
         if(!window.pdfjsLib||!window.AuroraPDFCovers)return;
         await window.LibriaPDFWorkerReady;
         pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.js?v=3.11.174',document.baseURI).href;
@@ -161,16 +162,12 @@
         created:book.created||0
       })).sort((a,b)=>a.created-b.created);
       const usedDemo=new Set();
-      const recoverQueue=[];
       for(const book of imported){
         // O editor não possui as fileiras do catálogo principal, mas ainda
         // precisa auditar a arte original no IndexedDB.
         const row=document.getElementById('shelf-'+book.category);
-        const needsRecovery=needsEdition(book);
-        if(needsRecovery)recoverQueue.push({button:null,book});
         if(!row) continue;
         const button=shelf.makeSpine(book);
-        if(needsRecovery)recoverQueue[recoverQueue.length-1].button=button;
         button.title=book.title+(book.coverSource==='generated'?' • capa ilustrativa; tocar para abrir em 3D':' • tocar para ver a edição em 3D');
         button.addEventListener('click',()=>{
           takeBookFromShelf(button,book).catch(error=>{
@@ -193,20 +190,8 @@
         }
         shelf.refreshCount(book.category);
       }
-      // Recuperação gradual na estante: não é necessário abrir cada EPUB.
-      // Trabalha em sequência para não descompactar vários livros ao mesmo tempo.
-      if(recoverQueue.length){
-        const recoverInBackground=async()=>{
-          for(const {button,book} of recoverQueue){
-            try{
-              await recoverEdition(button,book);
-            }catch(error){console.warn('Arte da edição pendente:',error);}
-            await new Promise(resolve=>setTimeout(resolve,60));
-          }
-        };
-        if(typeof requestIdleCallback==='function')requestIdleCallback(()=>recoverInBackground(),{timeout:3000});
-        else setTimeout(recoverInBackground,600);
-      }
+      // Capas e lombadas pendentes são recuperadas somente quando o livro
+      // é aberto. Não descompactar o acervo inteiro durante a inicialização.
       window.AuroraImportedBooks=imported;
       window.AuroraImportedProgress=progress;
       document.dispatchEvent(new CustomEvent('aurora:library-data',{detail:{books:imported,progress}}));
