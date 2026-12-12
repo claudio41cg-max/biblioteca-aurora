@@ -24,6 +24,10 @@ test('o editor também executa a recuperação de lombadas dos arquivos locais',
   ]) assert.ok(editor.includes(asset),'Dependência ausente do editor: '+asset);
   assert.doesNotMatch(imported,/recoverQueue|recoverInBackground/);
   assert.match(imported,/await recoverEdition\(button,book\)/);
+  assert.match(imported,/readBookMetadata=\(\)=>new Promise/);
+  assert.match(imported,/objectStore\('books'\)\.openCursor\(\)/);
+  assert.match(imported,/const \{data,audioParts,\.\.\.metadata\}=book/);
+  assert.doesNotMatch(imported,/readAll\('books'\)/);
   assert.match(imported,/if\(!row\) continue;/);
   assert.match(imported,/else document\.dispatchEvent\(new CustomEvent\('aurora:book-cover-updated'/);
 });
