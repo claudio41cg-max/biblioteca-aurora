@@ -69,7 +69,7 @@ assert.match(index,/aurora-novos-formatos\.js\?v=21/);
 assert.match(index,/aurora-pdf-import\.js\?v=20/);
 assert.match(pdfReader,/libria-pdf-worker\.js\?v=7/);
 assert.match(sw,/const CACHE = 'libria-v179'/);
-assert.match(sw,/pdf\.worker\.min\.js\?v=3\.11\.174&fallback=4/);
+assert.doesNotMatch(sw,/fallback=3|fallback=4/);
 assert.equal(manifest.start_url,'./index.html?v=179');
 new Function(pdfLoader);
 console.log('LIBRIA: importação PDF/EPUB compatível com Android sem execução dinâmica de código.');
