@@ -112,9 +112,24 @@
     }
     return null;
   }
+  let jszipLoading=null;
+  async function ensureJSZip(){
+    if(window.JSZip)return window.JSZip;
+    if(!jszipLoading){
+      jszipLoading=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='./vendor/jszip.min.js';
+        script.async=true;
+        script.onload=()=>window.JSZip?resolve(window.JSZip):reject(new Error('O módulo EPUB não publicou o JSZip.'));
+        script.onerror=()=>reject(new Error('Não foi possível carregar o módulo EPUB.'));
+        document.head.append(script);
+      }).catch(error=>{jszipLoading=null;throw error;});
+    }
+    return jszipLoading;
+  }
   async function openEpub(data,{withArt=true}={}){
-    if(!window.JSZip)throw new Error('O módulo EPUB ainda não carregou. Abra o aplicativo novamente.');
-    const zip=await JSZip.loadAsync(data);
+    const JSZipModule=await ensureJSZip();
+    const zip=await JSZipModule.loadAsync(data);
     // Algumas edições trazem nomes percent-encoded ou diferenças de maiúsculas no ZIP.
     const filenames=new Map(Object.keys(zip.files).filter(path=>!zip.files[path].dir).map(path=>[path.toLowerCase(),path]));
     const entry=path=>zip.file(path)||zip.file(filenames.get(String(path).toLowerCase())||'');
