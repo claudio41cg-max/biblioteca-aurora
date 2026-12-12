@@ -73,8 +73,8 @@ assert.deepEqual(lettering.filter(value=>value==='Livro'),['Livro','Livro']);
 assert.ok(lettering.some(value=>value.includes('Harry Potter')));
 assert.deepEqual(outlines.filter(value=>value==='Livro'),['Livro']);
 assert.ok(outlines.some(value=>value.includes('Harry Potter')),'o título de Harry Potter recebe contorno de impressão');
-assert.equal(canvasSizes.filter(canvas=>canvas.width===184&&canvas.height===680).length,2,
-  'os livros que não são Harry Potter mantêm a resolução anterior');
+assert.equal(canvasSizes.filter(canvas=>canvas.width===92&&canvas.height===340).length,2,
+  'os livros que não são Harry Potter usam resolução 2x para reduzir o custo de renderização');
 assert.equal(canvasSizes.filter(canvas=>canvas.width===512&&canvas.height===1920).length,1,
   'somente Harry Potter usa a mesma matriz de alta resolução do livro 3D');
 const [crop]=imageDraws.filter(args=>args[8]===1000);
