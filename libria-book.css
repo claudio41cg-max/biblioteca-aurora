@@ -17,7 +17,7 @@
 .libria-app-menu .aurora-install-button:not([hidden]){background:#d8b77f;color:#2b2116;margin-top:5px}
 .libria-legacy-controls[hidden]{display:none!important}
 #statsButton{font:600 13px system-ui,sans-serif}
-.libria-catalog-source{position:absolute!important;left:-220vw!important;top:0!important;width:min(940px,100vw)!important;max-width:940px!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important;margin:0!important}
+.libria-catalog-source{display:none!important}
 .libria-catalog-home[hidden]{display:none!important}
 .libria-catalog-home{position:fixed;inset:0;z-index:3400;overflow:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#2b4942 0%,#122722 48%,#081715 100%);color:#f4e4c9;font-family:Georgia,"Times New Roman",serif}
 .libria-catalog-panel{width:min(100%,780px);margin:0 auto}
