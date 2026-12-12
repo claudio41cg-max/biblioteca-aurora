@@ -1,9 +1,9 @@
-const CACHE = 'libria-v171';
-const HOME = './index.html?v=171';
-const EDITOR = './nova-estante.html?v=171';
+const CACHE = 'libria-v179';
+const HOME = './index.html?v=179';
+const EDITOR = './nova-estante.html?v=179';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=171';
+const SETTINGS = './configuracoes.html?v=179';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -77,41 +77,11 @@ async function prepareHome() {
   resources.add(new URL('./aurora-reader-notes.js?v=1', SCOPE).href);
   resources.add(new URL('./libria-reader-return.js?v=3', SCOPE).href);
   // PDF.js and its exact matching worker are hosted locally for reliable tablet/PWA imports.
+  // O PDF worker é armazenado uma única vez. Variantes de query string do
+  // mesmo bundle criavam cópias idênticas no Cache Storage.
   resources.add(new URL('./vendor/pdf.worker.min.js?v=3.11.174', SCOPE).href);
-  resources.add(new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=3', SCOPE).href);
-  resources.add(new URL('./vendor/pdf.worker.min.js?v=3.11.174&fallback=4', SCOPE).href);
-  for (const asset of [
-    './assets/ambientes/parede-5.svg','./assets/ambientes/parede-6.svg',
-    './assets/ambientes/parede-7.svg','./assets/ambientes/parede-8.svg',
-    './assets/ambientes/prateleira-5.svg','./assets/ambientes/prateleira-6.svg',
-    './assets/ambientes/prateleira-7.svg','./assets/ambientes/prateleira-8.svg',
-    './assets/customizador/coruja-mensageira.png',
-    './assets/customizador/chapeu-bruxo.png',
-    './assets/customizador/pocoes-magicas.png',
-    './assets/customizador/caldeirao-magico.png',
-    './assets/customizador/ampulheta-celestial.png',
-    './assets/customizador/arvore-natalina.svg',
-    './assets/customizador/presentes-natalinos.svg',
-    './assets/customizador/natal-arvore.png',
-    './assets/customizador/natal-papai-noel.png',
-    './assets/customizador/natal-rena.png',
-    './assets/customizador/natal-boneco-de-neve.png',
-    './assets/customizador/natal-presentes.png',
-    './assets/customizador/natal-lanterna.png',
-    './assets/customizador/natal/arvore-natalina.png',
-    './assets/customizador/natal/boneco-de-neve.png',
-    './assets/customizador/natal/papai-noel.png',
-    './assets/customizador/natal/rena-natalina.png',
-    './assets/customizador/professor/corujinha-professora.png',
-    './assets/customizador/professor/livros-maca-lapis.png',
-    './assets/customizador/professor/globo-academico.png',
-    './assets/customizador/professor/diploma-professor.png',
-    './assets/customizador/professor/quadro-professor.png',
-    './assets/customizador/professor/diploma-formatura.png',
-    './assets/customizador/professor/quadro-academico.png',
-    './assets/customizador/professor/caneca-material-escolar.png',
-    './assets/customizador/professor/caneca-professor-personalizada.png'
-  ]) resources.add(new URL(asset, SCOPE).href);
+  // Imagens do customizador, Natal e professor são carregadas e armazenadas
+  // somente quando a pessoa abre esses recursos, nunca na inicialização.
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);
   await cache.addAll([...resources]);
@@ -127,9 +97,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    const previous = names.filter(name => name !== CACHE && PROJECT_CACHE.test(name)).at(-1);
-    // Preserve a edição anterior como reserva para leitores já usados offline.
-    await Promise.all(names.filter(name => name !== CACHE && name !== previous && PROJECT_CACHE.test(name))
+    // O cache novo só é ativado depois de o app shell e os recursos essenciais
+    // terem sido gravados. Não manter cópias completas de versões antigas.
+    await Promise.all(names.filter(name => name !== CACHE && PROJECT_CACHE.test(name))
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -137,11 +107,7 @@ self.addEventListener('activate', event => {
 
 async function cached(resource, options) {
   const current = await caches.open(CACHE);
-  const hit = await current.match(resource, options);
-  if (hit) return hit;
-  const names = await caches.keys();
-  const previous = names.filter(name => name !== CACHE && PROJECT_CACHE.test(name)).at(-1);
-  return previous ? (await caches.open(previous)).match(resource, options) : undefined;
+  return current.match(resource, options);
 }
 
 function offlinePage() {
