@@ -98,9 +98,9 @@ test('os cartões do catálogo ficam em marfim claro e os controles ganham contr
 });
 
 test('a versão PWA e os arquivos principais estão atualizados para v162',()=>{
-  assert.ok(sw.includes("const CACHE = 'libria-v171';"));
-  assert.ok(sw.includes("const HOME = './index.html?v=171';"));
-  assert.equal(manifest.start_url,'./index.html?v=171');
+  assert.ok(sw.includes("const CACHE = 'libria-v179';"));
+  assert.ok(sw.includes("const HOME = './index.html?v=179';"));
+  assert.equal(manifest.start_url,'./index.html?v=179');
   assert.ok(html.includes('libria-catalogo.js?v=14'));
   assert.ok(html.includes('libria-palette.css?v=4'));
   assert.ok(html.includes('aurora-formatos.js?v=18'));
