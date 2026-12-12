@@ -215,11 +215,11 @@ test('o seletor de livros preserva a rolagem da página e do catálogo aberto',(
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v171';"),true);
+  assert.equal(sw.includes("const CACHE = 'libria-v179';"),true);
   assert.ok(sw.includes('libria-reader-return.js?v=3'));
-  assert.ok(sw.includes("const HOME = './index\.html\?v=171';"));
-  assert.ok(sw.includes("const EDITOR = './nova-estante\.html\?v=171';"));
-  assert.ok(html.includes('./manifest.webmanifest?v=171'));
+  assert.ok(sw.includes("const HOME = './index\.html\?v=179';"));
+  assert.ok(sw.includes("const EDITOR = './nova-estante\.html\?v=179';"));
+  assert.ok(html.includes('./manifest.webmanifest?v=179'));
 });
 
 test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',()=>{
@@ -234,8 +234,8 @@ test('todos os livros da home usam o volume 3D completo e abrem o mesmo leitor',
   assert.ok(catalogCss.includes('.libria-home-cover{position:relative;display:block'));
 });
 
-test('cada gênero mostra 30 livros por lote e pagina separadamente',()=>{
-  assert.ok(catalog3d.includes('const homePageSize=30'));
+test('cada gênero mostra 15 livros por lote e pagina separadamente',()=>{
+  assert.ok(catalog3d.includes('const homePageSize=15'));
   assert.ok(catalog.includes('const visibleByGenre=new Map()'));
   assert.ok(catalog3d.includes('moreButton.dataset.moreGenre=category.id'));
   assert.ok(catalog.includes('visibleByGenre.set(id,(visibleByGenre.get(id)||PAGE_SIZE)+PAGE_SIZE)'));
@@ -294,14 +294,22 @@ test('o catálogo inicial agrupa livros por gênero, filtra e navega para as est
   assert.equal(ids.libriaHomeBooks.children.length,2);
   const romanceSection=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='romance');
   const fictionSection=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='ficcao');
-  assert.equal(romanceSection.children[1].children.length,30);
-  assert.equal(romanceSection.children[2].textContent,'Mostrar mais 30 livros');
+  assert.equal(romanceSection.children[1].children.length,15);
+  assert.equal(romanceSection.children[2].textContent,'Mostrar mais 15 livros');
   assert.equal(fictionSection.children[1].children.length,2);
   ids.libriaHomeBooks.fire('click',romanceSection.children[2]);
   const romanceAfterOneMore=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='romance');
-  assert.equal(romanceAfterOneMore.children[1].children.length,60);
-  assert.equal(romanceAfterOneMore.children[2].textContent,'Mostrar mais 5 livros');
+  assert.equal(romanceAfterOneMore.children[1].children.length,30);
+  assert.equal(romanceAfterOneMore.children[2].textContent,'Mostrar mais 15 livros');
   ids.libriaHomeBooks.fire('click',romanceAfterOneMore.children[2]);
+  const romanceAfterTwoMore=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='romance');
+  assert.equal(romanceAfterTwoMore.children[1].children.length,45);
+  assert.equal(romanceAfterTwoMore.children[2].textContent,'Mostrar mais 15 livros');
+  ids.libriaHomeBooks.fire('click',romanceAfterTwoMore.children[2]);
+  const romanceAfterThreeMore=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='romance');
+  assert.equal(romanceAfterThreeMore.children[1].children.length,60);
+  assert.equal(romanceAfterThreeMore.children[2].textContent,'Mostrar mais 5 livros');
+  ids.libriaHomeBooks.fire('click',romanceAfterThreeMore.children[2]);
   const romanceComplete=ids.libriaHomeBooks.children.find(section=>section.dataset.genreSection==='romance');
   assert.equal(romanceComplete.children[1].children.length,65);
   assert.equal(romanceComplete.children.length,2);
