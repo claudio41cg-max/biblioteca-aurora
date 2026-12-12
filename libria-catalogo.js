@@ -139,7 +139,7 @@
         observer.unobserve(entry.target);
         preview.hydrateHomeSection?.(entry.target);
       }
-    },{root:null,rootMargin:'520px 0px'});
+    },{root:null,rootMargin:'220px 0px'});
     cardObserver=observer;
     pending.forEach(section=>observer.observe(section));
   }
