@@ -37,6 +37,7 @@ function localResource(url) {
 // v176: o catálogo Notion abre diretamente da biblioteca principal, sem página intermediária.
 // Leitor PDF: mantém a dobra nativa do StPageFlip, sem fixar a ponta nem achatar o gesto vertical.
 // As verificações de versão do editor foram atualizadas para a nova categoria.
+// O catálogo-fonte permanece no DOM para consulta, mas não é renderizado; esta revisão atualiza o shell e o CSS leve.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
