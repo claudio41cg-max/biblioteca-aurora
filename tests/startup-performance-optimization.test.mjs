@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
+import test from 'node:test';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const index=read('index.html');
