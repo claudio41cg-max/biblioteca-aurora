@@ -133,6 +133,7 @@
       finally{
         if(button)queued.delete(button);
         running=false;
+        if(button?.isConnected&&!button.dataset.lombada&&button.offsetWidth>8&&button.offsetHeight>40)observeBook(button);
         if(queue.length)runQueue();
       }
     };
