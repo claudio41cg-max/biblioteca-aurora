@@ -64,9 +64,9 @@ assert.ok(browserContext.pdfjsWorker?.WorkerMessageHandler);
 assert.equal(browserContext.pdfjsLib.GlobalWorkerOptions.workerSrc,
   'https://example.test/biblioteca/vendor/pdf.worker.min.js?v=3.11.174');
 
-assert.match(index,/libria-pdf-worker\.js\?v=7/);
+assert.doesNotMatch(index,/libria-pdf-worker\.js/);
 assert.match(index,/aurora-novos-formatos\.js\?v=21/);
-assert.match(index,/aurora-pdf-import\.js\?v=20/);
+assert.match(index,/aurora-pdf-import\.js\?v=21/);
 assert.match(pdfReader,/libria-pdf-worker\.js\?v=7/);
 assert.match(sw,/const CACHE = 'libria-v179'/);
 assert.doesNotMatch(sw,/fallback=3|fallback=4/);
