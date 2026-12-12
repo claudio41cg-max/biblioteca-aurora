@@ -143,7 +143,25 @@
       query.onerror=()=>reject(query.error||new Error('Não foi possível ler o acervo local.'));
       tx.onabort=()=>reject(tx.error||new Error('A leitura do acervo local foi interrompida.'));
     });
-    Promise.all([readAll('books'),readAll('progress')]).then(([books,progress])=>{
+    // O catálogo só precisa dos metadados. Percorrer os registros evita manter
+    // todos os PDFs, EPUBs e partes de audiolivros carregados em memória de uma vez.
+    const readBookMetadata=()=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('books','readonly');
+      const cursorRequest=tx.objectStore('books').openCursor();
+      const result=[];
+      cursorRequest.onsuccess=()=>{
+        const cursor=cursorRequest.result;
+        if(!cursor){resolve(result);return;}
+        const book=cursor.value||{};
+        const {data,audioParts,...metadata}=book;
+        metadata.audioPartsCount=Number(book.audioPartsCount)||book.audioParts?.length||0;
+        result.push(metadata);
+        cursor.continue();
+      };
+      cursorRequest.onerror=()=>reject(cursorRequest.error||new Error('Não foi possível percorrer o acervo local.'));
+      tx.onabort=()=>reject(tx.error||new Error('A leitura do acervo local foi interrompida.'));
+    });
+    Promise.all([readBookMetadata(),readAll('progress')]).then(([books,progress])=>{
       db.close();
       const lastPages=new Map(progress.map(item=>[item.id,item]));
       const imported=books.map(book=>({
