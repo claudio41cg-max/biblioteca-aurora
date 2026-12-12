@@ -4,6 +4,7 @@ import {Script} from 'node:vm';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const index=read('index.html');
+const shell=read('libria-book.css');
 const sw=read('sw.js');
 const importer=read('aurora-importados.js');
 const spines=read('aurora-lombadas.js');
@@ -21,6 +22,11 @@ test('a home page não baixa nem executa bibliotecas de importação até serem 
   assert.match(formats,/async function ensureJSZip\(\)/);
   assert.match(formats,/script\.src='\.\/vendor\/jszip\.min\.js'/);
   assert.doesNotThrow(()=>new Script(pdfLoader));
+});
+
+test('a biblioteca-fonte permanece acessível ao catálogo sem renderizar capas duplicadas fora da tela',()=>{
+  assert.match(index,/class="library libria-catalog-source" id="library"/);
+  assert.match(shell,/\.libria-catalog-source\{display:none!important\}/);
 });
 
 test('o catálogo lê metadados sem reter arquivos PDF, EPUB ou partes de áudio em memória',()=>{
