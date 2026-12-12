@@ -34,6 +34,8 @@
     return canvas.toDataURL('image/jpeg',.96);
   }
   async function importPDF(file,chosenCategory){
+    if(typeof window.LibriaLoadPdf!=='function')throw new Error('O carregador de PDF não está disponível. Atualize o aplicativo.');
+    await window.LibriaLoadPdf();
     if(!window.pdfjsLib)throw new Error('O leitor PDF não carregou. Confira a conexão e tente novamente.');
     if(!/\.pdf$/i.test(file.name) && file.type!=='application/pdf')throw new Error('Selecione um PDF.');
     await window.LibriaPDFWorkerReady;
