@@ -27,6 +27,7 @@ test('a home page não baixa nem executa bibliotecas de importação até serem 
 test('a biblioteca-fonte permanece acessível ao catálogo sem renderizar capas duplicadas fora da tela',()=>{
   assert.match(index,/class="library libria-catalog-source" id="library"/);
   assert.match(shell,/\.libria-catalog-source\{display:none!important\}/);
+  assert.match(index,/libria-book\.css\?v=9/);
 });
 
 test('o catálogo lê metadados sem reter arquivos PDF, EPUB ou partes de áudio em memória',()=>{
