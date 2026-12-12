@@ -17,11 +17,11 @@ const manifest=JSON.parse(read('manifest.webmanifest'));
 
 assert.match(index,/libria-id\.js\?v=1/);
 assert.ok(index.indexOf('libria-id.js')<index.indexOf('aurora-novos-formatos.js'));
-assert.match(index,/libria-pdf-loader\\.js\\?v=1/);
-assert.doesNotMatch(index,/vendor\\/pdf\\.min\\.js|libria-pdf-worker\\.js/);
-assert.match(pdfLoader,/vendor\\/pdf\\.min\\.js/);
-assert.match(pdfLoader,/libria-pdf-worker\\.js\\?v=7/);
-assert.match(pdfImport,/await window\\.LibriaLoadPdf\\(\\)/);
+assert.match(index,/libria-pdf-loader\.js\?v=1/);
+assert.doesNotMatch(index,/vendor\/pdf\.min\.js|libria-pdf-worker\.js/);
+assert.match(pdfLoader,/vendor\/pdf\.min\.js/);
+assert.match(pdfLoader,/libria-pdf-worker\.js\?v=7/);
+assert.match(pdfImport,/await window\.LibriaLoadPdf\(\)/);
 assert.match(reader,/libria-id\.js\?v=1/);
 assert.doesNotMatch(formats,/crypto\.randomUUID\(\)/);
 assert.doesNotMatch(pdfImport,/crypto\.randomUUID\(\)/);
