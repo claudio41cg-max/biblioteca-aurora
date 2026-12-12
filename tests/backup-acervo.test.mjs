@@ -43,10 +43,10 @@ test('tela Configurações apresenta exportação e restauração',()=>{
 });
 
 test('configurações e backup ficam acessíveis offline depois de instalados',()=>{
-  assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=171'/);
+  assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=179'/);
   assert.match(sw,/settingsResponse/);
   assert.match(sw,/url\.pathname === settings\.pathname \? settings/);
-  assert.match(sw,/const CACHE = 'libria-v171'/);
+  assert.match(sw,/const CACHE = 'libria-v179'/);
 });
 
 new Function(script);
