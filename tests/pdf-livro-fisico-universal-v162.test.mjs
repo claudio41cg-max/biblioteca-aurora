@@ -18,7 +18,7 @@ assert.match(reader,/if\(!session\|\|session.closed\|\|!session.physicalBook\)re
 assert.match(reader,/const physicalSheet=session\.physicalBook&&session\.leafRatio>0/);
 assert.match(reader,/async function referencePageForPdf\(pdf,fallback\)/);
 assert.match(reader,/session\.leafRatio=width\/height/);
-assert.match(reader,/flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+assert.match(reader,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
 
 // A primeira folha original é preservada quando tem conteúdo.
 // Só uma página realmente vazia pode receber a capa original/personalizada salva.
@@ -47,6 +47,6 @@ for(const selector of [
 // Cache PWA e folhas de estilo versionados para que o celular receba o leitor novo.
 assert.equal(manifest.start_url,'./index.html?v=179');
 assert.match(worker,/const CACHE = 'libria-v179'/);
-assert.match(reader,/aurora-reader\.css\?v=18/);
+assert.match(reader,/aurora-reader\.css\?v=19/);
 assert.match(showcase,/manifest\.webmanifest\?v=179/);
 console.log('LIBRIA v165: leitor físico universal, primeira página preservada e cabeçalho alinhado verificados.');
