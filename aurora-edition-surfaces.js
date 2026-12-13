@@ -241,7 +241,7 @@
     const base=[r/count,g/count,b/count].map(value=>Math.max(18,Math.min(195,Math.round(value))));
     const edge=base.map(value=>Math.round(value*.64));
     let back=null,spine=null;
-    if(!book.back){
+    if(!book.back&&book.artLayout!=='wrap'){
       back=document.createElement('canvas');back.width=1024;back.height=1440;
       const ctx=back.getContext('2d',{alpha:false});
       ctx.scale(2,2);
@@ -293,7 +293,7 @@
       ctx.fillStyle='#e6d3b7';ctx.font='14px Georgia,serif';
       ctx.fillText('Contracapa ilustrativa • edição digital',52,666);
     }
-    if(!book.spine){
+    if(!book.spine&&book.artLayout!=='wrap'){
       spine=spineCanvas(sampleProfile(img), book, 512, 1920, spineAspect, img);
     }
     return {back,spine,edge:`rgb(${edge.join(',')})`,accent:`rgb(${base.join(',')})`};
@@ -315,11 +315,17 @@
     bookNode.querySelector('.volume-cover')?.style.setProperty('border-color',surfaces.accent);
     spineNode?.style.setProperty('border-color',surfaces.accent);
     backNode?.style.setProperty('border-color',surfaces.accent);
-    if(backNode)backNode.style.backgroundSize=book.back?'contain':'100% 100%';
-    if(surfaces.back && backNode)backNode.style.backgroundImage='url('+JSON.stringify(surfaces.back.toDataURL('image/jpeg',.88))+')';
+    if(backNode){
+      backNode.style.backgroundSize=book.artLayout==='wrap'?'100% 100%':book.back?'contain':'100% 100%';
+      backNode.style.backgroundPosition='center';
+      if(book.artLayout==='wrap'&&book.back)backNode.style.backgroundImage='url('+JSON.stringify(book.back)+')';
+      else if(surfaces.back)backNode.style.backgroundImage='url('+JSON.stringify(surfaces.back.toDataURL('image/jpeg',.88))+')';
+    }
     if(spineNode){
-      spineNode.style.backgroundSize=book.spine?'contain':surfaces.spine?'100% 100%':'';
-      if(surfaces.spine)spineNode.style.backgroundImage='url('+JSON.stringify(surfaces.spine.toDataURL('image/png'))+')';
+      spineNode.style.backgroundSize=book.artLayout==='wrap'?'100% 100%':book.spine?'contain':surfaces.spine?'100% 100%':'';
+      spineNode.style.backgroundPosition='center';
+      if(book.artLayout==='wrap'&&book.spine)spineNode.style.backgroundImage='url('+JSON.stringify(book.spine)+')';
+      else if(surfaces.spine)spineNode.style.backgroundImage='url('+JSON.stringify(surfaces.spine.toDataURL('image/png'))+')';
     }
   }
   const cover=document.getElementById('cover3d');
