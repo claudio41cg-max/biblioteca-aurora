@@ -191,3 +191,6 @@ body.aurora-showcase-open{overflow:hidden}
   .aurora-change-cover-panel h2{font-size:19px}
   .aurora-change-cover-actions{gap:7px}
 }
+
+.aurora-restore-original-art{background:#f5ecdc;border-color:#b99b76;color:#5a4030;box-shadow:none}
+.aurora-restore-original-art:disabled{opacity:.55;cursor:wait}
