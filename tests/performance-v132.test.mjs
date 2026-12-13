@@ -43,7 +43,7 @@ test('o WebGL só é importado ao abrir um livro ou solicitar a prévia 3D',()=>
   assert.match(loader,/window\.addEventListener\('aurora:book-selected',load,\{once:true\}\)/);
   assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=28'\)/);
   assert.match(loader,/previa.*estante-3d/);
-  assert.match(sw,/resources\.add\(new URL\('\.\/aurora-livro-3d\.mjs\?v=27'/);
+  assert.match(sw,/resources\.add\(new URL\('\.\/aurora-livro-3d\.mjs\?v=28'/);
   assert.match(sw,/resources\.add\(new URL\('\.\/libria-book-geometry\.js\?v=2'/);
   assert.match(webgl,/pixelRatioLimit/);
   assert.match(webgl,/deviceMemory/);
