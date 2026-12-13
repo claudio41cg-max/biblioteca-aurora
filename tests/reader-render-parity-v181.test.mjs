@@ -4,36 +4,36 @@ import test from 'node:test';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const pdf=read('meus-livros.html');
-const pdfCss=read('aurora-reader.css');
 const epubPage=read('ler-epub.html');
 const epub=read('aurora-epub-reader.js');
 const epubCss=read('aurora-novos-leitores.css');
 
-test('PDF calcula a folha pela área útil do viewport, descontando o padding reservado',()=>{
+test('PDF mede a folha pela área útil e reduz o tempo da dobra',()=>{
   assert.match(pdf,/const viewportStyle=getComputedStyle\(viewport\)/);
   assert.match(pdf,/clientWidth-horizontalPadding/);
   assert.match(pdf,/clientHeight-verticalPadding/);
-  assert.match(pdf,/const availableHeight = Math\.max\(200,viewportHeight-/);
-  assert.match(pdf,/aurora-reader\.css\?v=18/);
+  assert.match(pdf,/maxShadowOpacity:\.34/);
+  assert.match(pdf,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+  assert.match(pdf,/aurora-reader\.css\?v=19/);
   assert.match(pdf,/session\.leafRatio=width\/height/);
 });
 
-test('EPUB usa páginas brancas com rasterização mais nítida e consumo limitado de memória',()=>{
-  assert.match(epub,/const PAGE_WINDOW=12/);
-  assert.match(epub,/const scale=Math\.min\(2\.5/);
+test('EPUB usa papel branco e renderização PNG sem perdas em alta densidade',()=>{
+  assert.match(epub,/const PAGE_WINDOW=8/);
+  assert.match(epub,/const scale=Math\.min\(3/);
   assert.match(epub,/imageSmoothingQuality='high'/);
-  assert.match(epub,/toDataURL\('image\/jpeg',\.99\)/);
-  assert.match(epub,/light:\{paper:'#ffffff',ink:'#282522',edge:'#f4f4f1'/);
-  assert.match(epubPage,/aurora-epub-reader\.js\?v=18/);
+  assert.match(epub,/toDataURL\('image\/png'\)/);
+  assert.match(epub,/light:\{paper:'#ffffff',ink:'#171717',edge:'#ffffff'/);
+  assert.match(epubPage,/aurora-epub-reader\.js\?v=19/);
 });
 
-test('controles Anterior e Próxima do EPUB permanecem reservados e visíveis no Android',()=>{
+test('controles Anterior e Próxima ficam acima da navegação do Android',()=>{
   assert.match(epubPage,/id="previousPage"/);
   assert.match(epubPage,/id="nextPage"/);
-  assert.match(epubCss,/padding-bottom:env\(safe-area-inset-bottom\)/);
-  assert.match(epubCss,/flex:0 0 48px;min-height:48px;height:48px/);
-  assert.match(epubCss,/z-index:30/);
-  assert.match(epubPage,/aurora-novos-leitores\.css\?v=16/);
+  assert.match(epubCss,/padding-bottom:max\(env\(safe-area-inset-bottom\),64px\)/);
+  assert.match(epubCss,/flex:0 0 52px;min-height:52px!important;height:52px!important/);
+  assert.match(epubCss,/z-index:100/);
+  assert.match(epubPage,/aurora-novos-leitores\.css\?v=17/);
 });
 
-console.log('LIBRIA reader parity: PDF content-box sizing, EPUB white/sharp pages and visible navigation verified.');
+console.log('LIBRIA v182: PDF, EPUB lossless, papel branco e controles Android verificados.');

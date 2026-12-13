@@ -549,3 +549,15 @@ body.epub-reader{
     box-shadow:0 1px 3px rgba(0,0,0,.2);
   }
 }
+
+
+/* v182: no Android, a barra de navegação do sistema pode sobrepor a área CSS.
+   Reserva espaço real no rodapé para manter os controles de página acessíveis. */
+@media(max-width:599px){
+  body.epub-reader{box-sizing:border-box;padding-bottom:max(env(safe-area-inset-bottom),64px);}
+  .epub-reader .epub-page-controls{
+    display:flex!important;position:relative;z-index:100;
+    flex:0 0 52px;min-height:52px!important;height:52px!important;
+    visibility:visible;opacity:1;margin-bottom:0;
+  }
+}

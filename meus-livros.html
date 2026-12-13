@@ -73,7 +73,7 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=18">
+  <link rel="stylesheet" href="./aurora-reader.css?v=19">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=2">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -1051,8 +1051,8 @@
         }
         host.append(fragment);
         session.flip = new St.PageFlip(host,{
-          width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.55,
-          flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
+          width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.34,
+          flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
         });
         session.flip.loadFromHTML(session.pages);
         // Mantém o cálculo nativo do StPageFlip: o dedo define livremente
