@@ -132,7 +132,7 @@
       });
       if(!latest)return;
       const changed=book.cover!==latest.cover||book.spine!==(latest.spine||'')||book.back!==(latest.back||'');
-      for(const key of ['cover','spine','spineCheckedVersion','back','spineAspect','ratio','coverSource','backChecked','editionArtVersion','coverCheckedVersion'])
+      for(const key of ['cover','spine','spineCheckedVersion','back','spineAspect','ratio','coverSource','backChecked','editionArtVersion','coverCheckedVersion','originalEditionArt'])
         if(latest[key]!==undefined)book[key]=latest[key];
       if(changed){
         if(button?.isConnected)showEdition(button,book);
