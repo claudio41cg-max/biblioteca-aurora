@@ -20,16 +20,16 @@ assert.match(webgl,/clamp\(\(rotation\.y-previous\)\/elapsed,-\.008,\.008\)/,
   'velocidade limitada para não provocar giro descontrolado');
 assert.match(webgl,/img\.crossOrigin='anonymous'/,'capas remotas respeitam CORS no WebGL');
 assert.doesNotMatch(webgl,/attempt\(false\)/,'não tenta enviar imagens remotas sem CORS à GPU');
-assert.match(html,/aurora-edition-surfaces\.js\?v=12/);
-assert.match(html,/aurora-livro-3d-loader\.js\?v=1/);
-assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=27'\)/);
+assert.match(html,/aurora-edition-surfaces\.js\?v=13/);
+assert.match(html,/aurora-livro-3d-loader\.js\?v=2/);
+assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=28'\)/);
 assert.match(webgl,/AuroraBookGeometry\?\.webglThickness/);
-assert.match(html,/libria-book-geometry\.js\?v=1/);
+assert.match(html,/libria-book-geometry\.js\?v=2/);
 assert.match(loader,/aurora:book-selected/);
 assert.doesNotMatch(html,/<script type="module" src="\.\/aurora-livro-3d\.mjs/);
 assert.match(worker,/libria-v133/);
-assert.match(worker,/aurora-livro-3d\.mjs\?v=27/);
-assert.match(worker,/libria-book-geometry\.js\?v=1/);
+assert.match(worker,/aurora-livro-3d\.mjs\?v=28/);
+assert.match(worker,/libria-book-geometry\.js\?v=2/);
 assert.match(worker,/index\.html\?v=132/);
 
 function fakeContext(){

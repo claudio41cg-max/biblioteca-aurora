@@ -31,7 +31,7 @@ assert.match(player,/audioCover\.naturalWidth\/audioCover\.naturalHeight/);
 assert.match(player,/--book-ratio/);
 assert.match(player,/--half-depth/);
 assert.match(player,/AuroraBookGeometry\?\.cssHalfDepth/);
-assert.match(html,/libria-book-geometry\.js\?v=1/);
+assert.match(html,/libria-book-geometry\.js\?v=2/);
 assert.match(player,/book\.back/);
 assert.match(player,/book\.spine/);
 assert.match(player,/audioPlaceholderTitle/);

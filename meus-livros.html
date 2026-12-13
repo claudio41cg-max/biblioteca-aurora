@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <script src="./libria-id.js?v=1"></script>
-  <script src="./libria-book-geometry.js?v=1"></script>
+  <script src="./libria-book-geometry.js?v=2"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
@@ -188,13 +188,13 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
-  <script src="./aurora-artes.js?v=1"></script>
+  <script src="./aurora-artes.js?v=2"></script>
   <script src="./aurora-formatos.js?v=18"></script>
   <script src="./aurora-exclusao-particulas.js?v=10"></script>
   <script src="./aurora-acoes-livro.js?v=4"></script>
   <script src="./aurora-pdf-covers.js?v=4"></script>
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
-  <script src="./aurora-edition-surfaces.js?v=12"></script>
+  <script src="./aurora-edition-surfaces.js?v=13"></script>
   <script src="./libria-generos.js?v=3"></script>
   <script>
   (async () => {
@@ -418,8 +418,12 @@
       $('book3d').style.height=Math.round(coverWidth/format)+'px';
       $('book3d').querySelector('.volume-back').style.backgroundImage = book.back ? 'url('+JSON.stringify(book.back)+')' : '';
       $('book3d').querySelector('.volume-spine').style.backgroundImage = book.spine ? 'url('+JSON.stringify(book.spine)+')' : '';
-      const halfDepth=window.AuroraBookGeometry?.cssHalfDepth(book)
+      let halfDepth=window.AuroraBookGeometry?.cssHalfDepth(book)
         ??Math.max(27,Math.min(44,22+Math.sqrt(Math.max(1,Number(book.total)||180))*.95));
+      if(book.artLayout==='wrap'&&book.spine&&book.spineAspect){
+        const measuredDepth=Math.max(8,Math.min(140,$('book3d').offsetHeight*book.spineAspect));
+        halfDepth=measuredDepth/2;
+      }
       $('book3d').style.setProperty('--half-depth',halfDepth+'px');
       $('book3d').style.setProperty('--depth',(halfDepth*2)+'px');
       $('bookCategory').value = book.category;
@@ -434,7 +438,7 @@
       $('book3d').classList.remove('opening');
       rotation = {x:-7,y:-32};
       updateRotation();
-      window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,format:book.format,audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,ratio:book.ratio,total:book.total};
+      window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,format:book.format,audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,artLayout:book.artLayout||'front',ratio:book.ratio,total:book.total};
       window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
       document.body.style.overflow = 'hidden';
       if(!book.cover) void recoverOriginalCover(id);
@@ -1258,6 +1262,6 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();
   </script>
-  <script type="module" src="./aurora-livro-3d.mjs?v=27"></script>
+  <script type="module" src="./aurora-livro-3d.mjs?v=28"></script>
 </body>
 </html>

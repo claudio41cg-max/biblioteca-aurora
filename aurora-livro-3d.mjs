@@ -166,6 +166,15 @@ function initialize(){
     ctx.fillStyle=gradient;ctx.fillRect(0,0,256,512);
     return canvasTexture(canvas);
   }
+  function neutralSpineCanvas(){
+    const canvas=document.createElement('canvas');
+    canvas.width=512;canvas.height=1920;
+    const ctx=canvas.getContext('2d');
+    const gradient=ctx.createLinearGradient(0,0,512,0);
+    gradient.addColorStop(0,'#201612');gradient.addColorStop(.5,'#4a3326');gradient.addColorStop(1,'#211510');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,512,1920);
+    return canvasTexture(canvas);
+  }
   function spineCanvas(name){
     const canvas=document.createElement('canvas');
     canvas.width=512;canvas.height=1920;
@@ -263,6 +272,9 @@ function initialize(){
   }
   // Usa exatamente as mesmas superfícies da versão CSS de compatibilidade.
   function matchEditionSurfaces(img,book,backTexture,spineTexture,boardMaterial,trimMaterial,spineAspect){
+    // A arte aberta já contém as três faces reais. Não gerar textura substituta
+    // nem imprimir título/autor do cadastro sobre a lombada original.
+    if(book.artLayout==='wrap'&&book.back&&book.spine)return;
     const surfaces=window.AuroraEditionSurfaces?.generate(img,book,spineAspect);
     if(!surfaces)return;
     boardMaterial.color.setStyle(surfaces.edge);
@@ -391,7 +403,8 @@ function initialize(){
     backMesh.position.z=-thickness/2-.03;
     root.add(backMesh);
 
-    const spineTexture=spineCanvas(book.title||book.name);
+    const spineTexture=book.artLayout==='wrap'&&book.spine
+      ?neutralSpineCanvas():spineCanvas(book.title||book.name);
     const spineMaterial=new THREE.MeshPhysicalMaterial({map:spineTexture,roughness:.6,metalness:.02,clearcoat:.28});
     const spineMesh=new THREE.Mesh(new THREE.BoxGeometry(.14,height-.02,thickness+.09),[
       coverBoard,spineMaterial,trimBoard,trimBoard,coverBoard,coverBoard

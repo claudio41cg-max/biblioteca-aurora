@@ -34,7 +34,7 @@ assert.match(importer,/await recoverEdition\(button,book\)/);
 assert.ok(importer.includes('if(window.AuroraShelfViewer?.open)window.AuroraShelfViewer.open(button,book);'));
 assert.match(importer,/if\(changed\)\{\s*if\(button\?\.isConnected\)showEdition\(button,book\)/);
 assert.match(importer,/current\.spineCheckedVersion=1/);
-assert.match(index,/aurora-importados\.js\?v=43/);
+assert.match(index,/aurora-importados\.js\?v=45/);
 assert.match(index,/manifest\.webmanifest\?v=179/);
 assert.match(worker,/const CACHE = 'libria-v179'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=179'/);
