@@ -3,6 +3,8 @@ import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 const source=readFileSync(new URL('../aurora-acoes-livro.js',import.meta.url),'utf8');
+const showcase=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const actionsCss=readFileSync(new URL('../aurora-acoes-livro.css',import.meta.url),'utf8');
 function setup(){
  const map=new Map(),window={};
  const localStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k),key:i=>[...map.keys()][i],get length(){return map.size}};
@@ -52,4 +54,17 @@ test('falha no IndexedDB restaura vínculos, reações e o estado de retirada',a
   assert.equal(a.reaction(key),'like');
   assert.equal(a.isFavorite(key),true);
   assert.equal(a.isHidden(key),true);
+});
+
+test('trocar capa fica alinhado à esquerda acima do botão Gostei',()=>{
+ const actionsStart=showcase.indexOf('<section class="aurora-book-actions"');
+ const toolsStart=showcase.indexOf('<div class="aurora-cover-tools">',actionsStart);
+ const reactionsStart=showcase.indexOf('<div class="aurora-reactions"',actionsStart);
+ const changeButton=showcase.indexOf('id="auroraShowChangeCover"',toolsStart);
+ assert.ok(actionsStart>=0&&toolsStart>actionsStart&&toolsStart<reactionsStart);
+ assert.ok(changeButton>toolsStart&&changeButton<reactionsStart);
+ assert.match(showcase,/aurora-acoes-livro\.css\?v=3/);
+ assert.match(actionsCss,/\.aurora-cover-tools\{\s*width:min\(100%,430px\)/);
+ assert.match(actionsCss,/\.aurora-book-actions \.aurora-cover-tools \.aurora-change-cover/);
+ assert.match(actionsCss,/\.aurora-cover-tool-icon/);
 });
