@@ -17,7 +17,7 @@ test('o diálogo oferece detecção automática, capa frontal e capa completa',(
   assert.match(html,/option value="front"/);
   assert.match(html,/option value="wrap"/);
   assert.match(html,/aurora-sala-3d\.css\?v=11/);
-  assert.match(html,/aurora-sala-3d\.js\?v=44/);
+  assert.match(html,/aurora-sala-3d\.js\?v=45/);
   assert.match(sw,/v183: o seletor de capa completa atualiza as três faces/);
 });
 
