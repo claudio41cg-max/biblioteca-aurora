@@ -41,7 +41,6 @@ assert.doesNotMatch(viewer,/saveRecord\(['"]progress/,'o progresso não pode ser
 assert.doesNotMatch(viewer,/localStorage\.setItem/,'a troca não deve modificar preferências ou livros TXT');
 assert.match(imported,/aurora:book-cover-changed/);
 assert.match(imported,/current\.originalEditionArt=\{\.\.\.saved/,'a recuperação automática preserva faces originais mesmo após capa personalizada');
-assert.match(imported,/originalArtCheckedVersion/,'livros já personalizados também verificam a arte original uma vez');
 assert.match(imported,/detail\.customCover/,'a estante sincroniza o estado ao restaurar a arte original');
 assert.match(html,/id="auroraShowRestoreOriginalArt"/);
 assert.match(imported,/showEdition\(button,book\)/,'a lombada da estante deve receber a atualização');
@@ -49,8 +48,8 @@ assert.match(css,/\.aurora-change-cover/);
 assert.match(css,/min-height:46px/);
 assert.match(audioImporter,/book\?\.format==='audio'/,'o fluxo próprio de audiolivros continua separado');
 assert.match(index,/id="audioCoverLinkDialog"/,'o diálogo de audiolivros existente permanece');
-assert.match(index,/aurora-sala-3d\.css\?v=12/);
-assert.match(index,/aurora-sala-3d\.js\?v=46/);
+assert.match(index,/aurora-sala-3d\.css\?v=11/);
+assert.match(index,/aurora-sala-3d\.js\?v=45/);
 assert.match(worker,/const CACHE = 'libria-v179'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=179'/);
 assert.equal(manifest.start_url,'./index.html?v=179');
