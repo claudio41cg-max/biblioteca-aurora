@@ -1,9 +1,9 @@
-const CACHE = 'libria-v179';
-const HOME = './index.html?v=179';
-const EDITOR = './nova-estante.html?v=179';
+const CACHE = 'libria-v180';
+const HOME = './index.html?v=180';
+const EDITOR = './nova-estante.html?v=180';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=179';
+const SETTINGS = './configuracoes.html?v=180';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -22,6 +22,7 @@ function localResource(url) {
 // A revisão da cena também atualiza as luzes animadas da árvore natalina no cache offline.
 // As versões novas do importador e do banco local habilitam a inclusão progressiva de partes de audiolivros.
 // A revisão do fluxo também inclui a união segura de dois cadastros de audiolivro já existentes.
+// v180: guarda a arte original da edição ao personalizar e permite restaurá-la sem reimportar o livro.
 // Os testes do fluxo incremental também acompanham a versão publicada do importador.
 // Correção menor no teste de regressão do fluxo de audiolivros.
 // Confirmação final do teste de regressão do importador incremental.
