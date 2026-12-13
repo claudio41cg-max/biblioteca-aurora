@@ -59,7 +59,7 @@
   }
   function setWrapDefaults(imageRatio){
     if(pendingWrapDefaultsFor===pendingCoverData)return;
-    const spineFraction=Math.min(.14,Math.max(.07,.15/Math.max(.8,imageRatio)));
+    const spineFraction=Math.min(.16,Math.max(.07,.195/Math.max(.8,imageRatio)));
     const left=(1-spineFraction)*50,right=(1+spineFraction)*50;
     if(coverWrapLeftFold)coverWrapLeftFold.value=String(Math.max(35,Math.min(49,left)));
     if(coverWrapRightFold)coverWrapRightFold.value=String(Math.max(51,Math.min(65,right)));
@@ -108,6 +108,13 @@
         );
       }else{
         faces=await window.AuroraEditionArt.splitWrap(data,0,false);
+        // Fallback para artes panorâmicas com três painéis sem dobras detectáveis.
+        // A proporção reserva uma lombada central e duas capas de largura equivalente.
+        if((!faces?.cover||!faces?.back||!faces?.spine)&&mode==='auto'&&imageRatio>=1.25){
+          const left=(Number(coverWrapLeftFold?.value)||43.5)/100;
+          const right=(Number(coverWrapRightFold?.value)||56.5)/100;
+          faces=await window.AuroraEditionArt.splitWrapAt(data,left,right,false);
+        }
       }
       if(token!==coverAnalysisToken)return;
       if(faces?.cover&&faces?.back&&faces?.spine&&Number(faces.spineAspect)>0){
