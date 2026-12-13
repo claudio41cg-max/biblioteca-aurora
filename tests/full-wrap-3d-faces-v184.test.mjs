@@ -51,9 +51,9 @@ test('o recorte manual separa esquerda, lombada central e direita sem redimensio
 });
 
 test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou título sobreposto',()=>{
-  assert.match(libraryReader,/artLayout:book\\.artLayout\\|\\|'front'/);
-  assert.match(libraryReader,/book\\.artLayout==='wrap'&&book\\.spine&&book\\.spineAspect/);
-  assert.match(libraryReader,/aurora-livro-3d\\.mjs\\?v=28/);
+  assert.ok(libraryReader.includes("artLayout:book.artLayout||'front'"));
+  assert.ok(libraryReader.includes("book.artLayout==='wrap'&&book.spine&&book.spineAspect"));
+  assert.ok(libraryReader.includes("aurora-livro-3d.mjs?v=28"));
   assert.match(sala,/artLayout:book\.artLayout\|\|'front'/);
   assert.match(sala,/current\.back=faces\.back/);
   assert.match(sala,/current\.spine=faces\.spine/);
