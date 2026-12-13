@@ -178,6 +178,7 @@
         coverCheckedVersion:book.coverCheckedVersion||0,
         spineCheckedVersion:book.spineCheckedVersion||0,
         back:book.back||'',
+        artLayout:book.artLayout||'front',
         backChecked:book.backChecked===true,
         editionArtVersion:book.editionArtVersion||0,
         status:book.status||'quero-ler',
