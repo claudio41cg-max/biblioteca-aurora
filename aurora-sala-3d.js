@@ -366,9 +366,15 @@
       cssBook.style.setProperty('--half-depth',depth/2+'px');
       cssBook.style.setProperty('--depth',depth+'px');
     }
-    cssBook.querySelector('.volume-back').style.backgroundImage=book.back?'url('+JSON.stringify(book.back)+')':'';
+    const backNode=cssBook.querySelector('.volume-back');
+    backNode.style.backgroundImage=book.back?'url('+JSON.stringify(book.back)+')':'';
+    // Contracapa e lombada são recortes de face, não miniaturas dentro da face.
+    // Preencher 100% evita a moldura marrom criada pelo antigo background-size:contain.
+    backNode.style.backgroundSize='100% 100%';
     const spineImage=book.spine||'';
-    cssBook.querySelector('.volume-spine').style.backgroundImage=spineImage?'url('+JSON.stringify(spineImage)+')':'';
+    const spineNode=cssBook.querySelector('.volume-spine');
+    spineNode.style.backgroundImage=spineImage?'url('+JSON.stringify(spineImage)+')':'';
+    spineNode.style.backgroundSize=spineImage?'100% 100%':'';
     // A textura usada no primeiro quadro é a mesma que seguirá no modelo WebGL.
     window.__auroraSelectedBook={id:book.id,name:book.name||book.title,
       title:displayTitle,author:book.author,description:book.description,
