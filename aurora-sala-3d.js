@@ -361,7 +361,7 @@
     // A textura usada no primeiro quadro é a mesma que seguirá no modelo WebGL.
     window.__auroraSelectedBook={id:book.id,name:book.name||book.title,
       title:displayTitle,author:book.author,description:book.description,
-      format:book.format,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:spineImage,spineAspect:book.spineAspect,ratio,total:book.total};
+      format:book.format,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:spineImage,spineAspect:book.spineAspect,artLayout:book.artLayout||'front',ratio,total:book.total};
     cover.alt=(book.coverSource==='generated'?'Capa ilustrativa de ':'Capa da edição ')+displayTitle;
     cover.src=book.cover;
     window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
