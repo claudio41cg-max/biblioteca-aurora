@@ -24,7 +24,7 @@ assert.match(index,/libria-id\.js\?v=1/);
 assert.doesNotMatch(index,/libria-pdf-worker\.js/);
 assert.match(index,/aurora-novos-formatos\.js\?v=21/);
 assert.match(index,/aurora-pdf-import\.js\?v=21/);
-assert.match(index,/aurora-importados\.js\?v=44/);
+assert.match(index,/aurora-importados\.js\?v=45/);
 assert.ok(index.indexOf('libria-pdf-loader.js')<index.indexOf('aurora-pdf-import.js'));
 assert.match(importer,/await window\.LibriaLoadPdf\(\)/);
 assert.match(imported,/window\.LibriaLoadPdf/);
