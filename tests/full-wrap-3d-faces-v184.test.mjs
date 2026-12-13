@@ -20,7 +20,7 @@ test('o modo de capa completa permite posicionar manualmente as duas dobras',()=
   assert.match(html,/id="auroraWrapLeftFold"/);
   assert.match(html,/id="auroraWrapRightFold"/);
   assert.match(html,/aurora-sala-3d\.css\?v=11/);
-  assert.match(html,/aurora-sala-3d\.js\?v=45/);
+  assert.match(html,/aurora-sala-3d\.js\?v=46/);
   assert.match(html,/aurora-artes\.js\?v=2/);
   assert.match(sala,/AuroraEditionArt\.splitWrapAt\(/);
   assert.match(sala,/coverWrapLeftFold/);
@@ -75,7 +75,7 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   assert.doesNotMatch(surfaces,/book\.back\?'contain'/,'a contracapa não pode ficar reduzida dentro da face');
   assert.doesNotMatch(surfaces,/book\.spine\?'contain'/,'a lombada não pode ficar reduzida dentro da face');
   assert.match(surfaces,/spineNode\.style\.backgroundImage=spineArt/);
-  assert.match(html,/aurora-edition-surfaces\.js\?v=14/);
+  assert.match(html,/aurora-edition-surfaces\.js\?v=15/);
   assert.match(webgl,/if\(book\.artLayout==='wrap'&&book\.back&&book\.spine\)return/);
   assert.match(webgl,/book\.artLayout==='wrap'&&book\.spine/);
   assert.match(geometry,/if\(book\?\.artLayout==='wrap'\)return clamp\(measured,\.22,\.82\)/);
