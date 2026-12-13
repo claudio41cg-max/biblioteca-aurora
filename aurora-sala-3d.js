@@ -130,6 +130,7 @@
   coverLayoutSelect?.addEventListener('change',()=>{void analyzePendingCover();});
   [coverWrapLeftFold,coverWrapRightFold].forEach(input=>{
     input?.addEventListener('input',()=>{
+      coverAnalysisToken++;
       updateWrapGuides();
       pendingCoverFaces=null;pendingCoverLayout='';
       if(coverApplyButton)coverApplyButton.disabled=true;
