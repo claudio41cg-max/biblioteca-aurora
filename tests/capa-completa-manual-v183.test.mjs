@@ -70,6 +70,7 @@ test('as três faces são persistidas e sincronizadas com o modelo 3D e a estant
   assert.match(imported,/back:detail\.back/);
   assert.match(imported,/spine:detail\.spine/);
   assert.match(imported,/spineAspect:detail\.spineAspect/);
+  assert.match(imported,/artLayout:book\.artLayout\|\|'front'/);
   assert.match(imported,/showEdition\(button,book\)/);
   assert.match(pkg.scripts['test:catalogo'],/capa-completa-manual-v183\.test\.mjs/);
   new Function(viewer);
