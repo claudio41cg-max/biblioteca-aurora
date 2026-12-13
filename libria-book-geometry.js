@@ -22,8 +22,12 @@
       :clamp(.32+Math.sqrt(count)*.012,.42,.74);
     const spineAspect=Number(book?.spineAspect)||0;
     if(!book?.spine||spineAspect<=0)return estimated;
-    const measured=clamp((height-.02)*spineAspect-.09,.38,.82);
-    return clamp(estimated*.82+measured*.18,.40,.76);
+    const measured=(height-.02)*spineAspect-.09;
+    // Em uma arte completa, a largura da lombada é conhecida: respeitar a
+    // medida original em vez de misturá-la com a espessura estimada do miolo.
+    if(book?.artLayout==='wrap')return clamp(measured,.22,.82);
+    const bounded=clamp(measured,.38,.82);
+    return clamp(estimated*.82+bounded*.18,.40,.76);
   }
   function cssHalfDepth(book){
     const count=units(book);
