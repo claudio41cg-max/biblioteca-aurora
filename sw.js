@@ -40,6 +40,7 @@ function localResource(url) {
 // O catálogo-fonte permanece no DOM para consulta, mas não é renderizado; esta revisão atualiza o shell e o CSS leve.
 // v182: recarrega as páginas PDF/EPUB e os novos assets de leitura para o PWA Android.
 // v183: o seletor de capa completa atualiza as três faces do livro 3D e a estante.
+// v184: o visor 3D usa as três faces originais e o recorte manual pelas dobras da arte aberta.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
@@ -71,8 +72,8 @@ async function prepareHome() {
     }
   }
   // O módulo 3D é importado dinamicamente pelo loader, então precisa entrar no cache offline explicitamente.
-  resources.add(new URL('./aurora-livro-3d.mjs?v=27', SCOPE).href);
-  resources.add(new URL('./libria-book-geometry.js?v=1', SCOPE).href);
+  resources.add(new URL('./aurora-livro-3d.mjs?v=28', SCOPE).href);
+  resources.add(new URL('./libria-book-geometry.js?v=2', SCOPE).href);
   // Three.js is self-hosted so the physical book remains 3D in an installed PWA,
   // including tablets with no connection to the public CDN.
   resources.add(new URL('./vendor/three.module.js?v=0.187.0', SCOPE).href);
