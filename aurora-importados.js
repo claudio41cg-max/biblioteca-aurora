@@ -36,6 +36,7 @@
     Object.assign(book,{
       cover:detail.cover,
       coverSource:detail.coverSource||'custom',
+      ...(detail.customCover!==undefined?{customCover:Boolean(detail.customCover)}:{}),
       ratio:Number(detail.ratio)||book.ratio||.72,
       ...(detail.back!==undefined?{back:detail.back}:{}),
       ...(detail.spine!==undefined?{spine:detail.spine}:{}),
@@ -104,6 +105,18 @@
         if(!fallback)fallback={cover:stored.cover||formats.createDigitalCover(book.title,book.author,book.format),coverSource:'generated'};
       }
       const latest=await formats.updateBookArt(book.id,current=>{
+        const saved={...(current.originalEditionArt||{})};
+        if(art.cover&&!saved.cover)saved.cover=art.cover;
+        if(art.back&&!saved.back)saved.back=art.back;
+        if(art.spine&&!saved.spine){saved.spine=art.spine;saved.spineAspect=art.spineAspect||0;}
+        if((saved.cover||saved.back||saved.spine)&&!current.originalEditionArt){
+          saved.coverSource=art.coverSource||'original';
+          saved.ratio=art.ratio||current.ratio||.72;
+          saved.artLayout='front';
+          current.originalEditionArt=saved;
+        }else if(saved.cover||saved.back||saved.spine){
+          current.originalEditionArt={...saved,coverSource:saved.coverSource||'original',ratio:saved.ratio||current.ratio||.72,artLayout:saved.artLayout||'front'};
+        }
         if(art.cover&&!current.customCover&&current.coverSource!=='custom'){
           current.cover=art.cover;current.coverSource=art.coverSource||'original';
         }else if(fallback&&(!current.cover||current.coverSource==='generated'||!current.coverSource)){
