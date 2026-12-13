@@ -38,6 +38,7 @@ function localResource(url) {
 // Leitor PDF: mantém a dobra nativa do StPageFlip, sem fixar a ponta nem achatar o gesto vertical.
 // As verificações de versão do editor foram atualizadas para a nova categoria.
 // O catálogo-fonte permanece no DOM para consulta, mas não é renderizado; esta revisão atualiza o shell e o CSS leve.
+// v182: recarrega as páginas PDF/EPUB e os novos assets de leitura para o PWA Android.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
