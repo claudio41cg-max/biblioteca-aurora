@@ -195,6 +195,9 @@
         artLayout:book.artLayout||'front',
         backChecked:book.backChecked===true,
         editionArtVersion:book.editionArtVersion||0,
+        originalEditionArt:book.originalEditionArt||null,
+        originalArtCheckedVersion:book.originalArtCheckedVersion||0,
+        customCover:Boolean(book.customCover),
         status:book.status||'quero-ler',
         created:book.created||0
       })).sort((a,b)=>a.created-b.created);
