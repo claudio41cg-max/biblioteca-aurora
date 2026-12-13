@@ -60,20 +60,41 @@
     }
     return cut/w*img.naturalWidth/img.naturalHeight;
   }
-  async function splitWrap(src, panelRatio, rtl=false) {
-    const img = await decode(src);
-    if (!panelRatio) panelRatio=measuredPanel(img);
-    if (!spineFraction(img.naturalWidth/img.naturalHeight,panelRatio)) return {};
-    const panel = Math.round(img.naturalHeight*panelRatio);
-    const strip = img.naturalWidth - panel*2;
-    const crop = (x,width) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = img.naturalHeight;
-      canvas.getContext('2d').drawImage(img,x,0,width,canvas.height,0,0,width,canvas.height);
+  function cropWrap(img,leftFraction,rightFraction,rtl=false){
+    const w=img.naturalWidth,h=img.naturalHeight,spreadRatio=w/h;
+    const left=Math.round(w*leftFraction),right=Math.round(w*rightFraction);
+    const backWidth=left,spineWidth=right-left,frontWidth=w-right;
+    const backRatio=backWidth/h,frontRatio=frontWidth/h,spineAspect=spineWidth/h;
+    if(backRatio<.45||backRatio>.90||frontRatio<.45||frontRatio>.90||
+      spineAspect<.02||spineAspect>.22||left<=0||right>=w||spineWidth<=0)return {};
+    const crop=(x,width)=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=width;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,x,0,width,h,0,0,width,h);
       return canvas.toDataURL('image/png');
     };
-    return {cover:crop(rtl?0:panel+strip,panel),back:crop(rtl?panel+strip:0,panel),
-      spine:crop(panel,strip),spineAspect:strip/img.naturalHeight,ratio:panelRatio};
+    return {
+      cover:crop(rtl?0:right,rtl?backWidth:frontWidth),
+      back:crop(rtl?right:0,rtl?frontWidth:backWidth),
+      spine:crop(left,spineWidth),
+      spineAspect,ratio:rtl?backRatio:frontRatio,backRatio,
+      folds:{left:leftFraction,right:rightFraction}
+    };
   }
-  window.AuroraEditionArt = {face,mime,decode,spineArt,spineFraction,splitWrap};
+  // Recorte manual pelas duas dobras. É usado quando a arte tem uma lombada
+  // real, mas o detector automático não encontra contraste suficiente nas linhas.
+  async function splitWrapAt(src,leftFraction=.45,rightFraction=.55,rtl=false){
+    const img=await decode(src);
+    return cropWrap(img,Number(leftFraction),Number(rightFraction),rtl);
+  }
+  async function splitWrap(src,panelRatio,rtl=false){
+    const img=await decode(src);
+    if(!panelRatio)panelRatio=measuredPanel(img);
+    if(!spineFraction(img.naturalWidth/img.naturalHeight,panelRatio))return {};
+    const panel=img.naturalHeight*panelRatio;
+    const leftFraction=panel/img.naturalWidth;
+    const rightFraction=1-leftFraction;
+    return cropWrap(img,leftFraction,rightFraction,rtl);
+  }
+  window.AuroraEditionArt = {face,mime,decode,spineArt,spineFraction,splitWrap,splitWrapAt};
 })();
