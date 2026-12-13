@@ -63,6 +63,7 @@ test('trocar capa fica alinhado à esquerda acima do botão Gostei',()=>{
  const changeButton=showcase.indexOf('id="auroraShowChangeCover"',toolsStart);
  assert.ok(actionsStart>=0&&toolsStart>actionsStart&&toolsStart<reactionsStart);
  assert.ok(changeButton>toolsStart&&changeButton<reactionsStart);
+ assert.match(showcase,/<div id="auroraCoverTools" class="aurora-cover-tools" hidden>/);
  assert.match(showcase,/aurora-acoes-livro\.css\?v=3/);
  assert.match(actionsCss,/\.aurora-cover-tools\{\s*width:min\(100%,430px\)/);
  assert.match(actionsCss,/\.aurora-book-actions \.aurora-cover-tools \.aurora-change-cover/);
