@@ -312,6 +312,9 @@
         description:b.description||'',
         cover:b.cover || '',coverSource:b.coverSource,customCover:!!b.customCover,spine:b.spine||'',
         format:b.format||'pdf',editionArtVersion:b.editionArtVersion||0,spineAspect:Number(b.spineAspect)||0,back:b.back||'',backChecked:!!b.backChecked,
+        // A geometria completa precisa chegar ao visor grande; sem artLayout='wrap',
+        // ele usa a profundidade estimada e encaixa lombada/contracapa como capa frontal.
+        artLayout:b.artLayout||'front',
         ratio:Number(b.ratio)||.72,status:b.status||'quero-ler',
         total:b.total || 0,audioPartsCount:Number(b.audioPartsCount)||b.audioParts?.length||0,created:b.created || 0,
         category:validCategories.includes(window.LibriaGenres?.normalizeId(b.category)||b.category)?(window.LibriaGenres?.normalizeId(b.category)||b.category):guessCategory(b.name),
