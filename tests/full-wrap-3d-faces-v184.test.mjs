@@ -20,7 +20,7 @@ test('o modo de capa completa permite posicionar manualmente as duas dobras',()=
   assert.match(html,/id="auroraWrapLeftFold"/);
   assert.match(html,/id="auroraWrapRightFold"/);
   assert.match(html,/aurora-sala-3d\.css\?v=11/);
-  assert.match(html,/aurora-sala-3d\.js\?v=44/);
+  assert.match(html,/aurora-sala-3d\.js\?v=45/);
   assert.match(html,/aurora-artes\.js\?v=2/);
   assert.match(sala,/AuroraEditionArt\.splitWrapAt\(/);
   assert.match(sala,/coverWrapLeftFold/);
