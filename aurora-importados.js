@@ -36,7 +36,11 @@
     Object.assign(book,{
       cover:detail.cover,
       coverSource:detail.coverSource||'custom',
-      ratio:Number(detail.ratio)||book.ratio||.72
+      ratio:Number(detail.ratio)||book.ratio||.72,
+      ...(detail.back!==undefined?{back:detail.back}:{}),
+      ...(detail.spine!==undefined?{spine:detail.spine}:{}),
+      ...(detail.spineAspect!==undefined?{spineAspect:detail.spineAspect}:{}),
+      ...(detail.artLayout?{artLayout:detail.artLayout}:{})
     });
     const buttons=Array.from(document.querySelectorAll('.book-spine[data-book-id]'))
       .filter(button=>button.dataset.bookId===id);
@@ -174,6 +178,7 @@
         coverCheckedVersion:book.coverCheckedVersion||0,
         spineCheckedVersion:book.spineCheckedVersion||0,
         back:book.back||'',
+        artLayout:book.artLayout||'front',
         backChecked:book.backChecked===true,
         editionArtVersion:book.editionArtVersion||0,
         status:book.status||'quero-ler',
