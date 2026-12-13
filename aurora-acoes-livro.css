@@ -20,6 +20,7 @@
 #scene :is(.aurora-webgl,#book3d){-webkit-touch-callout:none;user-select:none}
 
 /* Ferramentas de capa: alinhadas à primeira reação, sem ocupar a largura toda. */
+.aurora-cover-tools[hidden]{display:none!important}
 .aurora-cover-tools{
   width:min(100%,430px);min-height:0;margin:0 auto 8px;
   display:flex;align-items:center;justify-content:flex-start;gap:7px;
