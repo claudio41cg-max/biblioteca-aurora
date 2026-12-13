@@ -55,6 +55,7 @@ test('o recorte manual separa esquerda, lombada central e direita sem redimensio
 
 test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou título sobreposto',()=>{
   assert.ok(libraryReader.includes("artLayout:book.artLayout||'front'"));
+  assert.match(libraryReader,/artLayout:b\.artLayout\|\|'front'/,'o leitor grande precisa receber o layout salvo da capa completa');
   assert.ok(libraryReader.includes("book.artLayout==='wrap'&&book.spine&&book.spineAspect"));
   assert.ok(libraryReader.includes("aurora-livro-3d.mjs?v=28"));
   assert.match(sala,/artLayout:book\.artLayout\|\|'front'/);
