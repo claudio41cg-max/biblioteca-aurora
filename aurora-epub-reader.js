@@ -11,7 +11,7 @@
   const isRichDad=(value)=>/\bpai rico pai pobre\b/.test(String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,' ').toLowerCase());
   let host=$('epubFlip');
   let epub=null,flip=null,book=null,chapter=0,page=0,pages=[],working=false,windowStart=0,windowLength=0,drawGeneration=0;
-  const PAGE_WINDOW=24; // folhas opacas em alta resolução: limitar a memória no celular
+  const PAGE_WINDOW=12; // janela menor permite renderizar cada folha em resolução mais alta sem elevar a RAM
   const settings=(()=>{try{return Object.assign({font:'Georgia',size:18,line:1.55,theme:'light'},JSON.parse(localStorage.getItem('aurora-epub-settings')||'{}'),JSON.parse(localStorage.getItem('aurora-reading-preferences-v2')||'{}'));}catch{return {font:'Georgia',size:18,line:1.55,theme:'light'};}})();
   settings.size=Math.max(14,Math.min(28,Number(settings.size)||18));
   settings.line=Math.max(1.3,Math.min(2,Number(settings.line)||1.55));
@@ -35,8 +35,11 @@
   }
   function pageDimensions(){
     // A folha ocupa o espaço disponível, como no PDF, sem sobrar uma área escura enorme.
-    const availableWidth=Math.max(165,stage.clientWidth-14);
-    const availableHeight=Math.max(245,stage.clientHeight-18);
+    const stageStyle=getComputedStyle(stage);
+    const horizontalPadding=(parseFloat(stageStyle.paddingLeft)||0)+(parseFloat(stageStyle.paddingRight)||0);
+    const verticalPadding=(parseFloat(stageStyle.paddingTop)||0)+(parseFloat(stageStyle.paddingBottom)||0);
+    const availableWidth=Math.max(140,stage.clientWidth-horizontalPadding-8);
+    const availableHeight=Math.max(180,stage.clientHeight-verticalPadding-10);
     const ratio=innerWidth<=670 ? .64 : .72;
     const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,520)));
     return {width,height:Math.floor(width/ratio)};
@@ -45,7 +48,7 @@
   // tipo de superfície: o verso da dobra não revela uma segunda folha embaixo.
   // A mesma medição determina as quebras e a pintura, sem cortar frases.
   const paperPalette=()=>({
-    light:{paper:document.body.classList.contains('aurora-richdad-volume')?'#ffffff':'#fffdf8',ink:'#332a23',edge:document.body.classList.contains('aurora-richdad-volume')?'#f0f0ec':'#d6c9ae',number:'#97876f'},
+    light:{paper:'#ffffff',ink:'#282522',edge:'#f4f4f1',number:'#8d8981'},
     sepia:{paper:'#f0e1c6',ink:'#392c21',edge:'#c9b38d',number:'#8d7557'},
     night:{paper:'#24312f',ink:'#f0e5d0',edge:'#162320',number:'#aeb5a9'}
   }[settings.theme]);
@@ -72,12 +75,14 @@
   }
   function paperContext(width,height){
     const canvas=document.createElement('canvas');
-    const scale=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+    const scale=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
     canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
     canvas.className='epub-page-canvas';canvas.setAttribute('aria-hidden','true');
     const context=canvas.getContext('2d',{alpha:false});
     if(!context)return {canvas,context:null};
     context.setTransform(scale,0,0,scale,0,0);
+    context.imageSmoothingEnabled=true;
+    context.imageSmoothingQuality='high';
     const colors=paperPalette();
     context.fillStyle=colors.paper;context.fillRect(0,0,width,height);
     // Sombreamento discreto do papel. A sombra da dobra é feita pelo PageFlip.
@@ -173,7 +178,7 @@
     await Promise.all(elements.map(sheet=>sheet.querySelector('canvas')?.ready||Promise.resolve()));
     if(currentDraw!==drawGeneration)return;
     const imagePages=[];
-    try{for(const sheet of elements)imagePages.push(sheet.querySelector('canvas').toDataURL('image/jpeg',.97));}
+    try{for(const sheet of elements)imagePages.push(sheet.querySelector('canvas').toDataURL('image/jpeg',.99));}
     catch(error){console.warn('Conversão para papel físico indisponível:',error);}
     // St.PageFlip.destroy() pode remover o próprio host. Sempre recriar esse nó
     // evita o EPUB ficar em branco quando muda de capítulo, janela ou tamanho.
