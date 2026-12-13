@@ -441,7 +441,7 @@
         const previousLayout=current.artLayout;
         // Preserva uma cópia das faces da edição antes da primeira personalização.
         // A cópia permite voltar à arte original sem reimportar o arquivo.
-        if(!current.originalEditionArt){
+        if(!current.originalEditionArt&&!current.customCover&&current.coverSource!=='custom'){
           current.originalEditionArt={
             cover:current.cover||'',coverSource:current.coverSource||'original',
             back:current.back||'',spine:current.spine||'',spineAspect:Number(current.spineAspect)||0,
