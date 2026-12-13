@@ -11,7 +11,7 @@
   const isRichDad=(value)=>/\bpai rico pai pobre\b/.test(String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,' ').toLowerCase());
   let host=$('epubFlip');
   let epub=null,flip=null,book=null,chapter=0,page=0,pages=[],working=false,windowStart=0,windowLength=0,drawGeneration=0;
-  const PAGE_WINDOW=12; // janela menor permite renderizar cada folha em resolução mais alta sem elevar a RAM
+  const PAGE_WINDOW=8; // janela menor permite renderizar cada folha em resolução mais alta sem elevar a RAM
   const settings=(()=>{try{return Object.assign({font:'Georgia',size:18,line:1.55,theme:'light'},JSON.parse(localStorage.getItem('aurora-epub-settings')||'{}'),JSON.parse(localStorage.getItem('aurora-reading-preferences-v2')||'{}'));}catch{return {font:'Georgia',size:18,line:1.55,theme:'light'};}})();
   settings.size=Math.max(14,Math.min(28,Number(settings.size)||18));
   settings.line=Math.max(1.3,Math.min(2,Number(settings.line)||1.55));
@@ -48,7 +48,7 @@
   // tipo de superfície: o verso da dobra não revela uma segunda folha embaixo.
   // A mesma medição determina as quebras e a pintura, sem cortar frases.
   const paperPalette=()=>({
-    light:{paper:'#ffffff',ink:'#282522',edge:'#f4f4f1',number:'#8d8981'},
+    light:{paper:'#ffffff',ink:'#171717',edge:'#ffffff',number:'#77736c'},
     sepia:{paper:'#f0e1c6',ink:'#392c21',edge:'#c9b38d',number:'#8d7557'},
     night:{paper:'#24312f',ink:'#f0e5d0',edge:'#162320',number:'#aeb5a9'}
   }[settings.theme]);
@@ -75,7 +75,7 @@
   }
   function paperContext(width,height){
     const canvas=document.createElement('canvas');
-    const scale=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
+    const scale=Math.min(3,Math.max(1,window.devicePixelRatio||1));
     canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
     canvas.className='epub-page-canvas';canvas.setAttribute('aria-hidden','true');
     const context=canvas.getContext('2d',{alpha:false});
@@ -174,11 +174,11 @@
     });
     // O HTMLPage ainda sobrepunha camadas translúcidas no Android. O CanvasRender
     // do próprio St.PageFlip desenha o papel e o verso em uma única superfície;
-    // imagens e textos são previamente convertidos em folhas JPEG sem alfa.
+    // imagens e textos são previamente convertidos em folhas PNG sem perdas e sem alfa.
     await Promise.all(elements.map(sheet=>sheet.querySelector('canvas')?.ready||Promise.resolve()));
     if(currentDraw!==drawGeneration)return;
     const imagePages=[];
-    try{for(const sheet of elements)imagePages.push(sheet.querySelector('canvas').toDataURL('image/jpeg',.99));}
+    try{for(const sheet of elements)imagePages.push(sheet.querySelector('canvas').toDataURL('image/png'));}
     catch(error){console.warn('Conversão para papel físico indisponível:',error);}
     // St.PageFlip.destroy() pode remover o próprio host. Sempre recriar esse nó
     // evita o EPUB ficar em branco quando muda de capítulo, janela ou tamanho.
