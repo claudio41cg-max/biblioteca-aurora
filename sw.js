@@ -1,9 +1,9 @@
-const CACHE = 'libria-v179';
-const HOME = './index.html?v=179';
-const EDITOR = './nova-estante.html?v=179';
+const CACHE = 'libria-v185';
+const HOME = './index.html?v=185';
+const EDITOR = './nova-estante.html?v=185';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=179';
+const SETTINGS = './configuracoes.html?v=185';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -41,6 +41,7 @@ function localResource(url) {
 // v182: recarrega as páginas PDF/EPUB e os novos assets de leitura para o PWA Android.
 // v183: o seletor de capa completa atualiza as três faces do livro 3D e a estante.
 // v184: o visor 3D usa as três faces originais e o recorte manual pelas dobras da arte aberta.
+// v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
