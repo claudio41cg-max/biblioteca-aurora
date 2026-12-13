@@ -51,9 +51,11 @@
   const tasks=new Map();
   function needsEdition(book){
     if(!['epub','pdf','audio'].includes(book.format))return false;
+    // Edições já personalizadas também podem ter arte original dentro do arquivo.
+    // Fazemos uma única recuperação para salvar essa arte sem sobrescrever a personalizada.
+    if(book.customCover||book.coverSource==='custom')return !book.originalEditionArt&&book.originalArtCheckedVersion!==1;
     // A capa personalizada não elimina a busca pela lombada original da edição.
     if(!book.spine&&book.spineCheckedVersion!==1)return true;
-    if(book.customCover||book.coverSource==='custom')return false;
     // Ausência de capa sempre exige extração, mesmo que uma versão anterior
     // tenha marcado o arquivo como verificado antes de conseguir salvar a imagem.
     if(!book.cover||book.coverSource==='unknown')return true;
@@ -126,13 +128,14 @@
         if(art.spine&&!current.spine){current.spine=art.spine;current.spineAspect=art.spineAspect;}
         if(art.ratio&&!current.customCover)current.ratio=art.ratio;
         current.spineCheckedVersion=1;
+        current.originalArtCheckedVersion=1;
         current.backChecked=true;
         current.editionArtVersion=1;
         current.coverCheckedVersion=current.format==='pdf'?55:current.format==='epub'?54:52;
       });
       if(!latest)return;
       const changed=book.cover!==latest.cover||book.spine!==(latest.spine||'')||book.back!==(latest.back||'');
-      for(const key of ['cover','spine','spineCheckedVersion','back','spineAspect','ratio','coverSource','backChecked','editionArtVersion','coverCheckedVersion','originalEditionArt'])
+      for(const key of ['cover','spine','spineCheckedVersion','back','spineAspect','ratio','coverSource','backChecked','editionArtVersion','coverCheckedVersion','originalEditionArt','originalArtCheckedVersion'])
         if(latest[key]!==undefined)book[key]=latest[key];
       if(changed){
         if(button?.isConnected)showEdition(button,book);
