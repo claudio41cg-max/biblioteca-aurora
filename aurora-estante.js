@@ -57,7 +57,7 @@
       catch(error){ console.warn('Não foi possível atualizar a capa ilustrativa.',error); }
     }
     return {id:book.id,name,title,author,source,cover,coverSource,
-      spine:book.spine||'',spineAspect:book.spineAspect||0,ratio:book.ratio||.72,total:book.total||0,
+      spine:book.spine||'',spineAspect:book.spineAspect||0,artLayout:book.artLayout||'front',ratio:book.ratio||.72,total:book.total||0,
       audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,
       category:getCategory(book.category,name),created:Number(book.created)||0,bookmarked:Number.isInteger(progress?.bookmark)};
   }
