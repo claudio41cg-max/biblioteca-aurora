@@ -65,7 +65,11 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   assert.match(importer,/artLayout:book\.artLayout\|\|'front'/);
   assert.match(surfaces,/if\(!book\.back&&book\.artLayout!=='wrap'\)/);
   assert.match(surfaces,/if\(!book\.spine&&book\.artLayout!=='wrap'\)/);
-  assert.match(surfaces,/book\.artLayout==='wrap'\?'100% 100%'/);
+  assert.match(surfaces,/const backArt=book\.back\|\|surfaces\.back/);
+  assert.match(surfaces,/const spineArt=book\.spine\|\|surfaces\.spine/);
+  assert.match(surfaces,/backNode\.style\.backgroundImage=backArt/);
+  assert.match(surfaces,/spineNode\.style\.backgroundImage=spineArt/);
+  assert.match(html,/aurora-edition-surfaces\.js\?v=14/);
   assert.match(webgl,/if\(book\.artLayout==='wrap'&&book\.back&&book\.spine\)return/);
   assert.match(webgl,/book\.artLayout==='wrap'&&book\.spine/);
   assert.match(geometry,/if\(book\?\.artLayout==='wrap'\)return clamp\(measured,\.22,\.82\)/);
