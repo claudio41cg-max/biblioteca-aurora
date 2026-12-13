@@ -418,8 +418,12 @@
       $('book3d').style.height=Math.round(coverWidth/format)+'px';
       $('book3d').querySelector('.volume-back').style.backgroundImage = book.back ? 'url('+JSON.stringify(book.back)+')' : '';
       $('book3d').querySelector('.volume-spine').style.backgroundImage = book.spine ? 'url('+JSON.stringify(book.spine)+')' : '';
-      const halfDepth=window.AuroraBookGeometry?.cssHalfDepth(book)
+      let halfDepth=window.AuroraBookGeometry?.cssHalfDepth(book)
         ??Math.max(27,Math.min(44,22+Math.sqrt(Math.max(1,Number(book.total)||180))*.95));
+      if(book.artLayout==='wrap'&&book.spine&&book.spineAspect){
+        const measuredDepth=Math.max(8,Math.min(140,$('book3d').offsetHeight*book.spineAspect));
+        halfDepth=measuredDepth/2;
+      }
       $('book3d').style.setProperty('--half-depth',halfDepth+'px');
       $('book3d').style.setProperty('--depth',(halfDepth*2)+'px');
       $('bookCategory').value = book.category;
@@ -434,7 +438,7 @@
       $('book3d').classList.remove('opening');
       rotation = {x:-7,y:-32};
       updateRotation();
-      window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,format:book.format,audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,ratio:book.ratio,total:book.total};
+      window.__auroraSelectedBook={id:book.id,name:book.name,title:known?.title||book.name,author:known?.author||book.author,format:book.format,audioPartsCount:Number(book.audioPartsCount)||book.audioParts?.length||0,cover:book.cover,coverSource:book.coverSource,back:book.back,spine:book.spine,spineAspect:book.spineAspect,artLayout:book.artLayout||'front',ratio:book.ratio,total:book.total};
       window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
       document.body.style.overflow = 'hidden';
       if(!book.cover) void recoverOriginalCover(id);
