@@ -35,6 +35,7 @@
   const niceTitle=title=>window.AuroraTitles?.display(title)||String(title||'Livro sem título');
   const formatName={pdf:'PDF',epub:'EPUB',txt:'TXT',audio:'Audiolivro',online:'Leitura on-line',demo:'Demonstração'};
   const changeCoverButton=$('auroraShowChangeCover');
+  const restoreOriginalButton=$('auroraShowRestoreOriginalArt');
   const coverFileInput=$('auroraShowCoverFile');
   const coverDialog=$('auroraShowCoverDialog');
   const coverPreview=$('auroraShowCoverPreview');
@@ -50,6 +51,7 @@
   const coverStatus=$('auroraShowCoverStatus');
   let pendingCoverData='',pendingCoverRatio=.72,pendingCoverFaces=null,pendingCoverLayout='front',coverAnalysisToken=0,pendingWrapDefaultsFor='';
   const coverableFormats=new Set(['pdf','epub','audio']);
+  function hasOriginalEditionArt(art){return Boolean(art&&(art.cover||art.back||art.spine));}
   function updateWrapGuides(){
     const left=Number(coverWrapLeftFold?.value)||45,right=Number(coverWrapRightFold?.value)||55;
     if(coverWrapLeftValue)coverWrapLeftValue.textContent=left.toFixed(1).replace('.0','')+'%';
@@ -333,6 +335,7 @@
     const session={button,sourceButton,book,catalogFocus,origin:catalogOrigin||(origin.width&&origin.height?origin:{left:innerWidth/2-30,top:innerHeight/2-60,width:60,height:120}),started:false,finished:false};
     active=session;
     if(changeCoverButton)changeCoverButton.hidden=!coverableFormats.has(book.format)||book.id==null;
+    if(restoreOriginalButton)restoreOriginalButton.hidden=!hasOriginalEditionArt(book.originalEditionArt);
     if(coverStatus)coverStatus.textContent='';
     showcase.hidden=false;
     showcase.classList.remove('arriving','settled');
@@ -436,6 +439,15 @@
       const updated=await formats.updateBookArt(id,current=>{
         if(current.format!==expectedFormat)return;
         const previousLayout=current.artLayout;
+        // Preserva uma cópia das faces da edição antes da primeira personalização.
+        // A cópia permite voltar à arte original sem reimportar o arquivo.
+        if(!current.originalEditionArt){
+          current.originalEditionArt={
+            cover:current.cover||'',coverSource:current.coverSource||'original',
+            back:current.back||'',spine:current.spine||'',spineAspect:Number(current.spineAspect)||0,
+            ratio:Number(current.ratio)||.72,artLayout:current.artLayout||'front'
+          };
+        }
         current.cover=frontCover;
         current.coverSource='custom';
         current.customCover=true;
@@ -465,8 +477,10 @@
         back:updated.back||'',spine:updated.spine||'',spineAspect:updated.spineAspect,
         artLayout:updated.artLayout||layout,spineCheckedVersion:updated.spineCheckedVersion,
         backChecked:updated.backChecked,ratio:updated.ratio,
-        coverCheckedVersion:updated.coverCheckedVersion,editionArtVersion:updated.editionArtVersion
+        coverCheckedVersion:updated.coverCheckedVersion,editionArtVersion:updated.editionArtVersion,
+        originalEditionArt:updated.originalEditionArt
       });
+      if(restoreOriginalButton)restoreOriginalButton.hidden=!hasOriginalEditionArt(updated.originalEditionArt);
       window.__auroraSelectedBook={
         ...(window.__auroraSelectedBook||{}),
         id:String(updated.id),cover:updated.cover,coverSource:'custom',ratio:updated.ratio,
@@ -492,6 +506,37 @@
     }finally{
       if(active===session)session.coverSaving=false;
     }
+  });
+  restoreOriginalButton?.addEventListener('click',async()=>{
+    const session=active;
+    if(!session||session.coverSaving||!hasOriginalEditionArt(session.book.originalEditionArt))return;
+    session.coverSaving=true;restoreOriginalButton.disabled=true;
+    try{
+      const formats=window.AuroraFormats,id=session.book.id,expectedFormat=session.book.format;
+      const updated=await formats.updateBookArt(id,current=>{
+        if(current.format!==expectedFormat||!current.originalEditionArt)return;
+        const original=current.originalEditionArt;
+        if(original.cover){current.cover=original.cover;current.coverSource=original.coverSource||'original';}
+        if(original.back!==undefined)current.back=original.back||'';
+        if(original.spine!==undefined)current.spine=original.spine||'';
+        if(original.spineAspect!==undefined)current.spineAspect=original.spineAspect;
+        if(original.ratio)current.ratio=original.ratio;
+        current.artLayout=original.artLayout||'front';
+        current.customCover=!original.cover&&current.coverSource==='custom';
+        current.coverCheckedVersion=current.format==='pdf'?55:current.format==='epub'?54:52;
+        current.editionArtVersion=1;
+      });
+      if(!updated)throw new Error('Não foi possível recuperar a arte original deste exemplar.');
+      Object.assign(session.book,{cover:updated.cover,coverSource:updated.coverSource,back:updated.back||'',spine:updated.spine||'',spineAspect:updated.spineAspect,ratio:updated.ratio,artLayout:updated.artLayout||'front',customCover:Boolean(updated.customCover),originalEditionArt:updated.originalEditionArt});
+      window.__auroraSelectedBook={...(window.__auroraSelectedBook||{}),id:String(updated.id),cover:updated.cover,coverSource:updated.coverSource,back:updated.back||'',spine:updated.spine||'',spineAspect:updated.spineAspect,ratio:updated.ratio,artLayout:updated.artLayout||'front'};
+      cover.src=updated.cover;cover.alt='Arte original de '+niceTitle(session.book.title||session.book.name);
+      scene.classList.add('cover-loading');
+      document.dispatchEvent(new CustomEvent('aurora:book-cover-changed',{detail:{id:String(updated.id),cover:updated.cover,coverSource:updated.coverSource,back:updated.back||'',spine:updated.spine||'',spineAspect:updated.spineAspect,ratio:updated.ratio,artLayout:updated.artLayout||'front',customCover:Boolean(updated.customCover)}}));
+      window.dispatchEvent(new CustomEvent('aurora:book-selected',{detail:window.__auroraSelectedBook}));
+      if(restoreOriginalButton)restoreOriginalButton.hidden=!hasOriginalEditionArt(updated.originalEditionArt);
+      if(coverStatus)coverStatus.textContent='Arte original da edição restaurada. A capa personalizada continua guardada para você reaplicar quando quiser.';
+    }catch(error){if(coverStatus)coverStatus.textContent='Não foi possível restaurar a arte original: '+(error?.message||String(error));}
+    finally{if(active===session)session.coverSaving=false;if(restoreOriginalButton)restoreOriginalButton.disabled=false;}
   });
   cover.addEventListener('load',()=>{
     if(!active || cover.getAttribute('src')!==active.book.cover)return;
