@@ -19,8 +19,8 @@ test('a ausência de lombada original aciona uma única auditoria, mesmo com cap
 
 test('o editor também executa a recuperação de lombadas dos arquivos locais',()=>{
   for(const asset of [
-    'vendor/jszip.min.js','aurora-artes.js?v=1','vendor/pdf.min.js?v=3.11.174',
-    'libria-pdf-worker.js?v=7','aurora-pdf-covers.js?v=4','aurora-importados.js?v=43'
+    'vendor/jszip.min.js','aurora-artes.js?v=2','vendor/pdf.min.js?v=3.11.174',
+    'libria-pdf-worker.js?v=7','aurora-pdf-covers.js?v=4','aurora-importados.js?v=45'
   ]) assert.ok(editor.includes(asset),'Dependência ausente do editor: '+asset);
   assert.doesNotMatch(imported,/recoverQueue|recoverInBackground/);
   assert.match(imported,/await recoverEdition\(button,book\)/);
