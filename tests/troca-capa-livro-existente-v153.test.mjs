@@ -51,8 +51,8 @@ assert.match(audioImporter,/book\?\.format==='audio'/,'o fluxo próprio de audio
 assert.match(index,/id="audioCoverLinkDialog"/,'o diálogo de audiolivros existente permanece');
 assert.match(index,/aurora-sala-3d\.css\?v=12/);
 assert.match(index,/aurora-sala-3d\.js\?v=46/);
-assert.match(worker,/const CACHE = 'libria-v180'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=180'/);
+assert.match(worker,/const CACHE = 'libria-v179'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=179'/);
 assert.equal(manifest.start_url,'./index.html?v=179');
 
 new Function(viewer);
