@@ -61,6 +61,8 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   assert.match(sala,/artLayout:book\.artLayout\|\|'front'/);
   assert.match(sala,/current\.back=faces\.back/);
   assert.match(sala,/current\.spine=faces\.spine/);
+  assert.match(sala,/backNode\.style\.backgroundSize='100% 100%'/);
+  assert.match(sala,/spineNode\.style\.backgroundSize=spineImage\?'100% 100%':''/);
   assert.match(importer,/back:detail\.back/);
   assert.match(importer,/spine:detail\.spine/);
   assert.match(importer,/artLayout:book\.artLayout\|\|'front'/);
@@ -69,6 +71,9 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   assert.match(surfaces,/const backArt=book\.back\|\|surfaces\.back/);
   assert.match(surfaces,/const spineArt=book\.spine\|\|surfaces\.spine/);
   assert.match(surfaces,/backNode\.style\.backgroundImage=backArt/);
+  assert.match(surfaces,/backNode\.style\.backgroundSize='100% 100%'/);
+  assert.doesNotMatch(surfaces,/book\.back\?'contain'/,'a contracapa não pode ficar reduzida dentro da face');
+  assert.doesNotMatch(surfaces,/book\.spine\?'contain'/,'a lombada não pode ficar reduzida dentro da face');
   assert.match(surfaces,/spineNode\.style\.backgroundImage=spineArt/);
   assert.match(html,/aurora-edition-surfaces\.js\?v=14/);
   assert.match(webgl,/if\(book\.artLayout==='wrap'&&book\.back&&book\.spine\)return/);
