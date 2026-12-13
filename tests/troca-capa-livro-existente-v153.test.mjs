@@ -8,6 +8,7 @@ const css=read('aurora-sala-3d.css');
 const imported=read('aurora-importados.js');
 const audioImporter=read('aurora-novos-formatos.js');
 const worker=read('sw.js');
+const html=read('index.html');
 const manifest=JSON.parse(read('manifest.webmanifest'));
 
 for(const id of [
@@ -23,6 +24,9 @@ assert.match(viewer,/formats\.readRecord\('books',id\)/);
 assert.match(viewer,/formats\.updateBookArt\(id,current=>/);
 assert.match(viewer,/current\.cover=frontCover/);
 assert.match(viewer,/current\.coverSource='custom'/);
+assert.match(viewer,/current\.originalEditionArt=\{/,'a arte original precisa ser guardada antes da personalização');
+assert.match(viewer,/auroraShowRestoreOriginalArt/,'o usuário pode restaurar a edição original');
+assert.match(viewer,/original\.cover/,'a restauração usa a cópia original salva');
 assert.match(viewer,/current\.customCover=true/);
 assert.match(viewer,/current\.ratio=ratio/);
 assert.match(viewer,/current\.back=faces\.back/);
@@ -36,6 +40,9 @@ assert.doesNotMatch(viewer,/current\.audioParts\s*=/,'as partes de áudio não p
 assert.doesNotMatch(viewer,/saveRecord\(['"]progress/,'o progresso não pode ser gravado nem alterado');
 assert.doesNotMatch(viewer,/localStorage\.setItem/,'a troca não deve modificar preferências ou livros TXT');
 assert.match(imported,/aurora:book-cover-changed/);
+assert.match(imported,/current\.originalEditionArt=saved/,'a recuperação automática preserva faces originais mesmo após capa personalizada');
+assert.match(imported,/detail\.customCover/,'a estante sincroniza o estado ao restaurar a arte original');
+assert.match(html,/id="auroraShowRestoreOriginalArt"/);
 assert.match(imported,/showEdition\(button,book\)/,'a lombada da estante deve receber a atualização');
 assert.match(css,/\.aurora-change-cover/);
 assert.match(css,/min-height:46px/);
@@ -43,7 +50,7 @@ assert.match(audioImporter,/book\?\.format==='audio'/,'o fluxo próprio de audio
 assert.match(index,/id="audioCoverLinkDialog"/,'o diálogo de audiolivros existente permanece');
 assert.match(index,/aurora-sala-3d\.css\?v=11/);
 assert.match(index,/aurora-sala-3d\.js\?v=45/);
-assert.match(worker,/const CACHE = 'libria-v179'/);
+assert.match(worker,/const CACHE = 'libria-v180'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=179'/);
 assert.equal(manifest.start_url,'./index.html?v=179');
 
