@@ -381,6 +381,7 @@
         throw new Error('Não foi possível localizar este livro no acervo do aparelho.');
       const updated=await formats.updateBookArt(id,current=>{
         if(current.format!==expectedFormat)return;
+        const previousLayout=current.artLayout;
         current.cover=frontCover;
         current.coverSource='custom';
         current.customCover=true;
@@ -392,7 +393,7 @@
           current.spineAspect=faces.spineAspect;
           current.spineCheckedVersion=1;
           current.backChecked=true;
-        }else if(current.artLayout==='wrap'){
+        }else if(previousLayout==='wrap'){
           current.back='';
           current.spine='';
           delete current.spineAspect;
