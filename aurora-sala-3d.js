@@ -40,15 +40,39 @@
   const coverPreview=$('auroraShowCoverPreview');
   const coverInfo=$('auroraShowCoverInfo');
   const coverLayoutSelect=$('auroraShowCoverLayout');
+  const coverWrapAdjustments=$('auroraWrapAdjustments');
+  const coverWrapLeftFold=$('auroraWrapLeftFold');
+  const coverWrapRightFold=$('auroraWrapRightFold');
+  const coverWrapLeftValue=$('auroraWrapLeftValue');
+  const coverWrapRightValue=$('auroraWrapRightValue');
+  const coverPreviewWrap=$('auroraCoverPreviewWrap');
   const coverApplyButton=$('auroraShowCoverApply');
   const coverStatus=$('auroraShowCoverStatus');
-  let pendingCoverData='',pendingCoverRatio=.72,pendingCoverFaces=null,pendingCoverLayout='front',coverAnalysisToken=0;
+  let pendingCoverData='',pendingCoverRatio=.72,pendingCoverFaces=null,pendingCoverLayout='front',coverAnalysisToken=0,pendingWrapDefaultsFor='';
   const coverableFormats=new Set(['pdf','epub','audio']);
+  function updateWrapGuides(){
+    const left=Number(coverWrapLeftFold?.value)||45,right=Number(coverWrapRightFold?.value)||55;
+    if(coverWrapLeftValue)coverWrapLeftValue.textContent=left.toFixed(1).replace('.0','')+'%';
+    if(coverWrapRightValue)coverWrapRightValue.textContent=right.toFixed(1).replace('.0','')+'%';
+    coverPreviewWrap?.style.setProperty('--wrap-left',left+'%');
+    coverPreviewWrap?.style.setProperty('--wrap-right',right+'%');
+  }
+  function setWrapDefaults(imageRatio){
+    if(pendingWrapDefaultsFor===pendingCoverData)return;
+    const spineFraction=Math.min(.14,Math.max(.07,.15/Math.max(.8,imageRatio)));
+    const left=(1-spineFraction)*50,right=(1+spineFraction)*50;
+    if(coverWrapLeftFold)coverWrapLeftFold.value=String(Math.max(35,Math.min(49,left)));
+    if(coverWrapRightFold)coverWrapRightFold.value=String(Math.max(51,Math.min(65,right)));
+    pendingWrapDefaultsFor=pendingCoverData;
+    updateWrapGuides();
+  }
   function resetPendingCover(){
     coverAnalysisToken++;
-    pendingCoverData='';pendingCoverRatio=.72;pendingCoverFaces=null;pendingCoverLayout='front';
+    pendingCoverData='';pendingCoverRatio=.72;pendingCoverFaces=null;pendingCoverLayout='front';pendingWrapDefaultsFor='';
     if(coverFileInput)coverFileInput.value='';
     if(coverApplyButton)coverApplyButton.disabled=true;
+    if(coverWrapAdjustments)coverWrapAdjustments.hidden=true;
+    if(coverDialog)coverDialog.dataset.wrap='false';
   }
   async function analyzePendingCover(){
     const token=++coverAnalysisToken,data=pendingCoverData;
@@ -60,36 +84,58 @@
       if(token!==coverAnalysisToken)return;
       const imageRatio=image.naturalWidth&&image.naturalHeight?image.naturalWidth/image.naturalHeight:.72;
       const mode=coverLayoutSelect?.value||'auto';
+      setWrapDefaults(imageRatio);
+      const manualWrap=mode==='wrap';
+      if(coverWrapAdjustments)coverWrapAdjustments.hidden=!manualWrap;
+      if(coverDialog)coverDialog.dataset.wrap=manualWrap?'true':'false';
+      updateWrapGuides();
       if(mode==='front'){
         pendingCoverRatio=imageRatio;pendingCoverLayout='front';
-        coverInfo.textContent='Modo capa frontal: a imagem inteira será usada somente na frente. As faces já existentes da edição serão preservadas.';
+        coverInfo.textContent='Modo capa frontal: a imagem inteira será usada somente na frente. As faces existentes da edição serão preservadas.';
         if(coverApplyButton)coverApplyButton.disabled=false;
         return;
       }
       if(mode==='auto'&&imageRatio<1.18){
         pendingCoverRatio=imageRatio;pendingCoverLayout='front';
-        coverInfo.textContent='Imagem vertical reconhecida como capa frontal. A imagem inteira será aplicada na frente.';
+        coverInfo.textContent='Imagem vertical reconhecida como capa frontal. Para uma arte aberta, escolha “Capa completa”.';
         if(coverApplyButton)coverApplyButton.disabled=false;
         return;
       }
-      const faces=await window.AuroraEditionArt.splitWrap(data,0,false);
+      let faces={};
+      if(manualWrap){
+        faces=await window.AuroraEditionArt.splitWrapAt(
+          data,(Number(coverWrapLeftFold?.value)||45)/100,(Number(coverWrapRightFold?.value)||55)/100,false
+        );
+      }else{
+        faces=await window.AuroraEditionArt.splitWrap(data,0,false);
+      }
       if(token!==coverAnalysisToken)return;
       if(faces?.cover&&faces?.back&&faces?.spine&&Number(faces.spineAspect)>0){
         pendingCoverFaces=faces;pendingCoverLayout='wrap';pendingCoverRatio=Number(faces.ratio)||imageRatio;
-        coverInfo.textContent='Capa completa reconhecida: esquerda = contracapa; centro = lombada; direita = capa frontal. As três partes serão aplicadas separadamente, sem recriar textos ou artes.';
+        coverInfo.textContent=manualWrap
+          ?'Divisões prontas: esquerda = contracapa; centro = lombada; direita = capa frontal. Confira as linhas na imagem antes de aplicar.'
+          :'Capa completa reconhecida: esquerda = contracapa; centro = lombada; direita = capa frontal.';
         if(coverApplyButton)coverApplyButton.disabled=false;
         return;
       }
       pendingCoverRatio=imageRatio;
-      coverInfo.textContent=mode==='auto'
-        ?'A imagem é panorâmica, mas as três divisões não foram confirmadas. Selecione “Capa completa” para tentar novamente ou “Somente capa frontal” para usar a imagem inteira.'
-        :'Não foi possível confirmar as três faces e a posição da lombada. Ajuste a imagem para mostrar contracapa, lombada central e capa frontal, ou selecione “Somente capa frontal”.';
+      coverInfo.textContent=manualWrap
+        ?'As linhas ainda não delimitam três faces válidas. Ajuste as duas divisões até a lombada ficar entre elas.'
+        :'Não foi possível confirmar as três divisões automaticamente. Escolha “Capa completa” para posicionar as duas linhas manualmente.';
     }catch(error){
       if(token!==coverAnalysisToken)return;
       coverInfo.textContent='Não foi possível analisar a imagem: '+(error?.message||String(error));
     }
   }
   coverLayoutSelect?.addEventListener('change',()=>{void analyzePendingCover();});
+  [coverWrapLeftFold,coverWrapRightFold].forEach(input=>{
+    input?.addEventListener('input',()=>{
+      updateWrapGuides();
+      pendingCoverFaces=null;pendingCoverLayout='';
+      if(coverApplyButton)coverApplyButton.disabled=true;
+    });
+    input?.addEventListener('change',()=>{void analyzePendingCover();});
+  });
   function closeCoverDialog(){
     if(coverDialog?.open){
       if(typeof coverDialog.close==='function')coverDialog.close();
@@ -353,7 +399,7 @@
       if(!window.AuroraFormats?.blobToData||!window.AuroraEditionArt?.decode)
         throw new Error('O módulo de imagens ainda está carregando. Feche e abra o livro novamente.');
       pendingCoverData=await window.AuroraFormats.blobToData(file);
-      pendingCoverFaces=null;pendingCoverLayout='';
+      pendingCoverFaces=null;pendingCoverLayout='';pendingWrapDefaultsFor='';
       coverPreview.src=pendingCoverData;
       coverPreview.alt='Prévia da nova arte de capa: '+file.name;
       coverInfo.textContent='Analisando a imagem para identificar capa frontal ou capa completa…';
