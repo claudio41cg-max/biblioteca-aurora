@@ -58,7 +58,7 @@ test('falha no IndexedDB restaura vínculos, reações e o estado de retirada',a
 
 test('trocar capa fica alinhado à esquerda acima do botão Gostei',()=>{
  const actionsStart=showcase.indexOf('<section class="aurora-book-actions"');
- const toolsStart=showcase.indexOf('<div class="aurora-cover-tools">',actionsStart);
+ const toolsStart=showcase.indexOf('<div id="auroraCoverTools" class="aurora-cover-tools" hidden>',actionsStart);
  const reactionsStart=showcase.indexOf('<div class="aurora-reactions"',actionsStart);
  const changeButton=showcase.indexOf('id="auroraShowChangeCover"',toolsStart);
  assert.ok(actionsStart>=0&&toolsStart>actionsStart&&toolsStart<reactionsStart);
