@@ -18,3 +18,34 @@
 #auroraSkipRemoval[hidden]{display:none}
 #auroraSkipRemoval{position:fixed;z-index:5;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));padding:10px 16px;min-height:44px;border:1px solid #af8f69;border-radius:12px;background:#fff6e8;color:#543923;font:600 14px system-ui,sans-serif;cursor:pointer}
 #scene :is(.aurora-webgl,#book3d){-webkit-touch-callout:none;user-select:none}
+
+/* Ferramentas de capa: alinhadas à primeira reação, sem ocupar a largura toda. */
+.aurora-cover-tools{
+  width:min(100%,430px);min-height:0;margin:0 auto 8px;
+  display:flex;align-items:center;justify-content:flex-start;gap:7px;
+}
+.aurora-book-actions .aurora-cover-tools .aurora-change-cover{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:auto;min-width:0;min-height:35px;margin:0;padding:7px 12px;
+  border:1px solid #c5a477;border-radius:11px;
+  background:linear-gradient(180deg,#fffaf1 0%,#f1e4cf 100%);
+  color:#67492e;font:600 12px/1.1 system-ui,sans-serif;letter-spacing:.1px;
+  box-shadow:0 2px 7px #60432418;white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.aurora-book-actions .aurora-cover-tools .aurora-cover-tool-icon{
+  display:inline-grid;place-items:center;color:#a77a43;font-size:15px;line-height:1;
+}
+.aurora-book-actions .aurora-cover-tools .aurora-change-cover:hover{
+  background:linear-gradient(180deg,#fffdf8 0%,#ead8bb 100%);
+  border-color:#a77d4b;box-shadow:0 4px 10px #60432424;transform:translateY(-1px);
+}
+.aurora-book-actions .aurora-cover-tools .aurora-change-cover:focus-visible{
+  outline:2px solid #9b6b36;outline-offset:2px;
+}
+.aurora-book-actions .aurora-cover-tools .aurora-restore-original-art{
+  background:linear-gradient(180deg,#faf6ee 0%,#e9dece 100%);color:#79624a;
+}
+@media(prefers-reduced-motion:reduce){
+  .aurora-book-actions .aurora-cover-tools .aurora-change-cover{transition:none}
+}
