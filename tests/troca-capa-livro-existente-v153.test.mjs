@@ -41,6 +41,7 @@ assert.doesNotMatch(viewer,/saveRecord\(['"]progress/,'o progresso não pode ser
 assert.doesNotMatch(viewer,/localStorage\.setItem/,'a troca não deve modificar preferências ou livros TXT');
 assert.match(imported,/aurora:book-cover-changed/);
 assert.match(imported,/current\.originalEditionArt=\{\.\.\.saved/,'a recuperação automática preserva faces originais mesmo após capa personalizada');
+assert.match(imported,/originalArtCheckedVersion/,'livros já personalizados também verificam a arte original uma vez');
 assert.match(imported,/detail\.customCover/,'a estante sincroniza o estado ao restaurar a arte original');
 assert.match(html,/id="auroraShowRestoreOriginalArt"/);
 assert.match(imported,/showEdition\(button,book\)/,'a lombada da estante deve receber a atualização');
