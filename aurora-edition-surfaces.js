@@ -319,7 +319,7 @@
       // A face avulsa também deve aparecer quando a capa frontal é substituída.
       // No modo wrap, cada painel já foi recortado e ocupa toda a face.
       const backArt=book.back||surfaces.back;
-      backNode.style.backgroundSize=book.artLayout==='wrap'?'100% 100%':book.back?'contain':'100% 100%';
+      backNode.style.backgroundSize='100% 100%';
       backNode.style.backgroundPosition='center';
       backNode.style.backgroundImage=backArt
         ?'url('+JSON.stringify(typeof backArt==='string'?backArt:backArt.toDataURL('image/jpeg',.88))+')':'';
@@ -327,7 +327,7 @@
     if(spineNode){
       // Mesma regra para a lombada: original, personalizada ou derivada da capa.
       const spineArt=book.spine||surfaces.spine;
-      spineNode.style.backgroundSize=book.artLayout==='wrap'?'100% 100%':book.spine?'contain':surfaces.spine?'100% 100%':'';
+      spineNode.style.backgroundSize=spineArt?'100% 100%':surfaces.spine?'100% 100%':'';
       spineNode.style.backgroundPosition='center';
       spineNode.style.backgroundImage=spineArt
         ?'url('+JSON.stringify(typeof spineArt==='string'?spineArt:spineArt.toDataURL('image/png'))+')':'';
