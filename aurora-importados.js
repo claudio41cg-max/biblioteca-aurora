@@ -51,11 +51,9 @@
   const tasks=new Map();
   function needsEdition(book){
     if(!['epub','pdf','audio'].includes(book.format))return false;
-    // Edições já personalizadas também podem ter arte original dentro do arquivo.
-    // Fazemos uma única recuperação para salvar essa arte sem sobrescrever a personalizada.
-    if(book.customCover||book.coverSource==='custom')return !book.originalEditionArt&&book.originalArtCheckedVersion!==1;
     // A capa personalizada não elimina a busca pela lombada original da edição.
     if(!book.spine&&book.spineCheckedVersion!==1)return true;
+    if(book.customCover||book.coverSource==='custom')return false;
     // Ausência de capa sempre exige extração, mesmo que uma versão anterior
     // tenha marcado o arquivo como verificado antes de conseguir salvar a imagem.
     if(!book.cover||book.coverSource==='unknown')return true;
