@@ -73,7 +73,7 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=17">
+  <link rel="stylesheet" href="./aurora-reader.css?v=18">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=2">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -1019,12 +1019,21 @@
         if (session !== active || token !== generation) return;
         const vp = referencePage.getViewport({scale:1});
         const ratio = vp.width/vp.height;
+        const viewport=$('viewport');
+        const viewportStyle=getComputedStyle(viewport);
+        // clientHeight/clientWidth incluem padding. O viewport reserva 48px
+        // inferiores para rolagem; usar clientHeight diretamente superestimava
+        // a área real da folha e fazia o PDF ultrapassar a caixa visível no Android.
+        const horizontalPadding=(parseFloat(viewportStyle.paddingLeft)||0)+(parseFloat(viewportStyle.paddingRight)||0);
+        const verticalPadding=(parseFloat(viewportStyle.paddingTop)||0)+(parseFloat(viewportStyle.paddingBottom)||0);
+        const viewportWidth=Math.max(0,viewport.clientWidth-horizontalPadding);
+        const viewportHeight=Math.max(0,viewport.clientHeight-verticalPadding);
         const availableWidth = portraitLayout
-          ? Math.min(540,innerWidth-36)
-          : Math.min(540,(innerWidth-60)/2);
-        // Em tablets na vertical, usar uma folha por vez e aproveitar a largura
-        // disponível; em paisagem, manter a dupla de páginas lado a lado.
-        const availableHeight = Math.max(270,$('viewport').clientHeight-(portraitLayout?8:45));
+          ? Math.min(540,innerWidth-36,viewportWidth-8)
+          : Math.min(540,Math.min(innerWidth-60,viewportWidth)/2);
+        // A altura é calculada sobre a caixa de conteúdo, não sobre o padding
+        // reservado ao viewport. Assim a folha inteira cabe antes dos controles.
+        const availableHeight = Math.max(200,viewportHeight-(portraitLayout?8:45));
         const width = Math.max(150,Math.floor(Math.min(availableWidth,availableHeight*ratio)));
         const height = Math.max(200,Math.floor(width/ratio));
         // A folha e o canvas precisam compartilhar exatamente a mesma altura

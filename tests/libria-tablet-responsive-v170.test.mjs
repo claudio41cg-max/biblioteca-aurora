@@ -30,7 +30,7 @@ assert.match(epubReader,/usePortrait:innerWidth<700\|\|window\.matchMedia\?\.\('
 assert.match(epubReader,/Math\.min\(availableWidth,availableHeight\*ratio,520\)/);
 assert.match(pdf,/const portraitLayout = mobile \|\| window\.matchMedia\?\.\('\(orientation: portrait\)'\)\.matches === true/);
 assert.match(pdf,/usePortrait:portraitLayout/);
-assert.match(pdf,/Math\.min\(540,innerWidth-36\)/);
+assert.match(pdf,/Math\.min\(540,innerWidth-36,viewportWidth-8\)/);
 assert.match(worker,/const CACHE = 'libria-v179'/);
 assert.match(worker,/index\.html\?v=179/);
 assert.match(worker,/nova-estante\.html\?v=179/);

@@ -14,6 +14,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* EPUB: mesma sala de leitura, folhas altas e controles discretos do PDF. */
 body.epub-reader{
   height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);
   background:radial-gradient(ellipse at 50% 38%,#483123 0%,#21170f 75%,#140e0a 100%);
 }
 .epub-reader .reader-top{
@@ -69,8 +70,10 @@ body.epub-reader{
 .epub-reader .flip-host.night .epub-sheet{background:linear-gradient(95deg,#141d20,#24312f 8%,#25312f 95%,#182223);color:#f0e5d0}
 .epub-reader .flip-host.night .epub-page-number{color:#aeafa3}
 .epub-reader .epub-page-controls{
-  flex:none;min-height:49px;width:100%;max-width:600px;padding:4px 12px;
-  gap:8px;margin:0 auto;background:transparent;
+  position:relative;z-index:30;flex:0 0 48px;min-height:48px;height:48px;
+  width:100%;max-width:600px;padding:5px 12px;gap:8px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(33,23,16,.72),rgba(25,17,12,.96));
+  box-shadow:0 -5px 14px rgba(0,0,0,.16);
 }
 .epub-reader .epub-page-controls button{
   min-height:37px;border:1px solid #a88a64;background:#32251b;color:#ecd2ad;
