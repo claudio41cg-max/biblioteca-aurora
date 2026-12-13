@@ -250,6 +250,9 @@
     document.body.classList.remove('aurora-showcase-open');
     window.__auroraSelectedBook=null;
     if(changeCoverButton)changeCoverButton.hidden=true;
+    if(restoreOriginalButton)restoreOriginalButton.hidden=true;
+    const coverTools=showcase.querySelector('.aurora-cover-tools');
+    if(coverTools)coverTools.hidden=true;
     if(coverStatus)coverStatus.textContent='';
     closeCoverDialog();
     if(!fromHistory && history.state?.auroraViewerId===session.book.id)history.back();
@@ -336,6 +339,8 @@
     active=session;
     if(changeCoverButton)changeCoverButton.hidden=!coverableFormats.has(book.format)||book.id==null;
     if(restoreOriginalButton)restoreOriginalButton.hidden=!hasOriginalEditionArt(book.originalEditionArt);
+    const coverTools=showcase.querySelector('.aurora-cover-tools');
+    if(coverTools)coverTools.hidden=Boolean(changeCoverButton?.hidden&&restoreOriginalButton?.hidden);
     if(coverStatus)coverStatus.textContent='';
     showcase.hidden=false;
     showcase.classList.remove('arriving','settled');
