@@ -33,7 +33,7 @@ test('controles Anterior e Próxima do EPUB permanecem reservados e visíveis no
   assert.match(epubCss,/padding-bottom:env\(safe-area-inset-bottom\)/);
   assert.match(epubCss,/flex:0 0 48px;min-height:48px;height:48px/);
   assert.match(epubCss,/z-index:30/);
-  assert.match(epubCss,/aurora-novos-leitores\.css\?v=16/);
+  assert.match(epubPage,/aurora-novos-leitores\.css\?v=16/);
 });
 
 console.log('LIBRIA reader parity: PDF content-box sizing, EPUB white/sharp pages and visible navigation verified.');
