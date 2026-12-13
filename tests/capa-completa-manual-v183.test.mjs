@@ -24,9 +24,10 @@ test('o diálogo oferece detecção automática, capa frontal e capa completa',(
 test('upload panorâmico separa contracapa esquerda, lombada central e frente direita',async()=>{
   const window={};
   const document={createElement:()=>({
-    width:0,height:0,
+    width:0,height:0,drawSignature:'',
     getContext:()=>({
-      drawImage(){},
+      canvas:this,
+      drawImage(...args){this.canvas.drawSignature=args.slice(1,5).join('x');},
       getImageData(x,y,w,h){
         const data=new Uint8ClampedArray(w*h*4);
         for(let row=3;row<h-3;row++){
@@ -38,7 +39,7 @@ test('upload panorâmico separa contracapa esquerda, lombada central e frente di
         return {data};
       }
     }),
-    toDataURL(){return 'data:image/png;base64,'+this.width+'x'+this.height;}
+    toDataURL(){return 'data:image/png;base64,'+this.width+'x'+this.height+'@'+this.drawSignature;}
   })};
   class FakeImage{
     constructor(){this.naturalWidth=1536;this.naturalHeight=1024;}
