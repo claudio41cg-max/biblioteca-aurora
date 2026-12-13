@@ -25,6 +25,9 @@ test('o modo de capa completa permite posicionar manualmente as duas dobras',()=
   assert.match(sala,/AuroraEditionArt\.splitWrapAt\(/);
   assert.match(sala,/coverWrapLeftFold/);
   assert.match(sala,/coverWrapRightFold/);
+  assert.match(sala,/\.195\/Math\.max\(\.8,imageRatio\)/);
+  assert.match(sala,/mode==='auto'&&imageRatio>=1\.25/);
+  assert.match(sala,/splitWrapAt\(data,left,right,false\)/);
 });
 
 test('o recorte manual separa esquerda, lombada central e direita sem redimensionar as faces',async()=>{
