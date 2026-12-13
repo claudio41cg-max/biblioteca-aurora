@@ -1030,7 +1030,7 @@
         const viewportHeight=Math.max(0,viewport.clientHeight-verticalPadding);
         const availableWidth = portraitLayout
           ? Math.min(540,innerWidth-36,viewportWidth-8)
-          : Math.min(540,(Math.min(innerWidth-60,viewportWidth)-0)/2);
+          : Math.min(540,Math.min(innerWidth-60,viewportWidth)/2);
         // A altura é calculada sobre a caixa de conteúdo, não sobre o padding
         // reservado ao viewport. Assim a folha inteira cabe antes dos controles.
         const availableHeight = Math.max(200,viewportHeight-(portraitLayout?8:45));
