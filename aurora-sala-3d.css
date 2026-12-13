@@ -150,6 +150,9 @@ body.aurora-showcase-open{overflow:hidden}
   object-fit:contain;align-self:center;border-radius:5px;
   box-shadow:0 8px 22px #2e1e1433;background:#fff;
 }
+.aurora-cover-layout-label{display:flex;flex-direction:column;gap:6px;color:#624a35;font:600 13px/1.35 system-ui,sans-serif}
+.aurora-cover-layout-select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #b99566;border-radius:10px;background:#fffaf1;color:#4a3326;font:14px system-ui,sans-serif}
+.aurora-cover-layout-select:focus-visible{outline:2px solid #8d633c;outline-offset:2px}
 .aurora-change-cover-info{font:13px/1.45 system-ui,sans-serif;color:#735b45}
 .aurora-change-cover-actions{display:flex;gap:10px}
 .aurora-change-cover-actions button{
