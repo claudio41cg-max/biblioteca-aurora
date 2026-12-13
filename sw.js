@@ -43,6 +43,7 @@ function localResource(url) {
 // v183: o seletor de capa completa atualiza as três faces do livro 3D e a estante.
 // v184: o visor 3D usa as três faces originais e o recorte manual pelas dobras da arte aberta.
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
+// v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
@@ -74,7 +75,7 @@ async function prepareHome() {
     }
   }
   // O módulo 3D é importado dinamicamente pelo loader, então precisa entrar no cache offline explicitamente.
-  resources.add(new URL('./aurora-livro-3d.mjs?v=28', SCOPE).href);
+  resources.add(new URL('./aurora-livro-3d.mjs?v=29', SCOPE).href);
   resources.add(new URL('./libria-book-geometry.js?v=2', SCOPE).href);
   // Three.js is self-hosted so the physical book remains 3D in an installed PWA,
   // including tablets with no connection to the public CDN.
