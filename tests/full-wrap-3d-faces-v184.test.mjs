@@ -79,8 +79,8 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   assert.match(webgl,/if\(book\.artLayout==='wrap'&&book\.back&&book\.spine\)return/);
   assert.match(webgl,/book\.artLayout==='wrap'&&book\.spine/);
   assert.match(geometry,/if\(book\?\.artLayout==='wrap'\)return clamp\(measured,\.22,\.82\)/);
-  assert.match(loader,/aurora-livro-3d\.mjs\?v=28/);
-  assert.match(worker,/aurora-livro-3d\.mjs\?v=28/);
+  assert.match(loader,/aurora-livro-3d\.mjs\?v=29/);
+  assert.match(worker,/aurora-livro-3d\.mjs\?v=29/);
   assert.match(worker,/libria-book-geometry\.js\?v=2/);
   assert.match(pkg.scripts['test:catalogo'],/full-wrap-3d-faces-v184\.test\.mjs/);
   new Function(sala);
