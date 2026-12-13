@@ -17,11 +17,11 @@ assert.match(html,/const physicalSheet=session\.physicalBook&&session\.leafRatio
 assert.match(html,/canvas\.height=Math\.max\(1,Math\.round\(canvas\.width\/session\.leafRatio\)\)/);
 assert.match(html,/const scale=Math\.min\(2\.4,canvas\.width\/natural\.width,canvas\.height\/natural\.height\)/);
 assert.match(html,/const offsetY=\(canvas\.height-viewport\.height\)\/2/);
-assert.match(html,/width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:\.55/);
+assert.match(html,/width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:\.34/);
 assert.doesNotMatch(html,/height\*1\.06|leafHeight/);
 
 // A animação, os controles e a persistência continuam no motor original.
-assert.match(html,/flippingTime:900,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+assert.match(html,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
 assert.match(html,/\.flip\.flipNext\('bottom'\)/);
 assert.match(html,/\.flip\.flipPrev\('bottom'\)/);
 assert.match(html,/session\.flip\.on\('flip'/);
