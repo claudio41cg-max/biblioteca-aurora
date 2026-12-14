@@ -77,7 +77,7 @@ assert.ok(editorHtml.includes("aurora-ambiente.css?v=8"));
 assert.ok(home.includes("aurora-minhas-estantes.js?v=11"));
 assert.ok(home.includes("aurora-estante-cena.js?v=11"));
 assert.ok(home.includes("aurora-ambiente.css?v=8"));
-assert.ok(worker.includes("const CACHE = 'libria-v180'"));
+assert.ok(worker.includes("const CACHE = 'libria-v181'"));
 assert.ok(worker.includes("const HOME = './index.html?v=180'"));
 assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=180'"));
 assert.equal(manifest.start_url,'./index.html?v=180');
