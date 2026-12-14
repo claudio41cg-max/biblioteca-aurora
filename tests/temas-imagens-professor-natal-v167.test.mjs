@@ -17,7 +17,7 @@ for(const file of professorFiles){
   const path='assets/customizador/professor/'+file;
   assert.ok(professor.includes('./'+path),'Professor não lista '+file);
   assert.equal(read(path).toString('hex',0,8),'89504e470d0a1a0a',path+' deve ser PNG válido');
-  assert.ok(worker.includes("'./"+path+"'"),'Arquivo não está no cache offline: '+path);
+  assert.ok(worker.includes('async function asset(request)')&&worker.includes('await cache.put(request, response.clone())'),'o arquivo é armazenado sob demanda: '+path);
 }
 for(const file of natalFiles){
   const path='assets/customizador/natal/'+file;
