@@ -5,7 +5,7 @@ const worker=read('sw.js'),pdf=read('meus-livros.html'),epub=read('ler-epub.html
 const bundle=read('vendor/page-flip.browser.js'),license=read('vendor/PAGE-FLIP-LICENSE.md');
 const manifest=JSON.parse(read('manifest.webmanifest'));
 const local='./vendor/page-flip.browser.js?v=1';
-assert.match(worker,/const CACHE = 'libria-v181'/);
+assert.match(worker,/const CACHE = 'libria-v187'/);
 assert.ok(worker.includes("resources.add(new URL('./vendor/page-flip.browser.js?v=1', SCOPE).href);"));
 assert.ok(pdf.includes(local),'PDF deve carregar PageFlip local');
 assert.ok(epub.includes(local),'EPUB deve carregar PageFlip local');
