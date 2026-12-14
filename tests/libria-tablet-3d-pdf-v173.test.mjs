@@ -16,7 +16,7 @@ assert.match(reader,/AuroraBookGeometry\?\.cssHalfDepth/);
 assert.match(reader,/audioPartsCount:Number\(b\.audioPartsCount\)\|\|b\.audioParts\?\.length\|\|0/);
 assert.match(reader,/innerWidth\*\(tablet\?\.48:\.60\)/);
 assert.match(loader,/aurora-livro-3d\.mjs\?v=29/);
-assert.match(reader,/aurora-livro-3d\.mjs\?v=28/);
+assert.match(reader,/aurora-livro-3d\.mjs\?v=29/);
 assert.match(worker,/vendor\/three\.module\.js\?v=0\.187\.0/);
 assert.match(worker,/vendor\/three\.core\.js/);
 assert.match(reader,/session\.physicalBook=true/);
