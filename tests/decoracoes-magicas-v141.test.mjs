@@ -23,7 +23,7 @@ for(const [name,file,width,height] of assets){
   assert.equal(data[25],6,path+' deve preservar canal alfa RGBA');
   assert(statSync(new URL('../'+path,import.meta.url)).size<650000,path+' deve manter tamanho adequado para celular');
   assert(studio.includes("{name:'"+name+"',src:'./"+path+"'}"),name+' deve aparecer na bandeja de decoração');
-  assert(worker.includes("'./"+path+"'"),name+' deve estar disponível offline');
+  assert(worker.includes('async function asset(request)')&&worker.includes('await cache.put(request, response.clone())'),name+' deve ser armazenada sob demanda');
 }
 
 assert.match(html,/aurora-nova-estante\.js\?v=33/);
