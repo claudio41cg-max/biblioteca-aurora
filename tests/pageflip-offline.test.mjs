@@ -16,5 +16,5 @@ assert.ok(bundle.includes('PageFlip'),'O bundle deve conter a API St.PageFlip');
 assert.ok(statSync(new URL('../vendor/page-flip.browser.js',import.meta.url)).size>40000);
 assert.match(license,/MIT License/);
 assert.match(license,/Copyright \(c\) 2020 Nodlik/);
-assert.equal(manifest.start_url,'./index.html?v=181');
+assert.equal(manifest.start_url,'./index.html?v=187');
 console.log('PageFlip 2.0.7: bundle local, licença MIT, cache de instalação e leitores PDF/EPUB sem CDN verificados.');
