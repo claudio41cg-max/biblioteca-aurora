@@ -11,7 +11,7 @@ for(const id of ['previousPage','nextPage','readLocation']){
   assert.ok(html.includes('id="'+id+'"'),'Controle EPUB ausente: '+id);
 }
 assert.doesNotMatch(html,/id="previousChapter"|id="nextChapter"/);
-assert.match(reader,/PAGE_WINDOW=24/,'Um capítulo extenso deve usar páginas opacas em lotes econômicos');
+assert.match(reader,/PAGE_WINDOW=8/,'Um capítulo extenso deve usar páginas opacas em lotes econômicos');
 assert.match(reader,/if\(next>=pages\.length\)/,'Fim do capítulo deve avançar para o próximo');
 assert.match(reader,/host\.classList\.add\('epub-static'\)/,'Leitura precisa funcionar sem biblioteca externa');
 assert.match(read('sw.js'),/ignoreSearch:true/,'A navegação EPUB offline precisa ignorar a consulta da URL');
