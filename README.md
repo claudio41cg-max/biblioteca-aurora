@@ -1,3 +1,11 @@
+## LIBRIA - BOOK v181 — PageFlip local e diagnóstico do aparelho
+
+- O PageFlip 2.0.7 agora é servido localmente em `vendor/` com licença MIT, sem depender do CDN para abrir PDF/EPUB.
+- O cache PWA `libria-v181` inclui a biblioteca local na instalação.
+- Configurações ganha painel de saúde somente leitura: IndexedDB, espaço, Service Worker, cache e PageFlip.
+- Importações EPUB/audiolivro e backup passam a reduzir cópias grandes de arquivos na memória e fazem pré-verificação de espaço.
+- Nenhum livro, progresso, marcador, capa ou perfil é removido ou migrado.
+
 ## LIBRIA - BOOK v180 — preparação do leitor PDF para uso offline
 
 - O Service Worker tenta pré-carregar a versão 2.0.7 do PageFlip usada pelos leitores PDF e EPUB.
