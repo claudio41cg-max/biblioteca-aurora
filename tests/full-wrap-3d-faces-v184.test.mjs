@@ -91,12 +91,12 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
 
 
 test('o leitor grande usa as revisões atuais do 3D e o PWA renova o cache',()=>{
-  assert.match(libraryReader,/aurora-edition-surfaces\\.js\\?v=15/);
-  assert.match(libraryReader,/aurora-livro-3d\\.mjs\\?v=29/);
+  assert.match(libraryReader,/aurora-edition-surfaces\.js\?v=15/);
+  assert.match(libraryReader,/aurora-livro-3d\.mjs\?v=29/);
   assert.ok(libraryReader.indexOf('aurora-edition-surfaces.js?v=15')<libraryReader.indexOf('aurora-livro-3d.mjs?v=29'),
     'as superfícies precisam carregar antes do motor 3D');
-  assert.match(html,/aurora-edition-surfaces\\.js\\?v=15/);
-  assert.match(loader,/import\\('\\.\\/aurora-livro-3d\\.mjs\\?v=29'\\)/);
+  assert.match(html,/aurora-edition-surfaces\.js\?v=15/);
+  assert.match(loader,/import\\('\\.\\/aurora-livro-3d\.mjs\?v=29'\\)/);
   assert.match(worker,/const CACHE = 'libria-v187'/);
   assert.match(worker,/const HOME = '\\.\\/index\\.html\\?v=187'/);
   assert.match(worker,/const EDITOR = '\\.\\/nova-estante\\.html\\?v=187'/);
