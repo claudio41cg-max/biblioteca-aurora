@@ -215,7 +215,7 @@ test('o seletor de livros preserva a rolagem da página e do catálogo aberto',(
 });
 
 test('a versão de cache do protótipo não substitui o aplicativo publicado',()=>{
-  assert.equal(sw.includes("const CACHE = 'libria-v181';"),true);
+  assert.equal(sw.includes("const CACHE = 'libria-v187';"),true);
   assert.ok(sw.includes('libria-reader-return.js?v=3'));
   assert.ok(sw.includes("const HOME = './index\.html\?v=181';"));
   assert.ok(sw.includes("const EDITOR = './nova-estante\.html\?v=181';"));
