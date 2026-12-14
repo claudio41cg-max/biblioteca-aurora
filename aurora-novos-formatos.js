@@ -213,7 +213,7 @@
       // convertidos simultaneamente em ArrayBuffers.
       const data=file.slice(0,file.size,mime);
       parts.push({name:file.name,mime,size:file.size,data});
-      if(index===0)details=await formats.audioMetadata(await file.arrayBuffer(),file.name);
+      if(index===0)details=await formats.audioMetadata(await file.slice(0,Math.min(file.size,25*1024*1024),mime).arrayBuffer(),file.name);
     }
     const suggested=selected.length>1?formats.audioPartsTitle(selected[0].name):formats.cleanName(selected[0].name);
     const name=String(titleOverride||'').trim()||(selected.length===1?(details.title||suggested):suggested)||details.title||'Audiolivro';
