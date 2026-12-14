@@ -49,8 +49,8 @@ test('o WebGL só é importado ao abrir um livro ou solicitar a prévia 3D',()=>
   assert.match(webgl,/deviceMemory/);
 });
 
-test('a versão PWA e os arquivos de catálogo estão na v181',()=>{
-  assert.match(sw,/const CACHE = 'libria-v181'/);
+test('a versão PWA e os arquivos de catálogo estão na v187',()=>{
+  assert.match(sw,/const CACHE = 'libria-v187'/);
   assert.match(sw,/const HOME = '\.\/index\.html\?v=181'/);
   assert.match(html,/manifest\.webmanifest\?v=181/);
   assert.match(html,/libria-catalogo\.js\?v=15/);
