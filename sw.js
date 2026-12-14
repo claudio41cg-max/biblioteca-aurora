@@ -1,9 +1,9 @@
-const CACHE = 'libria-v181';
-const HOME = './index.html?v=181';
-const EDITOR = './nova-estante.html?v=181';
+const CACHE = 'libria-v187';
+const HOME = './index.html?v=187';
+const EDITOR = './nova-estante.html?v=187';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=181';
+const SETTINGS = './configuracoes.html?v=187';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -44,6 +44,7 @@ function localResource(url) {
 // v184: o visor 3D usa as três faces originais e o recorte manual pelas dobras da arte aberta.
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
+// v187: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
