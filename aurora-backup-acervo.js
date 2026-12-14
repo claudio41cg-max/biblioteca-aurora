@@ -49,6 +49,14 @@
     if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
     return null;
   }
+  function countRecords(db,store){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(store,'readonly'),request=tx.objectStore(store).count();
+      request.onsuccess=()=>resolve(Number(request.result)||0);
+      request.onerror=()=>reject(request.error||new Error('Falha ao contar '+store+'.'));
+      tx.onabort=()=>reject(tx.error||new Error('Contagem interrompida.'));
+    });
+  }
   function readEach(db,store,onValue){
     return new Promise((resolve,reject)=>{
       const tx=db.transaction(store,'readonly'),request=tx.objectStore(store).openCursor();
@@ -73,7 +81,7 @@
       report('Lendo livros, progresso e personalizações deste aparelho…');
       const localStorageEntries=readLocalStorage();
       const db=await openDatabase();
-      const progressRecords=await readAll(db,'progress');
+      const [progressRecords,bookCount]=await Promise.all([readAll(db,'progress'),countRecords(db,'books')]);
       const zip=new JSZip();
       const books=[];
       let totalBytes=0,index=0;
@@ -110,7 +118,7 @@
           }
           books.push({record,dataPath});
           index++;
-          showProgress(5+Math.min(35,Math.round(35*index/Math.max(1,index+1))));
+          showProgress(5+Math.round(35*index/Math.max(1,bookCount)));
         });
       }finally{db.close();}
       showProgress(40);
