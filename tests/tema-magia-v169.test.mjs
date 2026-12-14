@@ -13,7 +13,7 @@ const categories=editor.match(/const themeCategories=\[([\s\S]*?)\n  \];/)?.[1]|
 for(const asset of ['coruja-mensageira.png','chapeu-bruxo.png','pocoes-magicas.png','caldeirao-magico.png','ampulheta-celestial.png']){
   assert.ok(magia.includes(asset),'O tema Magia precisa conter '+asset);
   assert.ok(!decoracao.includes(asset),'O item mágico não deve continuar em Decoração: '+asset);
-  assert.ok(worker.includes(asset),'O recurso deve continuar disponível no cache offline: '+asset);
+  assert.ok(worker.includes('async function asset(request)')&&worker.includes('await cache.put(request, response.clone())'),'o recurso deve ser armazenado sob demanda: '+asset);
 }
 assert.ok(decoracao.includes('coracoes-dourados.webp'),'Corações dourados continuam em Decoração');
 assert.match(categories,/id:'magia',label:'Magia',[^\n]*available:true/);

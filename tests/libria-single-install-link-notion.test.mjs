@@ -15,7 +15,7 @@ let cleaned=false;
 const context={
   location:{hash:'#notion='+encodeURIComponent(notion),pathname:'/biblioteca-aurora/index.html',search:'?v=171'},
   localStorage:{setItem:(key,value)=>storage.set(key,value),getItem:key=>storage.get(key)},
-  history:{replaceState:(_a,_b,url)=>{cleaned=url==='/biblioteca-aurora/index.html?v=179';}},
+  history:{replaceState:(_a,_b,url)=>{cleaned=url==='/biblioteca-aurora/index.html?v=171';}},
   URL,URLSearchParams,console,
   CustomEvent:function(name,init){this.type=name;this.detail=init?.detail;},
   window:{dispatchEvent:event=>{context.event=event;}}

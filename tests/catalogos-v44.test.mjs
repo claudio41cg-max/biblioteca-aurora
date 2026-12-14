@@ -28,9 +28,9 @@ assert.match(catalog,/visible\+=PAGE_SIZE/);
 assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css,/#library \.section-title::after\{display:none\}/);
 assert.match(html,/id="auroraCatalogOverlay"[^>]*role="dialog"[^>]*aria-modal="true"/);
-assert.match(html,/aurora-catalogos\.js\?v=12/);
+assert.match(html,/aurora-catalogos\.js\?v=13/);
 assert.match(html,/aurora-catalogos\.css\?v=6/);
-assert.match(sw,/libria-v179/);
-assert.match(sw,/const HOME = '\.\/index\.html\?v=179'/);
+assert.match(sw,/libria-v180/);
+assert.match(sw,/const HOME = '\.\/index\.html\?v=180'/);
 
 console.log('V44/V53: catálogos, capas, volumes físicos e abertura do mesmo livro confirmados.');
