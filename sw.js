@@ -1,10 +1,9 @@
-const CACHE = 'libria-v180';
-const HOME = './index.html?v=180';
-const EDITOR = './nova-estante.html?v=180';
+const CACHE = 'libria-v181';
+const HOME = './index.html?v=181';
+const EDITOR = './nova-estante.html?v=181';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=180';
-const PAGE_FLIP_URL = 'https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js';
+const SETTINGS = './configuracoes.html?v=181';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -12,20 +11,6 @@ async function fetchWithTimeout(resource, milliseconds) {
   const timer = setTimeout(() => controller.abort(), milliseconds);
   try { return await fetch(resource, {signal: controller.signal}); }
   finally { clearTimeout(timer); }
-}
-
-async function cacheOptionalExternal(cache, url) {
-  try {
-    const request = new Request(url, {mode:'cors'});
-    const response = await fetchWithTimeout(request, 12000);
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    await cache.put(request, response);
-    return true;
-  } catch (error) {
-    // A indisponibilidade do CDN não deve impedir a instalação do catálogo.
-    console.warn('LIBRIA: PageFlip não foi pré-carregado; a instalação continuará.', error);
-    return false;
-  }
 }
 
 function localResource(url) {
@@ -92,6 +77,8 @@ async function prepareHome() {
   // O módulo 3D é importado dinamicamente pelo loader, então precisa entrar no cache offline explicitamente.
   resources.add(new URL('./aurora-livro-3d.mjs?v=29', SCOPE).href);
   resources.add(new URL('./libria-book-geometry.js?v=2', SCOPE).href);
+  // StPageFlip 2.0.7 é distribuído localmente e incluído no cache de instalação.
+  resources.add(new URL('./vendor/page-flip.browser.js?v=1', SCOPE).href);
   // Three.js is self-hosted so the physical book remains 3D in an installed PWA,
   // including tablets with no connection to the public CDN.
   resources.add(new URL('./vendor/three.module.js?v=0.187.0', SCOPE).href);
@@ -107,9 +94,6 @@ async function prepareHome() {
   if (!resources.size) throw new Error('Recursos do catálogo indisponíveis para instalação.');
   const cache = await caches.open(CACHE);
   await cache.addAll([...resources]);
-  // Pré-carrega o mesmo PageFlip usado pelos leitores PDF e EPUB.
-  // A falha do recurso externo é opcional e não cancela a instalação do PWA.
-  await cacheOptionalExternal(cache, PAGE_FLIP_URL);
   for (const [pageResponse,pageURL] of pageResponses) await cache.put(pageURL,pageResponse);
   await Promise.allSettled(['./icons/aurora-192.png','./icons/aurora-512.png']
     .map(icon => cache.add(new URL(icon, SCOPE))));
