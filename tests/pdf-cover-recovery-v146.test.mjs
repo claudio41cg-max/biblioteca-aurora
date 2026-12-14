@@ -36,7 +36,7 @@ assert.match(importer,/if\(changed\)\{\s*if\(button\?\.isConnected\)showEdition\
 assert.match(importer,/current\.spineCheckedVersion=1/);
 assert.match(index,/aurora-importados\.js\?v=45/);
 assert.match(index,/manifest\.webmanifest\?v=181/);
-assert.match(worker,/const CACHE = 'libria-v181'/);
+assert.match(worker,/const CACHE = 'libria-v187'/);
 assert.match(worker,/const HOME = '\.\/index\.html\?v=181'/);
 assert.equal(manifest.start_url,'./index.html?v=181');
 new Function(importer);
