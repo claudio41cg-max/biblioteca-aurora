@@ -42,7 +42,7 @@ assert.match(helper,/document\.createElement\('script'\)/);
 assert.match(helper,/globalThis\.pdfjsWorker/);
 assert.match(worker,/const CACHE = 'libria-v181'/);
 assert.doesNotMatch(worker,/fallback=3|fallback=4/);
-assert.equal(manifest.start_url,'./index.html?v=180');
+assert.equal(manifest.start_url,'./index.html?v=181');
 assert.match(license,/PDF\.js 3\.11\.174/);
 assert.match(license,/Apache License 2\.0/);
 assert.ok(pdfjs.length>250000,'PDF.js local distribution must be complete');
