@@ -98,9 +98,9 @@ test('o leitor grande usa as revisões atuais do 3D e o PWA renova o cache',()=>
   assert.match(html,/aurora-edition-surfaces\.js\?v=15/);
   assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=29'\)/);
   assert.match(worker,/const CACHE = 'libria-v187'/);
-  assert.match(worker,/const HOME = '\\.\\/index\\.html\\?v=187'/);
-  assert.match(worker,/const EDITOR = '\\.\\/nova-estante\\.html\\?v=187'/);
-  assert.match(worker,/const SETTINGS = '\\.\\/configuracoes\\.html\\?v=187'/);
+  assert.ok(worker.includes("const HOME = './index.html?v=187'"));
+  assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=187'"));
+  assert.ok(worker.includes("const SETTINGS = './configuracoes.html?v=187'"));
   assert.equal(manifest.start_url,'./index.html?v=187');
 });
 
