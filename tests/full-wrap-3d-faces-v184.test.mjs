@@ -14,6 +14,7 @@ const geometry=read('libria-book-geometry.js');
 const importer=read('aurora-importados.js');
 const loader=read('aurora-livro-3d-loader.js');
 const worker=read('sw.js');
+const manifest=JSON.parse(read('manifest.webmanifest'));
 const pkg=JSON.parse(read('package.json'));
 
 test('o modo de capa completa permite posicionar manualmente as duas dobras',()=>{
@@ -57,7 +58,7 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   assert.ok(libraryReader.includes("artLayout:book.artLayout||'front'"));
   assert.match(libraryReader,/artLayout:b\.artLayout\|\|'front'/,'o leitor grande precisa receber o layout salvo da capa completa');
   assert.ok(libraryReader.includes("book.artLayout==='wrap'&&book.spine&&book.spineAspect"));
-  assert.ok(libraryReader.includes("aurora-livro-3d.mjs?v=28"));
+  assert.ok(libraryReader.includes("aurora-livro-3d.mjs?v=29"));
   assert.match(sala,/artLayout:book\.artLayout\|\|'front'/);
   assert.match(sala,/current\.back=faces\.back/);
   assert.match(sala,/current\.spine=faces\.spine/);
@@ -86,6 +87,21 @@ test('o livro grande 3D usa as três imagens originais sem gerar arte marrom ou 
   new Function(sala);
   new Function(art);
   new Function(surfaces);
+});
+
+
+test('o leitor grande usa as revisões atuais do 3D e o PWA renova o cache',()=>{
+  assert.match(libraryReader,/aurora-edition-surfaces\.js\?v=15/);
+  assert.match(libraryReader,/aurora-livro-3d\.mjs\?v=29/);
+  assert.ok(libraryReader.indexOf('aurora-edition-surfaces.js?v=15')<libraryReader.indexOf('aurora-livro-3d.mjs?v=29'),
+    'as superfícies precisam carregar antes do motor 3D');
+  assert.match(html,/aurora-edition-surfaces\.js\?v=15/);
+  assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=29'\)/);
+  assert.match(worker,/const CACHE = 'libria-v187'/);
+  assert.ok(worker.includes("const HOME = './index.html?v=187'"));
+  assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=187'"));
+  assert.ok(worker.includes("const SETTINGS = './configuracoes.html?v=187'"));
+  assert.equal(manifest.start_url,'./index.html?v=187');
 });
 
 console.log('LIBRIA v184: divisões manuais, três recortes PNG e superfícies 3D originais verificados.');

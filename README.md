@@ -1,3 +1,10 @@
+## LIBRIA - BOOK v187 — sincronização do livro 3D completo
+
+- A página do livro grande agora carrega as mesmas revisões atuais do módulo de superfícies (v15) e do motor WebGL (v29) usadas na estante principal.
+- O Service Worker e o manifesto passam para `libria-v187`, renovando as páginas e os assets no PWA instalado.
+- As páginas EPUB, estantes e leitores que compartilham as superfícies passam a solicitar a revisão atual.
+- A atualização altera somente arquivos do aplicativo. Livros, arquivos locais, capas, lombadas, contracapas, marcadores, progresso e perfis permanecem no aparelho, sem migração ou exclusão.
+
 ## LIBRIA - BOOK v181 — PageFlip local e diagnóstico do aparelho
 
 - O PageFlip 2.0.7 agora é servido localmente em `vendor/` com licença MIT, sem depender do CDN para abrir PDF/EPUB.

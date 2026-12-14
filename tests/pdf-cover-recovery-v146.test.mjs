@@ -35,9 +35,9 @@ assert.ok(importer.includes('if(window.AuroraShelfViewer?.open)window.AuroraShel
 assert.match(importer,/if\(changed\)\{\s*if\(button\?\.isConnected\)showEdition\(button,book\)/);
 assert.match(importer,/current\.spineCheckedVersion=1/);
 assert.match(index,/aurora-importados\.js\?v=45/);
-assert.match(index,/manifest\.webmanifest\?v=181/);
-assert.match(worker,/const CACHE = 'libria-v181'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=181'/);
-assert.equal(manifest.start_url,'./index.html?v=181');
+assert.match(index,/manifest\.webmanifest\?v=187/);
+assert.match(worker,/const CACHE = 'libria-v187'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=187'/);
+assert.equal(manifest.start_url,'./index.html?v=187');
 new Function(importer);
 console.log('LIBRIA v165: livros PDF sem capa persistida são reprocessados antes da abertura 3D; capas personalizadas permanecem intactas.');
