@@ -40,7 +40,7 @@ assert.match(reader,/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174/);
 assert.doesNotMatch(helper,/new Function|eval\(/);
 assert.match(helper,/document\.createElement\('script'\)/);
 assert.match(helper,/globalThis\.pdfjsWorker/);
-assert.match(worker,/const CACHE = 'libria-v180'/);
+assert.match(worker,/const CACHE = 'libria-v181'/);
 assert.doesNotMatch(worker,/fallback=3|fallback=4/);
 assert.equal(manifest.start_url,'./index.html?v=180');
 assert.match(license,/PDF\.js 3\.11\.174/);
