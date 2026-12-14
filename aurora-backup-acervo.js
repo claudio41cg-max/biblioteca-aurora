@@ -49,12 +49,26 @@
     if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
     return null;
   }
-  async function readDatabase(){
-    const db=await openDatabase();
-    try{
-      const [storedBooks,progressRecords]=await Promise.all([readAll(db,'books'),readAll(db,'progress')]);
-      return {storedBooks,progressRecords};
-    }finally{db.close();}
+  function countRecords(db,store){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(store,'readonly'),request=tx.objectStore(store).count();
+      request.onsuccess=()=>resolve(Number(request.result)||0);
+      request.onerror=()=>reject(request.error||new Error('Falha ao contar '+store+'.'));
+      tx.onabort=()=>reject(tx.error||new Error('Contagem interrompida.'));
+    });
+  }
+  function readEach(db,store,onValue){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(store,'readonly'),request=tx.objectStore(store).openCursor();
+      request.onsuccess=()=>{
+        const cursor=request.result;
+        if(!cursor){resolve();return;}
+        try{onValue(cursor.value);cursor.continue();}
+        catch(error){try{tx.abort();}catch{};reject(error);}
+      };
+      request.onerror=()=>reject(request.error||new Error('Falha ao percorrer '+store+'.'));
+      tx.onabort=()=>reject(tx.error||new Error('Leitura interrompida.'));
+    });
   }
   function safeFilename(){
     const date=new Date().toISOString().slice(0,10);
@@ -66,44 +80,48 @@
     try{
       report('Lendo livros, progresso e personalizações deste aparelho…');
       const localStorageEntries=readLocalStorage();
-      const {storedBooks,progressRecords}=await readDatabase();
+      const db=await openDatabase();
+      const [progressRecords,bookCount]=await Promise.all([readAll(db,'progress'),countRecords(db,'books')]);
       const zip=new JSZip();
       const books=[];
-      let totalBytes=0;
-      for(let index=0;index<storedBooks.length;index++){
-        const item=storedBooks[index];
-        const record={...item};
-        const data=record.data;
-        delete record.data;
-        let dataPath=null;
-        const basePath='books/'+String(index+1).padStart(6,'0');
-        const writeBinary=async(path,value)=>{
-          const bytes=bytesOf(value);
-          if(bytes){zip.file(path,bytes,{binary:true,compression:'STORE'});totalBytes+=bytes.byteLength;return path;}
-          if(value instanceof Blob){zip.file(path,await value.arrayBuffer(),{binary:true,compression:'STORE'});totalBytes+=value.size;return path;}
-          if(value!==undefined&&value!==null)throw new Error('O formato binário de um livro não pôde ser incluído no backup: '+(item.name||item.id));
-          return null;
-        };
-        if(data!==undefined&&data!==null)dataPath=await writeBinary(basePath+'.bin',data);
-        if(Array.isArray(record.audioParts)){
-          const parts=[];
-          for(let partIndex=0;partIndex<record.audioParts.length;partIndex++){
-            const part=record.audioParts[partIndex]||{};
-            const partRecord={...part};
-            const partData=partRecord.data;
-            delete partRecord.data;
-            let partDataPath=partIndex===0&&dataPath?dataPath:null;
-            if(!partDataPath&&partData!==undefined&&partData!==null){
-              partDataPath=await writeBinary(basePath+'-parte-'+String(partIndex+1).padStart(3,'0')+'.bin',partData);
-            }
-            parts.push({...partRecord,dataPath:partDataPath});
-          }
-          record.audioParts=parts;
+      let totalBytes=0,index=0;
+      const writeBinary=(path,value,label)=>{
+        if(value instanceof Blob){
+          // JSZip aceita Blob diretamente. Evita criar um ArrayBuffer adicional
+          // para cada PDF/EPUB/áudio grande durante a preparação do backup.
+          zip.file(path,value,{binary:true,compression:'STORE'});totalBytes+=value.size;return path;
         }
-        books.push({record,dataPath});
-        showProgress(5+Math.round(35*(index+1)/Math.max(1,storedBooks.length)));
-        if(index%8===0)await new Promise(resolve=>setTimeout(resolve,0));
-      }
+        const bytes=bytesOf(value);
+        if(bytes){zip.file(path,bytes,{binary:true,compression:'STORE'});totalBytes+=bytes.byteLength;return path;}
+        if(value!==undefined&&value!==null)throw new Error('O formato binário de um livro não pôde ser incluído no backup: '+label);
+        return null;
+      };
+      try{
+        // Cursor em vez de getAll(): os Blobs de todos os livros não ficam
+        // simultaneamente retidos numa segunda lista em memória.
+        await readEach(db,'books',item=>{
+          const record={...item};
+          const data=record.data;
+          delete record.data;
+          const basePath='books/'+String(index+1).padStart(6,'0');
+          const dataPath=data!==undefined&&data!==null?writeBinary(basePath+'.bin',data,item.name||item.id):null;
+          if(Array.isArray(record.audioParts)){
+            record.audioParts=record.audioParts.map((part,partIndex)=>{
+              const partRecord={...part},partData=partRecord.data;
+              delete partRecord.data;
+              const partDataPath=partIndex===0&&dataPath?dataPath:
+                partData!==undefined&&partData!==null
+                  ?writeBinary(basePath+'-parte-'+String(partIndex+1).padStart(3,'0')+'.bin',partData,item.name||item.id)
+                  :null;
+              return {...partRecord,dataPath:partDataPath};
+            });
+          }
+          books.push({record,dataPath});
+          index++;
+          showProgress(5+Math.round(35*index/Math.max(1,bookCount)));
+        });
+      }finally{db.close();}
+      showProgress(40);
       if(totalBytes>300*1024*1024&&!window.confirm('O backup contém aproximadamente '+(totalBytes/1024/1024).toFixed(0)+' MB de arquivos. A criação pode exigir bastante memória do celular. Deseja continuar?'))return;
       const manifest={
         format,version,application:'LIBRIA - BOOK',createdAt:new Date().toISOString(),
@@ -121,6 +139,7 @@
       document.body.append(anchor);anchor.click();anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
       showProgress(100);
+      try{localStorage.setItem('libria-backup-last-export-v1',JSON.stringify({at:new Date().toISOString(),size:blob.size,books:books.length}));}catch{}
       report('Backup criado: '+books.length+' livros, '+progressRecords.length+' registros de leitura e '+localStorageEntries.length+' configurações. Guarde o ZIP em outro local seguro.');
     }finally{
       exportButton.disabled=false;restoreButton.disabled=false;
@@ -142,6 +161,10 @@
     restoreButton.disabled=true;exportButton.disabled=true;showProgress(0);
     try{
       report('Verificando o arquivo de backup…');
+      const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+      const quota=Number(estimate?.quota)||0,usage=Number(estimate?.usage)||0;
+      const available=Math.max(0,quota-usage),required=Math.ceil(file.size*1.15);
+      if(quota>0&&required>available&&!window.confirm('O backup tem '+(file.size/1024/1024).toFixed(0)+' MB e o espaço estimado disponível é '+(available/1024/1024).toFixed(0)+' MB. A restauração pode falhar por falta de espaço. Deseja continuar?'))return;
       const zip=await JSZip.loadAsync(file);
       const manifestFile=zip.file('libria-backup.json');
       if(!manifestFile)throw new Error('O arquivo ZIP não contém o manifesto do LIBRIA - BOOK.');

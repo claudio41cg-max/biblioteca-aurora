@@ -118,12 +118,23 @@
       report('Não foi possível preparar a capa: '+(error?.message||String(error)));
     }
   });
+  async function checkImportStorage(file){
+    const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+    const quota=Number(estimate?.quota)||0,usage=Number(estimate?.usage)||0;
+    if(!quota)return;
+    const available=Math.max(0,quota-usage),required=Math.ceil(Number(file.size||0)*1.15);
+    if(required>available)throw new Error('Espaço insuficiente no aparelho. Este arquivo precisa de aproximadamente '+(required/1024/1024).toFixed(0)+' MB livres. Libere espaço ou remova arquivos que não utiliza.');
+  }
   const importFile=async(file,format,chosenCategory)=>{
     if(file.size>600*1024*1024)throw new Error('Este arquivo ultrapassa 600 MB. Escolha um arquivo menor.');
     if(format==='epub'&&!/\.epub$/i.test(file.name))throw new Error('Selecione um arquivo .epub.');
     if(format==='audio'&&!/\.(mp3|m4a|m4b)$/i.test(file.name))throw new Error('Selecione um arquivo MP3, M4A ou M4B.');
+    await checkImportStorage(file);
     report('Lendo a capa e os dados de '+file.name+'…');
-    const data=await file.arrayBuffer();
+    const mime=file.type||(format==='epub'?'application/epub+zip':'audio/mpeg');
+    const storedData=file.slice(0,file.size,mime);
+    const metadataWindow=Math.min(file.size,25*1024*1024);
+    const data=format==='epub'?storedData:await file.slice(0,metadataWindow,mime).arrayBuffer();
     let details;
     if(format==='epub'){
       const epub=await formats.openEpub(data);
@@ -133,9 +144,10 @@
     }else{
       details=await formats.audioMetadata(data,file.name);
       details.name=window.AuroraTitles?.display(details.title||formats.cleanName(file.name))||details.title||formats.cleanName(file.name);
-      details.total=Math.max(130,Math.floor(data.byteLength/50000));
+      details.total=Math.max(130,Math.floor(file.size/50000));
     }
-    const duplicate=await formats.inspectDuplicate?.({name:details.name,author:details.author||'',format,data});
+    const fingerprintInput=file.size<=25*1024*1024?data:undefined;
+    const duplicate=await formats.inspectDuplicate?.({name:details.name,author:details.author||'',format,...(fingerprintInput?{data:fingerprintInput}:{})});
     if(duplicate?.kind==='exact'){
       report('Este mesmo arquivo já está no catálogo como “'+duplicate.existing.name+'”. Nenhuma cópia foi criada.');
       return null;
@@ -153,8 +165,8 @@
     const panel=await window.AuroraEditionArt.decode(cover).catch(()=>null);
     const ratio=panel?panel.naturalWidth/panel.naturalHeight:.72;
     const item={id:window.LibriaId.create(),name:details.name,author:details.author||'',
-      description:details.description||'',format,mime:file.type|| (format==='audio'?'audio/mpeg':'application/epub+zip'),
-      data,cover,coverSource:details.coverSource||(details.cover?'original':'generated'),back:details.back||'',editionArtVersion:1,coverCheckedVersion:52,backChecked:true,spine:details.spine||'',spineAspect:details.spineAspect||0,spineCheckedVersion:1,total:details.total,ratio,category:chosenCategory,
+      description:details.description||'',format,mime,
+      data:storedData,cover,coverSource:details.coverSource||(details.cover?'original':'generated'),back:details.back||'',editionArtVersion:1,coverCheckedVersion:52,backChecked:true,spine:details.spine||'',spineAspect:details.spineAspect||0,spineCheckedVersion:1,total:details.total,ratio,category:chosenCategory,
       status:'quero-ler',created:Date.now(),page:0,fingerprint:duplicate?.fingerprint||''};
     report('Guardando no catálogo do seu aparelho…');
     await formats.saveRecord('books',item);
@@ -201,7 +213,7 @@
       // convertidos simultaneamente em ArrayBuffers.
       const data=file.slice(0,file.size,mime);
       parts.push({name:file.name,mime,size:file.size,data});
-      if(index===0)details=await formats.audioMetadata(await file.arrayBuffer(),file.name);
+      if(index===0)details=await formats.audioMetadata(await file.slice(0,Math.min(file.size,25*1024*1024),mime).arrayBuffer(),file.name);
     }
     const suggested=selected.length>1?formats.audioPartsTitle(selected[0].name):formats.cleanName(selected[0].name);
     const name=String(titleOverride||'').trim()||(selected.length===1?(details.title||suggested):suggested)||details.title||'Audiolivro';

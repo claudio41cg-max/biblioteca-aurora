@@ -69,3 +69,20 @@
 .profile-manager-status{min-height:18px;margin:10px 0 4px}
 .profile-manager select:focus-visible,.profile-manager input:focus-visible{outline:2px solid #ffdb9e;outline-offset:2px}
 @media(max-width:380px){.profile-manager{padding:13px}.profile-switch-row{gap:6px}.profile-switch-row .config-save{padding:0 9px}}
+
+/* Painel de saúde — diagnóstico local e somente leitura. */
+.health-card{padding:16px}
+.health-status{min-height:30px;margin:12px 2px 8px;line-height:1.45}
+.health-results{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid #383a3b}
+.health-row{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:start;padding:11px 2px;border-bottom:1px solid #383a3b}
+.health-indicator{width:9px;height:9px;margin-top:5px;border-radius:50%;background:#9b9b91;box-shadow:0 0 0 3px #9b9b911a}
+.health-copy{display:grid;gap:3px;min-width:0}
+.health-copy strong{color:#f2e8d8;font-size:12px;font-weight:750}
+.health-copy small{color:#aaa69e;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.health-ok .health-indicator{background:#83b78a;box-shadow:0 0 0 3px #83b78a20}
+.health-warn .health-indicator{background:#e2b36b;box-shadow:0 0 0 3px #e2b36b20}
+.health-error .health-indicator{background:#d47e70;box-shadow:0 0 0 3px #d47e7020}
+.health-info .health-indicator{background:#9babb9;box-shadow:0 0 0 3px #9babb920}
+.health-privacy-note{margin:12px 2px 0;color:#918d84;font-size:10px;line-height:1.5}
+.health-section .backup-intro{margin-bottom:12px}
+.health-card .backup-action:disabled{opacity:.55;cursor:wait}

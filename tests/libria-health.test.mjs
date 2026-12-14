@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const script=read('libria-health.js'),settings=read('configuracoes.html'),css=read('aurora-configuracoes.css');
+test('painel de saúde consulta o acervo e o armazenamento sem modificar dados',()=>{
+  assert.match(settings,/id="runHealthDiagnostics"/);
+  assert.match(settings,/id="healthResults"/);
+  assert.match(settings,/libria-health\.js\?v=1/);
+  assert.match(script,/indexedDB\.open\('aurora-pdf-library'\)/);
+  assert.match(script,/objectStore\(name\)\.count\(\)/);
+  assert.match(script,/navigator\.storage\?\.estimate/);
+  assert.match(script,/navigator\.serviceWorker/);
+  assert.match(script,/caches\.open/);
+  assert.match(script,/vendor\/page-flip\.browser\.js/);
+  assert.match(script,/libria-backup-last-export-v1/);
+  assert.doesNotMatch(script,/deleteDatabase|objectStore\([^)]*\)\.put\(|objectStore\([^)]*\)\.clear\(/);
+  assert.match(css,/\.health-card/);
+  assert.match(css,/\.health-results/);
+});
+new Function(script);
+console.log('Painel de saúde: IndexedDB, quota, cache, Service Worker e PageFlip somente leitura verificados.');

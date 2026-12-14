@@ -31,8 +31,8 @@ assert.match(epubReader,/Math\.min\(availableWidth,availableHeight\*ratio,520\)/
 assert.match(pdf,/const portraitLayout = mobile \|\| window\.matchMedia\?\.\('\(orientation: portrait\)'\)\.matches === true/);
 assert.match(pdf,/usePortrait:portraitLayout/);
 assert.match(pdf,/Math\.min\(540,innerWidth-36,viewportWidth-8\)/);
-assert.match(worker,/const CACHE = 'libria-v180'/);
-assert.match(worker,/index\.html\?v=180/);
-assert.match(worker,/nova-estante\.html\?v=180/);
-assert.equal(manifest.start_url,'./index.html?v=180');
+assert.match(worker,/const CACHE = 'libria-v181'/);
+assert.match(worker,/index\.html\?v=181/);
+assert.match(worker,/nova-estante\.html\?v=181/);
+assert.equal(manifest.start_url,'./index.html?v=181');
 console.log('LIBRIA: breakpoints tablet, catálogo, estantes, PDF/EPUB, audiolivro, orientação vertical/horizontal e cache PWA verificados.');

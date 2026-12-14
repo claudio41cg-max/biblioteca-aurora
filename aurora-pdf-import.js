@@ -33,7 +33,16 @@
     await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
     return canvas.toDataURL('image/jpeg',.96);
   }
+  async function checkPdfStorage(file){
+    if(file.size>600*1024*1024)throw new Error('Este PDF ultrapassa 600 MB. Escolha um arquivo menor para proteger a memória do aparelho.');
+    const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+    const quota=Number(estimate?.quota)||0,usage=Number(estimate?.usage)||0;
+    if(!quota)return;
+    const available=Math.max(0,quota-usage),required=Math.ceil(file.size*1.15);
+    if(required>available)throw new Error('Espaço insuficiente no aparelho. Este PDF precisa de aproximadamente '+(required/1024/1024).toFixed(0)+' MB livres. Libere espaço antes de importar.');
+  }
   async function importPDF(file,chosenCategory){
+    await checkPdfStorage(file);
     if(typeof window.LibriaLoadPdf!=='function')throw new Error('O carregador de PDF não está disponível. Atualize o aplicativo.');
     await window.LibriaLoadPdf();
     if(!window.pdfjsLib)throw new Error('O leitor PDF não carregou. Confira a conexão e tente novamente.');

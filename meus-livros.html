@@ -185,7 +185,7 @@
 
   <script src="./vendor/pdf.min.js?v=3.11.174"></script>
   <script src="./libria-pdf-worker.js?v=7"></script>
-  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script src="./vendor/page-flip.browser.js?v=1"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
   <script src="./aurora-artes.js?v=2"></script>
@@ -564,6 +564,11 @@
 
     const safePage = (number,total) => Math.max(0,Math.min(total-1,Math.round(number)));
     async function importPDF(file) {
+      if(file.size>600*1024*1024)throw new Error('Este PDF ultrapassa 600 MB. Escolha um arquivo menor.');
+      const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+      const quota=Number(estimate?.quota)||0,usage=Number(estimate?.usage)||0;
+      const required=Math.ceil(file.size*1.15),available=Math.max(0,quota-usage);
+      if(quota>0&&required>available)throw new Error('Espaço insuficiente no aparelho. Este PDF precisa de aproximadamente '+(required/1024/1024).toFixed(0)+' MB livres.');
       if (!window.pdfjsLib) throw new Error('O leitor PDF não carregou. Confira a conexão com a internet.');
       if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw new Error('Escolha um arquivo PDF.');
       const data = await file.arrayBuffer();
