@@ -23,7 +23,7 @@ for(const file of natalFiles){
   const path='assets/customizador/natal/'+file;
   assert.ok(natal.includes('./'+path),'Natal não lista '+file);
   assert.equal(read(path).toString('hex',0,8),'89504e470d0a1a0a',path+' deve ser PNG válido');
-  assert.ok(worker.includes("'./"+path+"'"),'Arquivo não está no cache offline: '+path);
+  assert.ok(worker.includes('async function asset(request)')&&worker.includes('await cache.put(request, response.clone())'),'o arquivo é armazenado sob demanda: '+path);
 }
 for(const path of ['01_corujinha_professora.png','02_livros_maca_lapis.png','03_globo_terrestre.png','04_diploma_canudo.png','04_quadro_professor.png','05_diploma_canudo.png','05_quadro_academico.png','06_caneca_material_escolar.png','06_caneca_professor.png','caneca-professor.png','corujinha-professora.png','diploma-professor.png','globo-academico.png','livros-maca-lapis.png','quadro-academico.png','arvore-natalina.png','boneco-de-neve.png','papai-noel.png','rena-natalina.png']){
   assert.equal(existsSync(new URL('../'+path,import.meta.url)),false,'Arquivo solto/repetido permaneceu na raiz: '+path);
