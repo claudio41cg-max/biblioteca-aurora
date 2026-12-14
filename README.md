@@ -1,3 +1,10 @@
+## LIBRIA - BOOK v180 — preparação do leitor PDF para uso offline
+
+- O Service Worker tenta pré-carregar a versão 2.0.7 do PageFlip usada pelos leitores PDF e EPUB.
+- A falha do CDN é tratada como opcional e não bloqueia a instalação do aplicativo.
+- O novo cache PWA é `libria-v180`; a atualização preserva IndexedDB, arquivos, capas, marcadores e progresso.
+- A suíte automatizada inclui verificações do cache PageFlip e da navegação EPUB.
+
 ## LIBRIA - BOOK v140 — novas paredes e acabamentos de prateleira
 
 - Adiciona quatro paredes: Cimento queimado, Boiserie esmeralda, Pedra travertino e Linho dourado.
