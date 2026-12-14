@@ -54,7 +54,7 @@ test('a home monta menos cartões e adia seções mais distantes',()=>{
 });
 
 test('o cache PWA não duplica workers nem baixa imagens de cenários no início',()=>{
-  assert.match(sw,/const CACHE = 'libria-v181'/);
+  assert.match(sw,/const CACHE = 'libria-v187'/);
   assert.match(sw,/resources\.add\(new URL\('\.\/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174'/);
   assert.doesNotMatch(sw,/fallback=3|fallback=4/);
   assert.doesNotMatch(sw,/assets\/customizador\/.*\.png/);
