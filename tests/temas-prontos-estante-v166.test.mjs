@@ -50,9 +50,9 @@ assert.ok(!editor.includes("picker.innerHTML='<span>Colocar na prateleira</span>
 assert.match(html,/aurora-nova-estante\.js\?v=33/);
 assert.match(html,/aurora-nova-estante\.css\?v=20/);
 assert.match(worker,/const CACHE = 'libria-v187'/);
-assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=181'/);
+assert.match(worker,/const EDITOR = '\.\/nova-estante\.html\?v=187'/);
 for(const asset of ['natal-arvore.png','natal-papai-noel.png','natal-rena.png','natal-boneco-de-neve.png','natal-presentes.png','natal-lanterna.png'])assert.ok(worker.includes('async function asset(request)')&&worker.includes('await cache.put(request, response.clone())'),'enfeite armazenado sob demanda: '+asset);
-assert.equal(manifest.start_url,'./index.html?v=181');
+assert.equal(manifest.start_url,'./index.html?v=187');
 assert.ok(pkg.scripts['test:catalogo'].includes('tests/temas-prontos-estante-v166.test.mjs'));
 new Function(editor);
 console.log('LIBRIA: categorias de temas, navegação Natal e seleção individual verificados.');
