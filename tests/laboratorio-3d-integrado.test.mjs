@@ -8,6 +8,7 @@ const engine=readFileSync(new URL('../aurora-exclusao-particulas.js',import.meta
 const actions=readFileSync(new URL('../aurora-acoes-livro.js',import.meta.url),'utf8');
 const three=readFileSync(new URL('../aurora-livro-3d.mjs',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const lazy=readFileSync(new URL('../libria-lazy-secundarios.js',import.meta.url),'utf8');
 
 test('script do laboratório integrado tem sintaxe válida',()=>{
   assert.doesNotThrow(()=>new Script(lab));
@@ -22,7 +23,8 @@ test('laboratório abre o mesmo visor 3D da Biblioteca Aurora',()=>{
   assert.ok(three.includes('function captureFrame(options={})'));
   assert.ok(three.includes('const useVolumePose=Boolean(options.volumePose&&currentBook&&!opening)'));
   assert.ok(three.includes('rotation={x:previous.x,y:previous.y}'));
-  assert.ok(html.includes('aurora-desfragmentacao-lab.js?v=4'));
+  assert.ok(html.includes('libria-lazy-secundarios.js?v=1'));
+  assert.ok(lazy.includes('aurora-desfragmentacao-lab.js?v=4'));
 });
 
 test('livro de teste é um modelo 3D temporário e não é salvo no acervo',()=>{

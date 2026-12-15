@@ -1,9 +1,9 @@
-const CACHE = 'libria-v187';
-const HOME = './index.html?v=187';
-const EDITOR = './nova-estante.html?v=187';
+const CACHE = 'libria-v188';
+const HOME = './index.html?v=188';
+const EDITOR = './nova-estante.html?v=188';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=187';
+const SETTINGS = './configuracoes.html?v=188';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -44,7 +44,8 @@ function localResource(url) {
 // v184: o visor 3D usa as três faces originais e o recorte manual pelas dobras da arte aberta.
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
-// v187: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
+// v188: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
+// v188: home mais leve — partículas de exclusão e laboratório de desfragmentação carregam no tempo ocioso, fora do caminho crítico da abertura, mantidos no cache offline.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);
   const settingsURL = new URL(SETTINGS, SCOPE);
@@ -78,6 +79,11 @@ async function prepareHome() {
   // O módulo 3D é importado dinamicamente pelo loader, então precisa entrar no cache offline explicitamente.
   resources.add(new URL('./aurora-livro-3d.mjs?v=29', SCOPE).href);
   resources.add(new URL('./libria-book-geometry.js?v=2', SCOPE).href);
+  // Módulos secundários carregados no tempo ocioso pela home: entram no
+  // cache offline explicitamente para a animação de exclusão e o
+  // laboratório continuarem disponíveis sem rede.
+  resources.add(new URL('./aurora-exclusao-particulas.js?v=10', SCOPE).href);
+  resources.add(new URL('./aurora-desfragmentacao-lab.js?v=4', SCOPE).href);
   // StPageFlip 2.0.7 é distribuído localmente e incluído no cache de instalação.
   resources.add(new URL('./vendor/page-flip.browser.js?v=1', SCOPE).href);
   // Three.js is self-hosted so the physical book remains 3D in an installed PWA,
