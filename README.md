@@ -50,6 +50,12 @@ Como os livros ficam **só no seu aparelho**, se você perder o celular, trocar 
 
 ---
 
+## Licença
+
+O código do LIBRIA - BOOK é visível para conhecer e estudar, mas **não é livre para uso comercial**: ele está sob a [PolyForm Noncommercial License 1.0.0](LICENSE.md). Na prática, você pode usar, estudar e compartilhar o aplicativo para fins pessoais e não comerciais, mantendo os avisos de copyright e da licença. **Vender o aplicativo, cobrar por ele ou usá-lo comercialmente sem autorização escrita do autor (Claudio Ferreira) é proibido.**
+
+As bibliotecas de terceiros na pasta `vendor/` não são do autor e mantêm suas próprias licenças: Three.js (MIT, `vendor/THREE-LICENSE.md`), PDF.js (Apache License 2.0, `vendor/PDFJS-LICENSE.md`), JSZip (MIT ou GPLv3, `vendor/JSZip-LICENSE.md`) e PageFlip (MIT, `vendor/PAGE-FLIP-LICENSE.md`).
+
 ## Histórico de versões
 
 O registro detalhado de cada versão do LIBRIA - BOOK continua abaixo.
