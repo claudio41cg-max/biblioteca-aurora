@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const source=readFileSync(new URL('../aurora-exclusao-particulas.js',import.meta.url),'utf8');
-const lab=readFileSync(new URL('../aurora-desfragmentacao-lab.js',import.meta.url),'utf8');
 
 test('motor de desfragmentação mantém sintaxe válida',()=>{
   assert.doesNotThrow(()=>new Script(source));
@@ -55,24 +54,10 @@ test('o som usa efeitos externos SpritePilot CC0, leves e sem whoosh repetitivo'
   assert.equal(source.includes('AudioContext'),false);
 });
 
-test('som e vibração podem ser desligados pelo laboratório',()=>{
+test('som e vibração podem ser desligados',()=>{
   assert.ok(source.includes('snapshot.soundEnabled!==false'));
   assert.ok(source.includes('snapshot.hapticEnabled!==false'));
   assert.ok(source.includes('navigator.vibrate([8,34,7])'));
-  assert.ok(lab.includes('shot.soundEnabled=sound.checked'));
-  assert.ok(lab.includes('shot.hapticEnabled=vibration.checked'));
 });
 
-test('o laboratório controla poeira fina, não fragmentos de capa',()=>{
-  assert.ok(lab.includes('Tamanho da poeira fina'));
-  assert.ok(lab.includes('min="0.7" max="1.0" step="0.05" value="1.0"'));
-  assert.ok(lab.includes('shot.dustParticleScale=Number(slider.value)||1'));
-  assert.ok(lab.includes('shot.dustScale=1.12'));
-  assert.equal(lab.includes('shot.fragmentScale'),false);
-  assert.equal(lab.includes('function startSound()'),false);
-  assert.equal(lab.includes('AudioContext'),false);
-});
 
-test('o script integrado do laboratório mantém sintaxe válida',()=>{
-  assert.doesNotThrow(()=>new Script(lab));
-});

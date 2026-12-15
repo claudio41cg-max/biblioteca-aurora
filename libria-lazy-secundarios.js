@@ -1,5 +1,5 @@
-/* Módulos secundários da home: animação de exclusão e laboratório de
-   desfragmentação só são necessários depois da abertura. Carregá-los no
+/* Módulo secundário da home: a animação de exclusão só é necessária
+   depois da abertura. Carregá-la no
    tempo ocioso deixa a estante aparecer sem baixar nem executar esses
    arquivos no caminho crítico. Todas as chamadas a AuroraBookParticles
    já são opcionais (?.), então excluir um livro antes do carregamento
@@ -7,8 +7,7 @@
 (() => {
   'use strict';
   const files = [
-    './aurora-exclusao-particulas.js?v=10',
-    './aurora-desfragmentacao-lab.js?v=4'
+    './aurora-exclusao-particulas.js?v=10'
   ];
   let started = false;
   function loadNext(index) {
@@ -31,6 +30,6 @@
   } else {
     window.addEventListener('load', () => setTimeout(start, 800), {once: true});
   }
-  // Quem interagir antes do tempo ocioso também recebe os módulos.
+  // Quem interagir antes do tempo ocioso também recebe o módulo.
   window.addEventListener('pointerdown', start, {once: true, passive: true});
 })();

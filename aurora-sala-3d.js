@@ -17,7 +17,7 @@
   let active=null;
   const actions=window.AuroraBookActions;
   const actionPanel=actions?.mount(showcase,()=>{
-    if(!active?.finished||showcase.classList.contains('aurora-lab-demo'))return null;
+    if(!active?.finished)return null;
     const {book,button,sourceButton}=active,source=book.format;
     return {session:active,source,id:source==='online'?sourceButton.dataset.bookId:book.id,title:sourceButton.dataset.rawTitle||book.name||book.title,key:actions.keyFor(sourceButton),personal:button.dataset.personalBookKey||''};
   },{
