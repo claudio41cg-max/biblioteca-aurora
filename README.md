@@ -1,3 +1,59 @@
+# LIBRIA - BOOK 📚
+
+**Sua biblioteca pessoal de leitura, direto no celular.**
+
+O LIBRIA - BOOK é um aplicativo de leitura feito para guardar seus livros do seu jeito: com estantes personalizadas, livros em 3D e leitura confortável, mesmo sem internet. Seus livros ficam guardados **só no seu aparelho** — nada é enviado para servidor nenhum.
+
+👉 **Usar o aplicativo:** https://claudio41cg-max.github.io/biblioteca-aurora/
+
+## O que dá para fazer
+
+- **Ler seus livros** em PDF, EPUB e TXT, com efeito de folhear páginas, marcadores, notas e retomada de onde você parou.
+- **Ouvir audiolivros**, inclusive audiolivro dividido em várias partes.
+- **Organizar do seu jeito**: estantes personalizadas, gêneros criados por você e perfis locais separados para cada pessoa da casa.
+- **Ver os livros em 3D**, com capa, lombada e contracapa, além de temas e decorações para deixar a estante com a sua cara.
+- **Buscar livros em bibliotecas públicas** na internet, como Open Library, Archive.org, LibriVox e Wikisource.
+- **Funcionar sem internet** depois de instalado: sua biblioteca abre e lê offline.
+- **Fazer backup e restaurar** todo o acervo quando trocar de celular.
+
+## Como instalar no celular
+
+O LIBRIA é um aplicativo web instalável (PWA), não precisa baixar de loja:
+
+1. Abra o endereço do aplicativo no navegador do celular (Chrome ou Samsung Internet): https://claudio41cg-max.github.io/biblioteca-aurora/
+2. Toque no botão **“Instalar aplicativo”**, se ele aparecer na tela.
+3. Se não aparecer, abra o menu **⋮** do navegador e escolha **“Instalar aplicativo”** ou **“Adicionar à tela inicial”**.
+4. Pronto: o ícone do LIBRIA fica na tela inicial, como um aplicativo comum, e funciona sem internet.
+
+## Como importar um livro
+
+1. Na tela inicial, toque no botão **＋ (Importar livros)**.
+2. Escolha o formato: **Importar livro PDF**, **Importar livro TXT**, **Importar livro EPUB** ou **Importar audiolivro (uma ou várias partes)**.
+3. Selecione o arquivo no seu celular.
+4. O livro entra na sua estante e já pode ser lido ou ouvido — o arquivo fica guardado no próprio aparelho.
+
+## Backup: cuide da sua biblioteca ⚠️
+
+Como os livros ficam **só no seu aparelho**, se você perder o celular, trocar de aparelho ou limpar os dados do navegador sem backup, a biblioteca se perde. Por isso, de tempos em tempos:
+
+1. Abra **Configurações** no aplicativo.
+2. Na seção **“Proteção do acervo”**, toque em **“Baixar backup do meu acervo”**.
+3. Guarde o arquivo de backup num lugar seguro (por exemplo, no seu Google Drive).
+4. Para recuperar tudo — livros, progresso de leitura, favoritos, estantes e personalizações — use **“Restaurar backup neste aparelho”** na mesma tela.
+
+## Privacidade
+
+- Livros, progresso, marcadores e perfis ficam **somente no seu aparelho** (armazenamento local do navegador).
+- Nenhum livro é enviado para um servidor.
+- A busca em bibliotecas públicas só acontece quando você pede, e apenas nos sites públicos permitidos pelo aplicativo.
+- Os perfis locais não têm senha: eles servem para separar as bibliotecas de cada pessoa no mesmo aparelho.
+
+---
+
+## Histórico de versões
+
+O registro detalhado de cada versão do LIBRIA - BOOK continua abaixo.
+
 ## LIBRIA - BOOK v189 — remoção do laboratório de desfragmentação
 
 - O laboratório de desfragmentação (botão de teste, páginas `teste-desfragmentacao.html` e `teste-desfragmentacao-offline.html`) foi removido por não ser mais usado.
