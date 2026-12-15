@@ -40,7 +40,12 @@
     const verticalPadding=(parseFloat(stageStyle.paddingTop)||0)+(parseFloat(stageStyle.paddingBottom)||0);
     const availableWidth=Math.max(140,stage.clientWidth-horizontalPadding-8);
     const availableHeight=Math.max(180,stage.clientHeight-verticalPadding-10);
-    const ratio=innerWidth<=670 ? .64 : .72;
+    // Em tela cheia a folha cresce em altura (texto reflui, letra igual),
+    // ocupando a janela sem cortar: proporção acompanha o espaço livre.
+    const fullscreen=document.body.classList.contains('libria-reader-fullscreen');
+    const ratio=fullscreen
+      ? Math.max(.42,Math.min(.72,availableWidth/availableHeight))
+      : (innerWidth<=670 ? .64 : .72);
     const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,520)));
     return {width,height:Math.floor(width/ratio)};
   }
@@ -297,6 +302,10 @@
   }
   window.LibriaEPUBReader={getLocation:()=>({chapter,page}),goTo:(targetChapter,targetPage)=>{if(!epub)return false;const chapterIndex=Math.max(0,Math.min(epub.spine.length-1,Math.floor(Number(targetChapter)||0)));const pageIndex=Math.max(0,Math.floor(Number(targetPage)||0));void loadChapter(chapterIndex,pageIndex);return true;}};
   window.addEventListener('libria:reader-jump',event=>{const target=event.detail||{};window.LibriaEPUBReader.goTo(target.chapter,target.page);});
+  window.LibriaReaderFullscreen?.attach({
+    button:$('readerFullscreen'),root:document.body,
+    onChange:()=>{panelOpen(false);if(epub&&pages.length)loadChapter(chapter,page);}
+  });
   $('previousPage').addEventListener('click',()=>goPage(-1));
   $('nextPage').addEventListener('click',()=>goPage(1));
   // Mesmo sem o módulo de animação (ou ao terminar um capítulo), o dedo continua navegando.

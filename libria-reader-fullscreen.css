@@ -1,0 +1,46 @@
+/* Tela cheia de leitura: a folha ocupa a janela inteira, sem corte.
+   Os controles somem, menos o botão de sair (fácil de tocar). */
+#readerFullscreen{
+  min-width:44px;min-height:44px;padding:6px 0;
+  font-size:19px;line-height:1;touch-action:manipulation;
+}
+.libria-reader-fullscreen{
+  position:fixed!important;inset:0!important;z-index:999!important;
+  width:100dvw!important;height:100dvh!important;max-width:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+/* PDF (meus-livros.html) */
+.reader.libria-reader-fullscreen .progressrow,
+.reader.libria-reader-fullscreen .pdf-page-controls,
+.reader.libria-reader-fullscreen .status{display:none!important}
+.reader.libria-reader-fullscreen .readerhead{
+  position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);
+  z-index:1000;width:auto;height:auto;min-height:0;padding:8px;
+  background:transparent;border:0;box-shadow:none;pointer-events:none;
+}
+.reader.libria-reader-fullscreen .readerhead>*:not(#readerFullscreen){display:none!important}
+.reader.libria-reader-fullscreen .readerhead-actions{pointer-events:none}
+.reader.libria-reader-fullscreen #readerFullscreen{
+  pointer-events:auto;background:#201b17d9;border:1px solid #a98a64;
+  border-radius:12px;color:#f7dcb4;box-shadow:0 4px 14px #0008;
+}
+.reader.libria-reader-fullscreen .viewport{
+  flex:1;min-height:0;width:100dvw;height:100dvh;margin:0;padding:4px;
+}
+/* EPUB/TXT (ler-epub.html) */
+body.epub-reader.libria-reader-fullscreen .page-progress,
+body.epub-reader.libria-reader-fullscreen .epub-page-controls,
+body.epub-reader.libria-reader-fullscreen .reader-bottom{display:none!important}
+body.epub-reader.libria-reader-fullscreen .reader-top{
+  position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);
+  z-index:1000;width:auto;min-height:0;height:auto;padding:8px;
+  background:transparent;border:0;pointer-events:none;
+}
+body.epub-reader.libria-reader-fullscreen .reader-top>*:not(#readerFullscreen){display:none!important}
+body.epub-reader.libria-reader-fullscreen #readerFullscreen{
+  pointer-events:auto;background:#201b17d9;border:1px solid #a98a64;
+  border-radius:12px;color:#f7dcb4;box-shadow:0 4px 14px #0008;
+}
+body.epub-reader.libria-reader-fullscreen .reader-stage{
+  flex:1;min-height:0;width:100dvw;height:100dvh;padding:4px;
+}

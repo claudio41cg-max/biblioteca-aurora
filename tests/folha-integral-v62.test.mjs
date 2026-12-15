@@ -13,7 +13,7 @@ assert.match(html,/canvas\.height=Math\.max\(1,Math\.round\(canvas\.width\/sessi
 assert.match(html,/scale=Math\.min\(2\.4,canvas\.width\/natural\.width,canvas\.height\/natural\.height\)/);
 assert.match(html,/offsetY=\(canvas\.height-viewport\.height\)\/2/);
 assert.match(html,/background:'#ffffff'/);
-assert.match(css,/\.reader\.aurora-page-curl-preview \.page:not\(\.text-page\) canvas\{\s*object-fit:fill/);
+assert.match(css,/\.reader\.aurora-page-curl-preview \.page:not\(\.text-page\) canvas\{\s*\/\* contain:[^*]*\*\/\s*object-fit:contain;/);
 
 // Branco sobre papel sépia deve ficar sépia, mesmo quando a edição PDF tem
 // uma caixa de página ligeiramente diferente das outras folhas.

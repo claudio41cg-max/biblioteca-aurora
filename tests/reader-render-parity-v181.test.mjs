@@ -14,7 +14,7 @@ test('PDF mede a folha pela área útil e reduz o tempo da dobra',()=>{
   assert.match(pdf,/clientHeight-verticalPadding/);
   assert.match(pdf,/maxShadowOpacity:\.34/);
   assert.match(pdf,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
-  assert.match(pdf,/aurora-reader\.css\?v=19/);
+  assert.match(pdf,/aurora-reader\.css\?v=20/);
   assert.match(pdf,/session\.leafRatio=width\/height/);
 });
 
@@ -24,7 +24,7 @@ test('EPUB usa papel branco e renderização PNG sem perdas em alta densidade',(
   assert.match(epub,/imageSmoothingQuality='high'/);
   assert.match(epub,/toDataURL\('image\/png'\)/);
   assert.match(epub,/light:\{paper:'#ffffff',ink:'#171717',edge:'#ffffff'/);
-  assert.match(epubPage,/aurora-epub-reader\.js\?v=19/);
+  assert.match(epubPage,/aurora-epub-reader\.js\?v=20/);
 });
 
 test('controles Anterior e Próxima ficam acima da navegação do Android',()=>{
