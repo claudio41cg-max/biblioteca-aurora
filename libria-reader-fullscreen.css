@@ -1,5 +1,6 @@
-/* Tela cheia de leitura: a folha ocupa a janela inteira, sem corte.
-   Os controles somem, menos o botão de sair (fácil de tocar). */
+/* Tela cheia de leitura (v191): a FOLHA ocupa a tela toda do telefone,
+   de ponta a ponta, sem faixa marrom sobrando e sem corte. Os controles
+   somem, menos o botão de sair (fácil de tocar). */
 #readerFullscreen{
   min-width:44px;min-height:44px;padding:6px 0;
   font-size:19px;line-height:1;touch-action:manipulation;
@@ -25,8 +26,14 @@
   border-radius:12px;color:#f7dcb4;box-shadow:0 4px 14px #0008;
 }
 .reader.libria-reader-fullscreen .viewport{
-  flex:1;min-height:0;width:100dvw;height:100dvh;margin:0;padding:4px;
+  flex:1;min-height:0;width:100dvw;height:100dvh;margin:0;padding:0;
+  overflow:hidden;background:#fff;
 }
+/* Sem volume/acabamento decorativo em tela cheia: a folha branca vai de
+   ponta a ponta e nada cobre as bordas do texto. */
+.reader.libria-reader-fullscreen .aurora-reader-volume,
+.reader.libria-reader-fullscreen .aurora-reader-finishing{display:none!important}
+.reader.libria-reader-fullscreen .flipbook{margin:0}
 /* EPUB/TXT (ler-epub.html) */
 body.epub-reader.libria-reader-fullscreen .page-progress,
 body.epub-reader.libria-reader-fullscreen .epub-page-controls,
@@ -42,5 +49,9 @@ body.epub-reader.libria-reader-fullscreen #readerFullscreen{
   border-radius:12px;color:#f7dcb4;box-shadow:0 4px 14px #0008;
 }
 body.epub-reader.libria-reader-fullscreen .reader-stage{
-  flex:1;min-height:0;width:100dvw;height:100dvh;padding:4px;
+  flex:1;min-height:0;width:100dvw;height:100dvh;padding:0;
+}
+body.epub-reader.libria-reader-fullscreen .reader-stage::before{display:none}
+body.epub-reader.libria-reader-fullscreen .flip-host{
+  max-width:none!important;margin:0;filter:none;
 }

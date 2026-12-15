@@ -5,7 +5,7 @@ const worker=read('sw.js'),pdf=read('meus-livros.html'),epub=read('ler-epub.html
 const bundle=read('vendor/page-flip.browser.js'),license=read('vendor/PAGE-FLIP-LICENSE.md');
 const manifest=JSON.parse(read('manifest.webmanifest'));
 const local='./vendor/page-flip.browser.js?v=1';
-assert.match(worker,/const CACHE = 'libria-v190'/);
+assert.match(worker,/const CACHE = 'libria-v191'/);
 assert.ok(worker.includes("resources.add(new URL('./vendor/page-flip.browser.js?v=1', SCOPE).href);"));
 assert.ok(pdf.includes(local),'PDF deve carregar PageFlip local');
 assert.ok(epub.includes(local),'EPUB deve carregar PageFlip local');
@@ -16,5 +16,5 @@ assert.ok(bundle.includes('PageFlip'),'O bundle deve conter a API St.PageFlip');
 assert.ok(statSync(new URL('../vendor/page-flip.browser.js',import.meta.url)).size>40000);
 assert.match(license,/MIT License/);
 assert.match(license,/Copyright \(c\) 2020 Nodlik/);
-assert.equal(manifest.start_url,'./index.html?v=190');
+assert.equal(manifest.start_url,'./index.html?v=191');
 console.log('PageFlip 2.0.7: bundle local, licença MIT, cache de instalação e leitores PDF/EPUB sem CDN verificados.');

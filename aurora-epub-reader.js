@@ -38,16 +38,17 @@
     const stageStyle=getComputedStyle(stage);
     const horizontalPadding=(parseFloat(stageStyle.paddingLeft)||0)+(parseFloat(stageStyle.paddingRight)||0);
     const verticalPadding=(parseFloat(stageStyle.paddingTop)||0)+(parseFloat(stageStyle.paddingBottom)||0);
-    const availableWidth=Math.max(140,stage.clientWidth-horizontalPadding-8);
-    const availableHeight=Math.max(180,stage.clientHeight-verticalPadding-10);
-    // Em tela cheia a folha cresce em altura (texto reflui, letra igual),
-    // ocupando a janela sem cortar: proporção acompanha o espaço livre.
     const fullscreen=document.body.classList.contains('libria-reader-fullscreen');
-    const ratio=fullscreen
-      ? Math.max(.42,Math.min(.72,availableWidth/availableHeight))
-      : (innerWidth<=670 ? .64 : .72);
-    const width=Math.max(155,Math.floor(Math.min(availableWidth,availableHeight*ratio,520)));
-    return {width,height:Math.floor(width/ratio)};
+    // Em tela cheia o palco é a tela toda e sem padding: a folha tem
+    // exatamente esse tamanho, de ponta a ponta, e o texto reflui nela.
+    const availableWidth=fullscreen
+      ? stage.clientWidth
+      : Math.max(140,stage.clientWidth-horizontalPadding-8);
+    const availableHeight=fullscreen
+      ? stage.clientHeight
+      : Math.max(180,stage.clientHeight-verticalPadding-10);
+    return window.LibriaReaderGeometry.epubLeafSize({
+      availableWidth,availableHeight,innerWidth,fullscreen});
   }
   // O PDF folheia um canvas opaco, não o texto HTML. Desenhamos o EPUB no mesmo
   // tipo de superfície: o verso da dobra não revela uma segunda folha embaixo.

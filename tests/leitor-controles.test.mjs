@@ -15,7 +15,7 @@ for(const removed of ['minus10','plus10','zoomOut','zoomIn']){
   assert.doesNotMatch(html,new RegExp(`id="${removed}"`),`${removed} não deve poluir a tela`);
 }
 assert.match(html,/min="100" max="200" step="10"/, 'Zoom deve permitir 100 a 200%');
-assert.match(html,/session\.flip = new St\.PageFlip\(host,/,'Preserva o motor físico de páginas');
+assert.match(html,/session\.flip=new St\.PageFlip\(host,\{/,'Preserva o motor físico de páginas');
 assert.match(html,/drawShadow:true/,'Preserva a sombra da folha');
 assert.match(html,/flippingTime:500/,'A dobra mais rápida reduz a sobreposição visual');
 assert.match(html,/getTextContent\(\)/,'Modo texto deve extrair conteúdo do PDF');

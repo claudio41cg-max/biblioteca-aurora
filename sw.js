@@ -1,9 +1,9 @@
-const CACHE = 'libria-v190';
-const HOME = './index.html?v=190';
-const EDITOR = './nova-estante.html?v=190';
+const CACHE = 'libria-v191';
+const HOME = './index.html?v=191';
+const EDITOR = './nova-estante.html?v=191';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=190';
+const SETTINGS = './configuracoes.html?v=191';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -45,7 +45,7 @@ function localResource(url) {
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
 // v189: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
-// v190: folha do PDF inteira (acabamento atrás do conteúdo) e botão de tela cheia nos leitores PDF/EPUB/TXT.
+// v191: tela cheia de verdade — folha do tamanho exato da tela (100dvw x 100dvh), sem faixas; PDF inteiro sem corte lateral.
 // v189: remove o laboratório de desfragmentação (não usado); a animação real de exclusão de livros continua, carregando no tempo ocioso e no cache offline.
 async function prepareHome() {
   const homeURL = new URL(HOME, SCOPE);

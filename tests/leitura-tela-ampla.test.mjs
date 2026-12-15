@@ -15,7 +15,7 @@ const threeD=read('aurora-sala-3d.js');
 assert.doesNotMatch(epub,/id="(?:previousChapter|nextChapter|chapterLabel)"/,'Os controles de capítulo foram retirados das configurações');
 assert.match(epub,/id="previousPage"/);
 assert.match(epubCss,/\.epub-reader \.epub-page-controls\{\s*min-height:34px;height:34px/);
-assert.match(read('aurora-epub-reader.js'),/innerWidth<=670 \? \.64 : \.72/);
+assert.match(read('libria-reader-geometry.js'),/innerWidth <= 670 \? 0\.64 : 0\.72/);
 assert.match(threeD,/ler-epub\.html\?livro=/,'EPUB mantém entrada física 3D');
 
 assert.match(text,/id="txtSettingsButton"/);

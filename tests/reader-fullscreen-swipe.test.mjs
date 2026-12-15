@@ -10,10 +10,10 @@ const epubCss=read('aurora-novos-leitores.css');
 
 test('leitor PDF preserva o PageFlip e limita a sobreposição da dobra',()=>{
   assert.match(pdf,/id="readerFullscreen"/);
-  assert.match(pdf,/const viewportStyle=getComputedStyle\(viewport\)/);
+  assert.match(pdf,/const style=getComputedStyle\(viewport\)/);
   assert.match(pdf,/clientHeight-verticalPadding/);
   assert.match(pdf,/maxShadowOpacity:\.34/);
-  assert.match(pdf,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+  assert.match(pdf,/flippingTime:500,usePortrait:session\.portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
   assert.match(pdf,/aurora-reader\.css\?v=\d+/);
 });
 

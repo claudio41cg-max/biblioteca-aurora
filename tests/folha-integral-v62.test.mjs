@@ -8,7 +8,7 @@ const sw=read('sw.js');
 
 // A superfície que o leitor dobra tem a mesma proporção do PageFlip.
 // A imagem original é centralizada sem esticar textos ou ilustrações.
-assert.match(html,/session\.leafRatio=width\/height/);
+assert.match(html,/session\.leafRatio=session\.pageRatio/);
 assert.match(html,/canvas\.height=Math\.max\(1,Math\.round\(canvas\.width\/session\.leafRatio\)\)/);
 assert.match(html,/scale=Math\.min\(2\.4,canvas\.width\/natural\.width,canvas\.height\/natural\.height\)/);
 assert.match(html,/offsetY=\(canvas\.height-viewport\.height\)\/2/);
@@ -39,7 +39,7 @@ assert.match(html,/async function renderStoredCoverPage\(session,page\)/);
 assert.match(html,/session\.frontCoverImage=storedCover/);
 assert.match(html,/number===1&&session\.frontCoverImage/);
 assert.match(html,/session\.physicalBook=true/);
-assert.match(html,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+assert.match(html,/flippingTime:500,usePortrait:session\.portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
 assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\)/);
 assert.match(html,/\.flip\.flipNext\('bottom'\)/);
 assert.match(html,/persistProgress\(session\)/);
