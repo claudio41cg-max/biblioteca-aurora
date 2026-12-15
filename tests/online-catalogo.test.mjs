@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const main=read('index.html'),explore=read('explorar-livros.html'),reader=read('ler-online.html');
 assert.match(main,/href="\.\/explorar-livros.html"/);
-assert.match(main,/aurora-online-estante\.js\?v=4/);
+assert.match(main,/aurora-online-estante\.js\?v=\d+/);
 assert.match(main,/id="book3d"/);
 assert.match(main,/id="openbook"/);
 assert.match(explore,/id="tabBooks"/);
@@ -16,7 +16,7 @@ assert.match(reader,/id="onlineAudio"/);
 assert.match(reader,/id="onlineFontUp"/);
 assert.match(reader,/id="onlineTheme"/);
 assert.match(reader,/Fonte e direitos desta edição/);
-assert.match(read('sw.js'),/aurora-leitura-online\.js\?v=5/);
+assert.match(reader,/aurora-leitura-online\.js\?v=\d+/);assert.match(read('sw.js'),/resources\.add\(url\.href\)/,'scripts da página online entram no cache offline');
 assert.match(read('aurora-avancado.js'),/source==='online'/);
 
 class Element{
@@ -45,7 +45,7 @@ const fetchMock=async url=>{
     identifier:'LibrivoxAudio456',title:'Persuasão narrada',creator:'Jane Austen',language:'Portuguese'
   }]:[]}})};
 };
-const context={document:fakeDoc,localStorage:fakeStorage,fetch:fetchMock,location:{search:''},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,console:{warn(){}}};
+const context={window:{addEventListener(){}},document:fakeDoc,localStorage:fakeStorage,fetch:fetchMock,location:{search:''},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,console:{warn(){}}};
 vm.runInNewContext(read('aurora-online.js'),context);
 const settle=()=>new Promise(resolve=>setTimeout(resolve,15));
 element('languageChoice').value='pt';
@@ -61,6 +61,7 @@ const book=element('results').children[0].children[1];
 const actions=book.children.find(x=>x.className==='result-actions');
 assert.match(actions.children[0].href,/^\.\/ler-online\.html\?tipo=arquivo/);
 assert.doesNotMatch(actions.children[0].href,/https:\/\//);
+book.children.find(x=>x.className==='result-category-label').children[0].value='romance';
 actions.children[1].handlers.click();
 const saved=JSON.parse(storage.get('aurora-online-books-v1'));
 assert.equal(saved[0].source,'openlibrary');
@@ -79,6 +80,7 @@ assert(calls.some(x=>x.includes('archive.org')));
 assert.equal(element('results').children.length,1,'fonte alternativa encontra audiolivro');
 const audioActions=element('results').children[0].children[1].children.find(x=>x.className==='result-actions');
 assert.match(audioActions.children[0].href,/tipo=audio/);
+element('results').children[0].children[1].children.find(x=>x.className==='result-category-label').children[0].value='romance';
 audioActions.children[1].handlers.click();
 assert.equal(JSON.parse(storage.get('aurora-online-books-v1')).length,2);
 

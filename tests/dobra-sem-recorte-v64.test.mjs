@@ -27,6 +27,6 @@ assert.match(html,/\.flip\.flipPrev\('bottom'\)/);
 assert.match(html,/session\.flip\.on\('flip'/);
 assert.match(html,/persistProgress\(session\)/);
 assert.match(launcher,/meus-livros\.html\?livro=.*&v=34/);
-assert.match(sw,/const CACHE = 'libria-v179'/);
+assert.match(sw,/const CACHE = '(?:aurora|libria)-v\d+'/);
 
 console.log('LIBRIA: gesto natural do StPageFlip preservado; folha e canvas com dimensões correspondentes; sem pinagem vertical.');

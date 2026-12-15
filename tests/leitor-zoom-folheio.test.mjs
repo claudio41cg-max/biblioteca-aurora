@@ -18,7 +18,7 @@ const elements={
 const $=id=>elements[id];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const readingPrefs={size:16};
-const applyReaderZoom=new Function('$','clamp','readingPrefs',zoomSource+';return applyReaderZoom;')($,clamp,readingPrefs);
+const applyReaderZoom=new Function('$','clamp','readingPrefs','queueReaderVolumeAlign',zoomSource+';return applyReaderZoom;')($,clamp,readingPrefs,()=>{});
 
 const session={zoom:1,textMode:true};
 applyReaderZoom(session,1.8);
@@ -39,7 +39,8 @@ let captures=0,forward=0,backward=0;
 elements.viewport.addEventListener=(name,callback)=>{events.set(name,callback);};
 elements.viewport.setPointerCapture=()=>{captures++;};
 session.flip={flipNext:()=>{forward++;},flipPrev:()=>{backward++;}};
-const gestureSource=html.slice(html.indexOf('    const viewport=$(\'viewport\');'),html.indexOf('    document.addEventListener(\'keydown\''));
+const gestureStart=html.indexOf('    const viewport=$(\'viewport\');\n    let gesture=null;');
+const gestureSource=html.slice(gestureStart,html.indexOf('    document.addEventListener(\'keydown\'',gestureStart));
 assert.ok(gestureSource.startsWith('    const viewport='),'Gestos do leitor encontrados');
 new Function('$','active','applyReaderZoom',gestureSource)($,session,applyReaderZoom);
 const pointer=(type,x,y)=>({type,pointerId:1,clientX:x,clientY:y,stopPropagation(){},preventDefault(){}});

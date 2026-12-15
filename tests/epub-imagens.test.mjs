@@ -24,6 +24,7 @@ const files={
 };
 const sandbox={
   window:{},console,Blob,Uint8Array,
+  document:{body:{classList:{contains:()=>false}},getElementById:()=>null,createElement:()=>({}),head:{append(){}}},
   DOMParser:class{parseFromString(){return {body:activeBody,querySelectorAll:()=>[]};}},
   FileReader:class{
     readAsDataURL(){this.result='data:image/jpeg;base64,AQID';this.onload?.();}

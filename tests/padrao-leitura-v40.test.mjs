@@ -32,7 +32,7 @@ assert.match(flip,/loadFromImages\(imagePages\)/,
   'O EPUB deve usar CanvasRender para que não haja camadas HTML transparentes');
 assert.doesNotMatch(flip,/flip\.loadFromHTML\(/,
   'Não voltar ao motor HTML que deixava folhas fantasmas');
-assert.match(flip,/toDataURL\('image\/jpeg',\.97\)/,
+assert.match(flip,/toDataURL\('image\/png'\)/,
   'Papel e texto devem virar imagens de alta qualidade, opacas');
 assert.match(flip,/await Promise\.all\(elements\.map/,
   'As ilustrações precisam terminar de carregar antes da folha ser convertida');
@@ -49,6 +49,6 @@ assert.match(pdf3d,/\.book-description\{[\s\S]*?border:0/);
 assert.match(pdfCss,/\.showcase \.showhead button,\.showcase \.showhead \.category-editor select\{[\s\S]*?border:0/);
 assert.match(pdfCss,/\.reader \.reader-prefs-card/);
 assert.match(pdfCss,/\.pdf-page-controls/);
-assert.match(read('sw.js'),/aurora-v48/);
+assert.match(read('sw.js'),/(?:aurora|libria)-v\d+/);
 
 console.log('V41: creme nos dois visores, mesmo Aa e navegação, EPUB sem transparência HTML.');

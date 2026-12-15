@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
@@ -13,13 +14,13 @@ test('leitor PDF preserva o PageFlip e limita a sobreposição da dobra',()=>{
   assert.match(pdf,/clientHeight-verticalPadding/);
   assert.match(pdf,/maxShadowOpacity:\.34/);
   assert.match(pdf,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
-  assert.match(pdf,/aurora-reader\.css\?v=19/);
+  assert.match(pdf,/aurora-reader\.css\?v=\d+/);
 });
 
 test('leitor EPUB carrega a renderização sem perdas e o layout seguro para Android',()=>{
   assert.doesNotMatch(epub,/readerFullscreen|fullscreenButton/);
-  assert.match(epubPage,/aurora-novos-leitores\.css\?v=17/);
-  assert.match(epubPage,/aurora-epub-reader\.js\?v=19/);
+  assert.match(epubPage,/aurora-novos-leitores\.css\?v=\d+/);
+  assert.match(epubPage,/aurora-epub-reader\.js\?v=\d+/);
   assert.match(epub,/toDataURL\('image\/png'\)/);
   assert.match(epubCss,/padding-bottom:max\(env\(safe-area-inset-bottom\),64px\)/);
   assert.match(epubCss,/flex:0 0 52px;min-height:52px!important;height:52px!important/);

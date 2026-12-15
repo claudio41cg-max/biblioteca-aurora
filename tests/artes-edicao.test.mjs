@@ -29,7 +29,7 @@ test('a foto de contracapa de um MP3 não substitui a capa frontal',async()=>{
       this.onload();
     }
   }
-  vm.runInNewContext(load('aurora-formatos.js'),{window,FileReader,Blob,TextDecoder,console});
+  vm.runInNewContext(load('aurora-formatos.js'),{window,FileReader,Blob,TextDecoder,console,document:{body:{classList:{contains:()=>false}},getElementById:()=>null,createElement:()=>({}),head:{append(){}}}});
   const frame=(type,byte)=>{
     const body=Buffer.concat([Buffer.from([0]),Buffer.from('image/png\0'),Buffer.from([type,0,byte])]);
     const head=Buffer.alloc(10);head.write('APIC');head.writeUInt32BE(body.length,4);

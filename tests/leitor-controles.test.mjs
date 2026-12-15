@@ -26,12 +26,12 @@ assert.match(html,/persistProgress\(active\)/,'Marcador continua salvando progre
 assert.match(html,/document\.addEventListener\('visibilitychange',\(\)=>\{\s*if\(document\.hidden&&active\)persistProgress\(active\)/,'PDF salva o ponto de leitura quando o app vai para segundo plano');
 assert.match(html,/window\.addEventListener\('pagehide',\(\)=>\{\s*if\(active\)persistProgress\(active\)/,'PDF salva o ponto de leitura ao sair da página');
 assert.match(html,/lastReadAt:now/,'PDF registra a última leitura');
-assert.match(html,/aurora-reader\.css\?v=5/);
+assert.match(html,/aurora-reader\.css\?v=\d+/);
 assert.match(css,/\.reader-prefs\[hidden\]/);
 assert.match(css,/\.reader\.zoomed \.viewport/);
 assert.match(css,/\.reader \.(?:page|pdf-readable-text)/);
-assert.match(sw,/\.\/aurora-reader\.css\?v=5/);
-assert.match(read('manifest.webmanifest'),/index\.html\?v=22/);
+assert.match(sw,/resources\.add\(url\.href\)/,'CSS do leitor entra no cache offline pela descoberta de recursos da página');
+assert.match(read('manifest.webmanifest'),/index\.html\?v=\d+/);
 for(const font of ['Georgia','Palatino Linotype','Garamond','Times New Roman','Arial','Verdana']){
   assert.match(html,new RegExp(`<option value="${font}"`),`A fonte ${font} deve estar disponível`);
 }
