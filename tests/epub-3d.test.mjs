@@ -9,7 +9,7 @@ const ctx={
   fillRect:()=>{},strokeRect:()=>{},beginPath:()=>{},moveTo:()=>{},lineTo:()=>{},stroke:()=>{},
   fillText:text=>drawn.push(String(text)),measureText:text=>({width:text.length*18})
 };
-const formatsContext={window:{},document:{createElement:name=>{
+const formatsContext={window:{},document:{body:{classList:{contains:()=>false}},getElementById:()=>null,head:{append(){}},createElement:name=>{
   assert.equal(name,'canvas');return {width:0,height:0,getContext:()=>ctx,toDataURL:()=> 'data:image/png;base64,TESTE'};
 }},TextDecoder,Blob,Uint8Array,ArrayBuffer};
 vm.runInNewContext(read('aurora-formatos.js'),formatsContext);
@@ -25,7 +25,7 @@ const classes=()=>{
   return {add:(...names)=>names.forEach(name=>values.add(name)),
     remove:(...names)=>names.forEach(name=>values.delete(name)),contains:name=>values.has(name)};
 };
-const element=()=>({style:{setProperty:()=>{}},classList:classes(),
+const element=()=>({style:{setProperty:()=>{}},dataset:{},classList:classes(),
   addEventListener:()=>{},querySelector:()=>({style:{}}),
   getBoundingClientRect:()=>({left:0,top:0,width:40,height:150}),
   focus:()=>{},hidden:true,textContent:'',value:'',open:false});
@@ -41,7 +41,7 @@ const navigation={set href(value){redirected=value;},get href(){return redirecte
 const context={window:site,document:{getElementById:get,body:{classList:classes()},addEventListener:()=>{}},
   location:navigation,history:{state:{},pushState:()=>{},back:()=>{}},
   setTimeout:()=>1,clearTimeout:()=>{},cancelAnimationFrame:()=>{},requestAnimationFrame:callback=>callback(0),
-  CustomEvent:class{constructor(name,options){this.type=name;this.detail=options.detail;}},console};
+  CustomEvent:class{constructor(name,options){this.type=name;this.detail=options.detail;}},Event:class{constructor(name){this.type=name;}},console};
 vm.runInNewContext(read('aurora-sala-3d.js'),context);
 const button=element();
 const epub={id:'moreninha',format:'epub',name:'A Moreninha',author:'Joaquim Manuel de Macedo',cover:''};

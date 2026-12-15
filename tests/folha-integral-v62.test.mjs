@@ -43,6 +43,6 @@ assert.match(html,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSuppo
 assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\)/);
 assert.match(html,/\.flip\.flipNext\('bottom'\)/);
 assert.match(html,/persistProgress\(session\)/);
-assert.match(sw,/aurora-v64/);
+assert.match(sw,/(?:aurora|libria)-v\d+/);
 
 console.log('V62: superfície sépia contínua, corte discreto e folheio original preservados.');

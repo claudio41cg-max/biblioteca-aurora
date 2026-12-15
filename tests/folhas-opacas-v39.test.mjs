@@ -48,7 +48,7 @@ for(let index=0;index<chunks.length;index++){
 settings.theme='night';
 assert.ok(engine.paintSheet('Folha noturna',270,420,1).context.operations.some(op=>op[0]==='fillRect'));
 assert.match(source,/txtTitle\?'txt:'\+txtTitle/,'TXT também passa pelo mesmo leitor de folhas');
-assert.match(read('aurora-estante.js'),/openSharedTxt/,'TXT importado deve abrir o leitor unificado');
+assert.match(read('aurora-estante.js'),/openReader:readBook/,'TXT importado deve abrir o leitor unificado');
 assert.match(read('aurora-sala-3d.js'),/addEventListener\('pageshow'/,'O retorno do Android deve atualizar o título 3D');
 
 const catalog={};

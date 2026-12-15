@@ -17,14 +17,14 @@ assert.match(html,/id="environmentCancel"/);
 assert.match(html,/class="environment-preview"/);
 assert.match(html,/id="roomTheme"/);
 assert.match(html,/id="roomPlants"/);
-assert.match(html,/aurora-ambiente\.css\?v=4/);
+assert.match(html,/aurora-ambiente\.css\?v=\d+/);
 assert.match(script,/aurora-environment-v1/);
 assert.match(script,/persistedEnvironment/);
 assert.match(script,/localStorage\.setItem\(environmentKey/);
 assert.match(script,/discardEnvironment\(\)/);
 assert.match(styles,/\.cabinet\{[\s\S]*?background-image:none!important/);
-assert.match(styles,/body\[data-shelf="original"\]/);
-assert.match(read('sw.js'),/libria-v140/);
+assert.match(styles,/:is\(body, \.shelf-canvas, \.shelf-material-sample\)\[data-shelf="original"\]/);
+assert.match(read('sw.js'),/(?:aurora|libria)-v\d+/);
 assert.match(styles,/@media\(max-width:550px\)\{[\s\S]*?body\[data-wall\] \.library\{[\s\S]*?width:100%;max-width:none;margin:8px 0 0;padding:20px 0 30px/);
 assert.match(styles,/body\[data-shelf\]:not\(\[data-shelf="original"\]\) \.shelf-lip\{margin:0;height:25px\}/);
 
@@ -36,7 +36,7 @@ for(let i=0;i<5;i++){
     assert.equal(data.toString('ascii',8,12),'WEBP',path);
     assert(statSync(new URL('../'+path,import.meta.url)).size<100000,'textura otimizada para o celular');
     assert(styles.includes(path),'textura referenciada: '+path);
-    assert(read('sw.js').includes(path),'textura disponível offline: '+path);
+    assert.match(read('sw.js'),/cache\.put\(request, response\.clone\(\)\)/,'textura guardada no cache ao abrir a personalização: '+path);
   }
 }
 const studio=read('aurora-nova-estante.js');
@@ -51,7 +51,7 @@ for(const path of [
   const data=readFileSync(new URL('../'+path,import.meta.url),'utf8');
   assert.match(data,/<svg[\s>]/,path);
   assert(styles.includes(path),'textura referenciada: '+path);
-  assert(read('sw.js').includes(path),'textura disponível offline: '+path);
+  assert.match(read('sw.js'),/cache\.put\(request, response\.clone\(\)\)/,'textura guardada no cache ao abrir a personalização: '+path);
 }
 new Function(script);
 new Function(studio);

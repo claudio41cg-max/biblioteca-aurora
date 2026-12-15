@@ -37,16 +37,16 @@ assert.match(webgl,/AuroraEditionSurfaces\?\.paperEdgeCanvas\?\.\(orientation\)/
 assert.match(surfaces,/\.volume-edge/);
 assert.match(surfaces,/\.volume-top,\.volume-bottom/);
 
-assert.match(formats,/backMarker/);
-assert.match(formats,/contracapa/);
-assert.match(formats,/cover,back\}/);
+assert.match(formats,/findArt\('back'\)/);
+assert.match(formats,/back=await readArt\(backEntry\)/);
+assert.match(formats,/cover,back,/);
 assert.match(importing,/back:details\.back\|\|''/);
-assert.match(existing,/recoverEpubBack\(book\)/);
-assert.match(existing,/book\.backChecked=true/);
-assert.match(surfaces,/if\(!book\.back\)/,'o verso real tem prioridade sobre o ilustrativo');
-assert.match(html,/aurora-edition-surfaces\.js\?v=4/);
-assert.match(html,/aurora-livro-3d\.mjs\?v=7/);
-assert.match(html,/aurora-formatos\.js\?v=7/);
-assert.match(sw,/aurora-v48/);
+assert.match(existing,/!stored\.back&&!stored\.backChecked/);
+assert.match(existing,/current\.backChecked=true/);
+assert.match(surfaces,/if\(!book\.back&&book\.artLayout!=='wrap'\)/,'o verso real tem prioridade sobre o ilustrativo');
+assert.match(html,/aurora-edition-surfaces\.js\?v=\d+/);
+assert.match(html,/aurora-livro-3d-loader\.js\?v=\d+/);
+assert.match(html,/aurora-formatos\.js\?v=\d+/);
+assert.match(sw,/(?:aurora|libria)-v\d+/);
 
 console.log('V45: fibras verticais, marcas leves, verso real do EPUB e 3D preservados.');

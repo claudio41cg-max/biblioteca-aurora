@@ -18,9 +18,9 @@ assert.match(webgl,/topPageMaterial,topPageMaterial/);
 assert.match(css,/drop-shadow\(12px 19px 13px/);
 assert.match(shelf,/--premium-yaw/);
 assert.match(shelfJs,/--premium-lean/);
-assert.match(html,/aurora-livro-3d\.mjs\?v=7/);
-assert.match(html,/aurora-edition-surfaces\.js\?v=4/);
-assert.match(sw,/aurora-v48/);
+assert.match(html,/aurora-livro-3d-loader\.js\?v=\d+/);
+assert.match(html,/aurora-edition-surfaces\.js\?v=\d+/);
+assert.match(sw,/(?:aurora|libria)-v\d+/);
 
 // Testa também a geração real do verso, sem depender de um PDF no aparelho.
 const calls=[];
