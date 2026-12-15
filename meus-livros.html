@@ -7,12 +7,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
   <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=3"></script>
-  <link rel="manifest" href="./manifest.webmanifest?v=189">
+  <link rel="manifest" href="./manifest.webmanifest?v=190">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=189');
+      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=190');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -73,7 +73,8 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=19">
+  <link rel="stylesheet" href="./aurora-reader.css?v=20">
+  <link rel="stylesheet" href="./libria-reader-fullscreen.css?v=1">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=3">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -142,6 +143,7 @@
       <span id="title" class="title"></span>
       <div class="readerhead-actions">
         <button id="bookmark" type="button" title="Marcar esta página" aria-label="Marcar página">🔖</button>
+        <button id="readerFullscreen" type="button" aria-label="Ler em tela cheia" aria-pressed="false" title="Tela cheia">⛶</button>
         <button id="readerSettings" type="button" aria-controls="readerPrefs" aria-expanded="false" aria-label="Configurações de leitura">Aa</button>
       </div>
     </div>
@@ -196,6 +198,7 @@
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
   <script src="./aurora-edition-surfaces.js?v=15"></script>
   <script src="./libria-generos.js?v=3"></script>
+  <script src="./libria-reader-fullscreen.js?v=1"></script>
   <script>
   (async () => {
     'use strict';
@@ -386,7 +389,7 @@
       const book=catalog.find(item=>item.id===selectedId);if(!book)return null;
       const source=book.format||'pdf';
       return {session:book,source,id:book.id,title:book.name,key:actions.keyOf(source,book.id,book.name)};
-    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=189');}});
+    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=190');}});
     function showBook(id) {
       const book = catalog.find(item => item.id === id);
       if (!book) { $('hint').textContent = 'Este livro não está mais disponível neste navegador.'; return; }
@@ -511,7 +514,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=189';
+      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=190';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -913,9 +916,9 @@
       $('viewport').append(frame);
       session.physicalVolume=frame;
 
-      // Acabamento acima da folha APENAS nas margens externas (0–38px
-      // à esquerda e 18px à direita). O texto central nunca recebe
-      // sobreposição, inclusive durante a animação de folhear.
+      // Acabamento ATRÁS da folha (v190): antes ele cobria 0–38px à
+      // esquerda e 18px à direita do conteúdo e a folha do PDF parecia
+      // cortada, diferente do EPUB. Agora só aparece fora da folha.
       const finish=document.createElement('div');
       finish.className='aurora-reader-finishing';
       finish.setAttribute('aria-hidden','true');
@@ -959,7 +962,13 @@
       }else{
         // A folha ampliada permanece centralizada: o gesto vira a página,
         // sem deslocar o volume para os lados durante a animação.
-        host.style.transform=`scale(${session.zoom})`;
+        // Em tela cheia, a folha inteira cresce até caber na janela,
+        // sem cortar nem deformar (o volume decorativo acompanha).
+        const spread=session.portraitLayout?1:2;
+        const fit=session.fullscreen&&session.leafWidth
+          ?Math.min((innerWidth-8)/(session.leafWidth*spread),(innerHeight-8)/session.sheetHeight)
+          :session.zoom;
+        host.style.transform=`scale(${Math.max(session.zoom,fit)})`;
       }
       $('reader').classList.toggle('zoomed',session.zoom>1&&!session.textMode);
       $('readerZoom').value=String(Math.round(session.zoom*100));
@@ -1041,8 +1050,8 @@
         const viewportWidth=Math.max(0,viewport.clientWidth-horizontalPadding);
         const viewportHeight=Math.max(0,viewport.clientHeight-verticalPadding);
         const availableWidth = portraitLayout
-          ? Math.min(540,innerWidth-36,viewportWidth-8)
-          : Math.min(540,Math.min(innerWidth-60,viewportWidth)/2);
+          ? Math.min(540,innerWidth-72,viewportWidth-56)
+          : Math.min(540,Math.min(innerWidth-84,viewportWidth-24)/2);
         // A altura é calculada sobre a caixa de conteúdo, não sobre o padding
         // reservado ao viewport. Assim a folha inteira cabe antes dos controles.
         const availableHeight = Math.max(200,viewportHeight-(portraitLayout?8:45));
@@ -1052,6 +1061,7 @@
         // e proporção. O aumento de 6% fazia a dobra cortar o conteúdo do PDF.
         // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
         session.leafRatio=width/height;
+        session.leafWidth=width;session.sheetHeight=height;session.portraitLayout=portraitLayout;
         const fragment = document.createDocumentFragment();
         for (let n=1;n<=session.total;n++) {
           const page = document.createElement('div');
@@ -1112,6 +1122,7 @@
         if (session.flip) {try {session.flip.destroy();} catch (error) {console.warn('Fechando animação do livro',error);}}
         if (session.pdf) session.pdf.destroy().catch(() => {});
       }
+      if(readerFullscreen?.active)void readerFullscreen.exit();
       freshFlipbook();
       $('reader').classList.remove('active');
       $('reader').classList.remove('zoomed');
@@ -1122,6 +1133,16 @@
       renderCatalog();
       if (selectedId) showBook(selectedId);
     }
+    const readerFullscreen=window.LibriaReaderFullscreen?.attach({
+      button:$('readerFullscreen'),root:$('reader'),
+      onChange:activeFullscreen=>{
+        if(active){active.fullscreen=activeFullscreen;applyReaderZoom(active,active.zoom);}
+        if(activeFullscreen)setReaderPrefsOpen(false);
+      }
+    });
+    window.addEventListener('resize',()=>{
+      if(active?.fullscreen)applyReaderZoom(active,active.zoom);
+    });
     $('close').onclick = closeReader;
     $('readerSettings').onclick=()=>setReaderPrefsOpen($('readerPrefs').hidden);
     $('readerPrefsClose').onclick=()=>setReaderPrefsOpen(false);
@@ -1253,6 +1274,7 @@
     });
     document.addEventListener('keydown',event => {
       if (!$('reader').classList.contains('active')) return;
+      if(event.key==='Escape'&&readerFullscreen?.active)return; // o módulo sai da tela cheia
       if(event.key==='Escape'&&!$('readerPrefs').hidden){setReaderPrefsOpen(false);return;}
       if (event.target?.tagName === 'INPUT') return;
       if (event.key === 'ArrowRight') jumpPage((active?.page ?? 0)+2);
@@ -1265,7 +1287,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=189');
+      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=190');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();

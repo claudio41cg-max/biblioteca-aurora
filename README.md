@@ -60,6 +60,12 @@ As bibliotecas de terceiros na pasta `vendor/` não são do autor e mantêm suas
 
 O registro detalhado de cada versão do LIBRIA - BOOK continua abaixo.
 
+## LIBRIA - BOOK v190 — folha do PDF inteira e tela cheia
+
+- A folha do PDF não sai mais cortada: o acabamento decorativo ficou atrás do conteúdo (antes cobria as bordas), a largura reserva espaço para o volume físico e a página usa `object-fit:contain`, inteira como no EPUB.
+- Botão de tela cheia (⛶) nos leitores de PDF, EPUB e TXT: a folha ocupa a janela toda sem cortar; toque de novo ou ESC para sair, sem perder a página. Sem Fullscreen API (ex.: iPhone), usa a janela inteira por CSS.
+- Cache PWA: `libria-v190`. Livros, progresso e perfis permanecem no aparelho, sem migração ou exclusão.
+
 ## LIBRIA - BOOK v189 — remoção do laboratório de desfragmentação
 
 - O laboratório de desfragmentação (botão de teste, páginas `teste-desfragmentacao.html` e `teste-desfragmentacao-offline.html`) foi removido por não ser mais usado.

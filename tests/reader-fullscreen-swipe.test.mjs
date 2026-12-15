@@ -9,7 +9,7 @@ const epub=read('aurora-epub-reader.js');
 const epubCss=read('aurora-novos-leitores.css');
 
 test('leitor PDF preserva o PageFlip e limita a sobreposição da dobra',()=>{
-  assert.doesNotMatch(pdf,/id="readerFullscreen"|readerFullscreenFitScale|reader-fullscreen/);
+  assert.match(pdf,/id="readerFullscreen"/);
   assert.match(pdf,/const viewportStyle=getComputedStyle\(viewport\)/);
   assert.match(pdf,/clientHeight-verticalPadding/);
   assert.match(pdf,/maxShadowOpacity:\.34/);
@@ -18,7 +18,7 @@ test('leitor PDF preserva o PageFlip e limita a sobreposição da dobra',()=>{
 });
 
 test('leitor EPUB carrega a renderização sem perdas e o layout seguro para Android',()=>{
-  assert.doesNotMatch(epub,/readerFullscreen|fullscreenButton/);
+  assert.match(epub,/LibriaReaderFullscreen/);
   assert.match(epubPage,/aurora-novos-leitores\.css\?v=\d+/);
   assert.match(epubPage,/aurora-epub-reader\.js\?v=\d+/);
   assert.match(epub,/toDataURL\('image\/png'\)/);

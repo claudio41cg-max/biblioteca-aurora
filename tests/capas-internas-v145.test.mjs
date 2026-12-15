@@ -25,8 +25,8 @@ assert.match(index,/aurora-pdf-covers\.js\?v=4/);
 assert.match(index,/aurora-pdf-import\.js\?v=21/);
 assert.match(index,/aurora-importados\.js\?v=45/);
 assert.match(index,/aurora-formatos\.js\?v=19/);
-assert.match(worker,/const CACHE = 'libria-v189'/);
-assert.match(worker,/const HOME = '\.\/index\.html\?v=189'/);
+assert.match(worker,/const CACHE = 'libria-v190'/);
+assert.match(worker,/const HOME = '\.\/index\.html\?v=190'/);
 
 const canvas={
   width:0,height:0,

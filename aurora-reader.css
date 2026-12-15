@@ -283,7 +283,9 @@
    Estas camadas são IRRELEVANTES ao motor StPageFlip: não entram na
    animação nem ocupam o centro do PDF. */
 .reader.aurora-page-curl-preview .aurora-reader-finishing{
-    position:absolute;z-index:3;overflow:visible;pointer-events:none;
+    /* v190: atrás da folha (flipbook z-index:2). Sobre o conteúdo, o
+       acabamento cobria as bordas e a folha do PDF parecia cortada. */
+    position:absolute;z-index:1;overflow:visible;pointer-events:none;
   }
   /* Porção da página esquerda. A sombra acompanha a curva suave do papel,
      sem criar uma linha reta ou uma segunda capa sobre as palavras. */
@@ -358,7 +360,8 @@
     background:var(--aurora-sheet);
   }
   .reader.aurora-page-curl-preview .page:not(.text-page) canvas{
-    object-fit:fill;
+    /* contain: a página inteira, sem deformar nem cortar (como o EPUB). */
+    object-fit:contain;
   }
   .reader.aurora-page-curl-preview[data-reader-theme="sepia"] .page:not(.text-page){
     background:var(--aurora-sheet);
