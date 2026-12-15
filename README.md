@@ -1,3 +1,9 @@
+## LIBRIA - BOOK v189 — remoção do laboratório de desfragmentação
+
+- O laboratório de desfragmentação (botão de teste, páginas `teste-desfragmentacao.html` e `teste-desfragmentacao-offline.html`) foi removido por não ser mais usado.
+- A animação real de exclusão de livros continua igual, carregando no tempo ocioso e disponível offline.
+- Cache PWA: `libria-v189`. Livros, progresso e perfis permanecem no aparelho, sem migração ou exclusão.
+
 ## LIBRIA - BOOK v187 — sincronização do livro 3D completo
 
 - A página do livro grande agora carrega as mesmas revisões atuais do módulo de superfícies (v15) e do motor WebGL (v29) usadas na estante principal.

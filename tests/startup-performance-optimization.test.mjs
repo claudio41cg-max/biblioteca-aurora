@@ -55,7 +55,7 @@ test('a home monta menos cartões e adia seções mais distantes',()=>{
 });
 
 test('o cache PWA não duplica workers nem baixa imagens de cenários no início',()=>{
-  assert.match(sw,/const CACHE = 'libria-v188'/);
+  assert.match(sw,/const CACHE = 'libria-v189'/);
   assert.match(sw,/resources\.add\(new URL\('\.\/vendor\/pdf\.worker\.min\.js\?v=3\.11\.174'/);
   assert.doesNotMatch(sw,/fallback=3|fallback=4/);
   assert.doesNotMatch(sw,/assets\/customizador\/.*\.png/);
@@ -65,15 +65,15 @@ test('o cache PWA não duplica workers nem baixa imagens de cenários no início
 
 console.log('LIBRIA startup: lazy PDF/ZIP, metadata-only catalog, visible spine queue and compact PWA cache verified.');
 
-test('módulos secundários carregam no tempo ocioso, fora da abertura',()=>{
+test('animação de exclusão carrega no tempo ocioso, fora da abertura, sem o laboratório',()=>{
   assert.doesNotMatch(index,/<script src="\.\/aurora-exclusao-particulas\.js/);
-  assert.doesNotMatch(index,/<script src="\.\/aurora-desfragmentacao-lab\.js/);
-  assert.match(index,/libria-lazy-secundarios\.js\?v=1/);
+  assert.doesNotMatch(index,/aurora-desfragmentacao-lab/);
+  assert.doesNotMatch(lazy,/aurora-desfragmentacao-lab/);
+  assert.doesNotMatch(sw,/aurora-desfragmentacao-lab/);
+  assert.match(index,/libria-lazy-secundarios\.js\?v=2/);
   assert.match(lazy,/requestIdleCallback/);
   assert.match(lazy,/aurora-exclusao-particulas\.js\?v=10/);
-  assert.match(lazy,/aurora-desfragmentacao-lab\.js\?v=4/);
   assert.doesNotThrow(()=>new Script(lazy));
   // Continuam no cache offline explícito do PWA.
   assert.match(sw,/resources\.add\(new URL\('\.\/aurora-exclusao-particulas\.js\?v=10'/);
-  assert.match(sw,/resources\.add\(new URL\('\.\/aurora-desfragmentacao-lab\.js\?v=4'/);
 });

@@ -97,11 +97,11 @@ test('o leitor grande usa as revisões atuais do 3D e o PWA renova o cache',()=>
     'as superfícies precisam carregar antes do motor 3D');
   assert.match(html,/aurora-edition-surfaces\.js\?v=15/);
   assert.match(loader,/import\('\.\/aurora-livro-3d\.mjs\?v=29'\)/);
-  assert.match(worker,/const CACHE = 'libria-v188'/);
-  assert.ok(worker.includes("const HOME = './index.html?v=188'"));
-  assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=188'"));
-  assert.ok(worker.includes("const SETTINGS = './configuracoes.html?v=188'"));
-  assert.equal(manifest.start_url,'./index.html?v=188');
+  assert.match(worker,/const CACHE = 'libria-v189'/);
+  assert.ok(worker.includes("const HOME = './index.html?v=189'"));
+  assert.ok(worker.includes("const EDITOR = './nova-estante.html?v=189'"));
+  assert.ok(worker.includes("const SETTINGS = './configuracoes.html?v=189'"));
+  assert.equal(manifest.start_url,'./index.html?v=189');
 });
 
 console.log('LIBRIA v184: divisões manuais, três recortes PNG e superfícies 3D originais verificados.');
