@@ -60,6 +60,12 @@ As bibliotecas de terceiros na pasta `vendor/` não são do autor e mantêm suas
 
 O registro detalhado de cada versão do LIBRIA - BOOK continua abaixo.
 
+## LIBRIA - BOOK v191 — tela cheia de verdade e PDF sem corte
+
+- Tela cheia de verdade: ao tocar no botão ⛶, a folha é reconstruída do tamanho exato da tela do telefone (100dvw x 100dvh), de ponta a ponta, sem faixas marrons em cima/embaixo e sem menus. Ao sair, volta ao tamanho normal sem perder a página. Vale para PDF, EPUB e TXT.
+- PDF sem corte lateral: a página inteira fica contida dentro da folha com uma respiração de 1,5% nas bordas, então nenhuma palavra encosta na borda nem some sob a sombra da dobra. No modo normal a folha também ficou maior, usando quase toda a largura do celular.
+- Cache PWA: `libria-v191`. Livros, progresso e perfis permanecem no aparelho, sem migração ou exclusão.
+
 ## LIBRIA - BOOK v190 — folha do PDF inteira e tela cheia
 
 - A folha do PDF não sai mais cortada: o acabamento decorativo ficou atrás do conteúdo (antes cobria as bordas), a largura reserva espaço para o volume físico e a página usa `object-fit:contain`, inteira como no EPUB.

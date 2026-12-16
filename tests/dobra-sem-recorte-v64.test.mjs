@@ -9,10 +9,10 @@ const launcher=read('aurora-sala-3d.js');
 // O leitor não pode substituir o método interno do StPageFlip nem fixar o Y.
 // A posição vertical da ponta deve continuar acompanhando o dedo do usuário.
 assert.doesNotMatch(html,/softenPageCornerLift|installFullHeightTurn|controller\.do\s*=/);
-assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\);\s*\/\/ Mantém o cálculo nativo do StPageFlip/);
+assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\);/);
 
 // Folha, canvas e PageFlip usam a mesma proporção; não existe folha 6% maior.
-assert.match(html,/session\.leafRatio=width\/height/);
+assert.match(html,/session\.leafRatio=session\.pageRatio/);
 assert.match(html,/const physicalSheet=session\.physicalBook&&session\.leafRatio>0/);
 assert.match(html,/canvas\.height=Math\.max\(1,Math\.round\(canvas\.width\/session\.leafRatio\)\)/);
 assert.match(html,/const scale=Math\.min\(2\.4,canvas\.width\/natural\.width,canvas\.height\/natural\.height\)/);
@@ -21,7 +21,7 @@ assert.match(html,/width,height,size:'fixed',showCover:true,drawShadow:true,maxS
 assert.doesNotMatch(html,/height\*1\.06|leafHeight/);
 
 // A animação, os controles e a persistência continuam no motor original.
-assert.match(html,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+assert.match(html,/flippingTime:500,usePortrait:session\.portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
 assert.match(html,/\.flip\.flipNext\('bottom'\)/);
 assert.match(html,/\.flip\.flipPrev\('bottom'\)/);
 assert.match(html,/session\.flip\.on\('flip'/);

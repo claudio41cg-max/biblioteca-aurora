@@ -32,7 +32,7 @@ assert.match(player,/formats\.saveRecord\('progress'/);
 assert.match(reader,/id="audioPart"/);
 assert.match(reader,/aurora-audiobook\.js\?v=7/);
 assert.ok(shelf.includes('ouvir-livro.html?livro=')&&shelf.includes('&v=2'));
-assert.match(worker,/const CACHE = 'libria-v190'/);
+assert.match(worker,/const CACHE = 'libria-v191'/);
 assert.match(worker,/async function asset\(request\)/);
 assert.match(worker,/await cache\.put\(request, response\.clone\(\)\)/);
 assert.match(worker,/somente quando a pessoa abre esses recursos/);

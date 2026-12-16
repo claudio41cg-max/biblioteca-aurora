@@ -9,13 +9,13 @@ const epub=read('aurora-epub-reader.js');
 const epubCss=read('aurora-novos-leitores.css');
 
 test('PDF mede a folha pela área útil e reduz o tempo da dobra',()=>{
-  assert.match(pdf,/const viewportStyle=getComputedStyle\(viewport\)/);
+  assert.match(pdf,/const style=getComputedStyle\(viewport\)/);
   assert.match(pdf,/clientWidth-horizontalPadding/);
   assert.match(pdf,/clientHeight-verticalPadding/);
   assert.match(pdf,/maxShadowOpacity:\.34/);
-  assert.match(pdf,/flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
-  assert.match(pdf,/aurora-reader\.css\?v=20/);
-  assert.match(pdf,/session\.leafRatio=width\/height/);
+  assert.match(pdf,/flippingTime:500,usePortrait:session\.portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
+  assert.match(pdf,/aurora-reader\.css\?v=21/);
+  assert.match(pdf,/session\.leafRatio=session\.pageRatio/);
 });
 
 test('EPUB usa papel branco e renderização PNG sem perdas em alta densidade',()=>{
@@ -24,7 +24,7 @@ test('EPUB usa papel branco e renderização PNG sem perdas em alta densidade',(
   assert.match(epub,/imageSmoothingQuality='high'/);
   assert.match(epub,/toDataURL\('image\/png'\)/);
   assert.match(epub,/light:\{paper:'#ffffff',ink:'#171717',edge:'#ffffff'/);
-  assert.match(epubPage,/aurora-epub-reader\.js\?v=20/);
+  assert.match(epubPage,/aurora-epub-reader\.js\?v=21/);
 });
 
 test('controles Anterior e Próxima ficam acima da navegação do Android',()=>{

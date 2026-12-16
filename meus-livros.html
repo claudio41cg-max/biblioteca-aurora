@@ -7,12 +7,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
   <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=3"></script>
-  <link rel="manifest" href="./manifest.webmanifest?v=190">
+  <link rel="manifest" href="./manifest.webmanifest?v=191">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=190');
+      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=191');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -73,8 +73,8 @@
   </style>
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
-  <link rel="stylesheet" href="./aurora-reader.css?v=20">
-  <link rel="stylesheet" href="./libria-reader-fullscreen.css?v=1">
+  <link rel="stylesheet" href="./aurora-reader.css?v=21">
+  <link rel="stylesheet" href="./libria-reader-fullscreen.css?v=2">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=3">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -198,7 +198,8 @@
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
   <script src="./aurora-edition-surfaces.js?v=15"></script>
   <script src="./libria-generos.js?v=3"></script>
-  <script src="./libria-reader-fullscreen.js?v=1"></script>
+  <script src="./libria-reader-geometry.js?v=1"></script>
+  <script src="./libria-reader-fullscreen.js?v=2"></script>
   <script>
   (async () => {
     'use strict';
@@ -389,7 +390,7 @@
       const book=catalog.find(item=>item.id===selectedId);if(!book)return null;
       const source=book.format||'pdf';
       return {session:book,source,id:book.id,title:book.name,key:actions.keyOf(source,book.id,book.name)};
-    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=190');}});
+    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=191');}});
     function showBook(id) {
       const book = catalog.find(item => item.id === id);
       if (!book) { $('hint').textContent = 'Este livro não está mais disponível neste navegador.'; return; }
@@ -514,7 +515,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=190';
+      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=191';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -743,7 +744,9 @@
               // original é centralizada sem deformar texto, imagens ou margens.
               canvas.width=Math.max(1,Math.ceil(Math.min(1100,natural.width*2.4)));
               canvas.height=Math.max(1,Math.round(canvas.width/session.leafRatio));
-              const scale=Math.min(2.4,canvas.width/natural.width,canvas.height/natural.height);
+              // Respiração de 1,5%: a página inteira cabe dentro da folha,
+              // sem palavra encostada na borda nem sob a sombra da dobra.
+              const scale=Math.min(2.4,canvas.width/natural.width,canvas.height/natural.height)*0.97;
               const viewport=page.getViewport({scale});
               const offsetX=(canvas.width-viewport.width)/2;
               const offsetY=(canvas.height-viewport.height)/2;
@@ -892,6 +895,8 @@
     }
     function installReaderVolume(session,book,meta){
       if(!session||session.closed||!session.physicalBook)return;
+      session.physicalVolume?.remove();session.physicalFinish?.remove();
+      session.physicalVolume=null;session.physicalFinish=null;
       const frame=document.createElement('div');
       frame.className='aurora-reader-volume';
       frame.setAttribute('aria-hidden','true');
@@ -962,13 +967,10 @@
       }else{
         // A folha ampliada permanece centralizada: o gesto vira a página,
         // sem deslocar o volume para os lados durante a animação.
-        // Em tela cheia, a folha inteira cresce até caber na janela,
-        // sem cortar nem deformar (o volume decorativo acompanha).
-        const spread=session.portraitLayout?1:2;
-        const fit=session.fullscreen&&session.leafWidth
-          ?Math.min((innerWidth-8)/(session.leafWidth*spread),(innerHeight-8)/session.sheetHeight)
-          :session.zoom;
-        host.style.transform=`scale(${Math.max(session.zoom,fit)})`;
+        // Em tela cheia a folha foi reconstruída do tamanho exato da tela
+        // (100dvw x 100dvh): nada de escala de encaixe deixando faixa marrom.
+        // Só o zoom manual do usuário amplia além disso.
+        host.style.transform=`scale(${session.zoom})`;
       }
       $('reader').classList.toggle('zoomed',session.zoom>1&&!session.textMode);
       $('readerZoom').value=String(Math.round(session.zoom*100));
@@ -978,6 +980,58 @@
       else $('status').textContent='Arraste o canto para virar a folha. Seu progresso é salvo automaticamente.';
       queueReaderVolumeAlign(session);
       if(session.physicalVolume)setTimeout(()=>queueReaderVolumeAlign(session),210);
+    }
+    // Constrói (ou reconstrói) o folheio com a folha do tamanho pedido.
+    // Em tela cheia a folha é a tela toda (100dvw x 100dvh); ao sair, volta
+    // ao tamanho normal. A página atual e as folhas pintadas são preservadas.
+    function buildReaderFlip(session,width,height){
+      if(session.flip){try{session.flip.destroy();}catch(error){console.warn('Reconstruindo folheio',error);}session.flip=null;}
+      const host=freshFlipbook();
+      host.style.transform='scale(1)';
+      const fragment=document.createDocumentFragment();
+      for(const page of session.pages)fragment.append(page);
+      host.append(fragment);
+      session.leafWidth=width;session.sheetHeight=height;
+      session.flip=new St.PageFlip(host,{
+        width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.34,
+        flippingTime:500,usePortrait:session.portraitLayout,mobileScrollSupport:false,swipeDistance:20
+      });
+      session.flip.loadFromHTML(session.pages);
+      host.classList.add('ready');
+      installReaderVolume(session,session.bookRecord,session.bookMeta);
+      session.flip.on('changeState',event=>{
+        if(event.data==='flipping'){
+          window.AuroraPageSound?.play();
+          session.turnSoundStarted=true;
+          const current=session.flip.getCurrentPageIndex();
+          for(let number=Math.max(1,current-1);number<=Math.min(session.total,current+7);number++)
+            void paintPage(session,number);
+        }
+      });
+      session.flip.on('flip',()=>{
+        const before=session.page;
+        updateReader(session);
+        stopPdfSpeech();
+        if(session.page!==before&&!session.turnSoundStarted)window.AuroraPageSound?.play();
+        session.turnSoundStarted=false;
+        queueReaderVolumeAlign(session);
+      });
+      if(session.page)session.flip.turnToPage(session.page);
+      applyReaderZoom(session,session.zoom||1);
+      queueReaderVolumeAlign(session);
+      return host;
+    }
+    function readerLeafSize(session,fullscreen){
+      const viewport=$('viewport');
+      const style=getComputedStyle(viewport);
+      const horizontalPadding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+      const verticalPadding=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
+      return window.LibriaReaderGeometry.pdfLeafSize({
+        innerWidth,innerHeight,
+        viewportWidth:Math.max(0,viewport.clientWidth-horizontalPadding),
+        viewportHeight:Math.max(0,viewport.clientHeight-verticalPadding),
+        portrait:session.portraitLayout,ratio:session.pageRatio,fullscreen
+      });
     }
     async function openReader(id) {
       if (!window.pdfjsLib || !window.St?.PageFlip) {
@@ -1039,74 +1093,26 @@
           ? await referencePageForPdf(session.pdf,firstPage) : firstPage;
         if (session !== active || token !== generation) return;
         const vp = referencePage.getViewport({scale:1});
-        const ratio = vp.width/vp.height;
-        const viewport=$('viewport');
-        const viewportStyle=getComputedStyle(viewport);
-        // clientHeight/clientWidth incluem padding. O viewport reserva 48px
-        // inferiores para rolagem; usar clientHeight diretamente superestimava
-        // a área real da folha e fazia o PDF ultrapassar a caixa visível no Android.
-        const horizontalPadding=(parseFloat(viewportStyle.paddingLeft)||0)+(parseFloat(viewportStyle.paddingRight)||0);
-        const verticalPadding=(parseFloat(viewportStyle.paddingTop)||0)+(parseFloat(viewportStyle.paddingBottom)||0);
-        const viewportWidth=Math.max(0,viewport.clientWidth-horizontalPadding);
-        const viewportHeight=Math.max(0,viewport.clientHeight-verticalPadding);
-        const availableWidth = portraitLayout
-          ? Math.min(540,innerWidth-72,viewportWidth-56)
-          : Math.min(540,Math.min(innerWidth-84,viewportWidth-24)/2);
-        // A altura é calculada sobre a caixa de conteúdo, não sobre o padding
-        // reservado ao viewport. Assim a folha inteira cabe antes dos controles.
-        const availableHeight = Math.max(200,viewportHeight-(portraitLayout?8:45));
-        const width = Math.max(150,Math.floor(Math.min(availableWidth,availableHeight*ratio)));
-        const height = Math.max(200,Math.floor(width/ratio));
-        // A folha e o canvas precisam compartilhar exatamente a mesma altura
-        // e proporção. O aumento de 6% fazia a dobra cortar o conteúdo do PDF.
-        // Proporção imutável da folha física, compartilhada pelo PDF inteiro.
-        session.leafRatio=width/height;
-        session.leafWidth=width;session.sheetHeight=height;session.portraitLayout=portraitLayout;
-        const fragment = document.createDocumentFragment();
+        // Proporção real da página do PDF: é ela que manda no desenho do
+        // canvas (página inteira contida, sem deformar nem cortar).
+        session.pageRatio=vp.width/vp.height;
+        session.leafRatio=session.pageRatio;
+        session.portraitLayout=portraitLayout;
+        session.bookRecord=book;session.bookMeta=meta;
         for (let n=1;n<=session.total;n++) {
           const page = document.createElement('div');
           page.className = 'page loading';
           page.textContent = 'Página ' + n;
           page.dataset.number = n;
           session.pages.push(page);
-          fragment.append(page);
         }
-        host.append(fragment);
-        session.flip = new St.PageFlip(host,{
-          width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:.34,
-          flippingTime:500,usePortrait:portraitLayout,mobileScrollSupport:false,swipeDistance:20
-        });
-        session.flip.loadFromHTML(session.pages);
-        // Mantém o cálculo nativo do StPageFlip: o dedo define livremente
-        // a altura da dobra, inclusive ao puxar de cima ou de baixo.
-        host.classList.add('ready');
-        installReaderVolume(session,book,meta);
-        session.flip.on('changeState',event=>{
-          if(event.data==='flipping'){
-            window.AuroraPageSound?.play();
-            session.turnSoundStarted=true;
-            // Adianta a pintura das folhas que entram na dobra, evitando
-            // a página em branco enquanto o folheio original termina.
-            const current=session.flip.getCurrentPageIndex();
-            for(let number=Math.max(1,current-1);number<=Math.min(session.total,current+7);number++)
-              void paintPage(session,number);
-          }
-        });
-        session.flip.on('flip',() => {
-          const before=session.page;
-          updateReader(session);
-          stopPdfSpeech();
-          if(session.page!==before&&!session.turnSoundStarted)window.AuroraPageSound?.play();
-          session.turnSoundStarted=false;
-          queueReaderVolumeAlign(session);
-        });
+        const size=readerLeafSize(session,false);
+        buildReaderFlip(session,size.width,size.height);
         $('scrub').max = String(session.total);
         $('pageNumber').max = String(session.total);
         buttons.forEach(name => $(name).disabled = false);
-        if (session.page) session.flip.turnToPage(session.page);
         $('readerZoom').disabled=false;
         $('readerTextMode').disabled=false;
-        applyReaderZoom(session,1);
         updateReader(session);
       } catch(error) {
         if (session === active) $('status').textContent = 'Erro ao abrir o livro: ' + (error?.message || String(error));
@@ -1136,12 +1142,33 @@
     const readerFullscreen=window.LibriaReaderFullscreen?.attach({
       button:$('readerFullscreen'),root:$('reader'),
       onChange:activeFullscreen=>{
-        if(active){active.fullscreen=activeFullscreen;applyReaderZoom(active,active.zoom);}
         if(activeFullscreen)setReaderPrefsOpen(false);
+        if(!active||!active.flip||active.closed)return;
+        active.fullscreen=activeFullscreen;
+        // Folha do tamanho exato da tela em tela cheia; tamanho normal ao
+        // sair. Reconstruir preserva a página e as folhas já pintadas.
+        // A notificação chega duas vezes (antes e depois de a tela cheia
+        // nativa assentar): só reconstrói quando o tamanho realmente muda.
+        const size=readerLeafSize(active,activeFullscreen);
+        if(active.leafFullscreen===activeFullscreen
+          &&size.width===active.leafWidth&&size.height===active.sheetHeight)return;
+        active.leafFullscreen=activeFullscreen;
+        buildReaderFlip(active,size.width,size.height);
+        updateReader(active,false);
       }
     });
+    let readerResizeTimer;
     window.addEventListener('resize',()=>{
-      if(active?.fullscreen)applyReaderZoom(active,active.zoom);
+      if(!active?.fullscreen||!active.flip)return;
+      clearTimeout(readerResizeTimer);
+      readerResizeTimer=setTimeout(()=>{
+        if(!active?.fullscreen||!active.flip||active.closed)return;
+        const size=readerLeafSize(active,true);
+        if(size.width!==active.leafWidth||size.height!==active.sheetHeight){
+          buildReaderFlip(active,size.width,size.height);
+          updateReader(active,false);
+        }
+      },200);
     });
     $('close').onclick = closeReader;
     $('readerSettings').onclick=()=>setReaderPrefsOpen($('readerPrefs').hidden);
@@ -1287,7 +1314,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=190');
+      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=191');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();

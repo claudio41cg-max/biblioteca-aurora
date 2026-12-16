@@ -27,12 +27,12 @@ for(const [name,html] of [['catálogo',index],['editor de estantes',editor],['PD
   assert.ok(html.includes('libria-tablet.css?v=1'),'CSS tablet ausente em '+name);
 }
 assert.match(epubReader,/usePortrait:innerWidth<700\|\|window\.matchMedia\?\.\('\(orientation: portrait\)'\)\.matches===true/);
-assert.match(epubReader,/Math\.min\(availableWidth,availableHeight\*ratio,520\)/);
+assert.match(epubReader,/LibriaReaderGeometry\.epubLeafSize/);
 assert.match(pdf,/const portraitLayout = mobile \|\| window\.matchMedia\?\.\('\(orientation: portrait\)'\)\.matches === true/);
-assert.match(pdf,/usePortrait:portraitLayout/);
-assert.match(pdf,/Math\.min\(540,innerWidth-72,viewportWidth-56\)/);
-assert.match(worker,/const CACHE = 'libria-v190'/);
-assert.match(worker,/index\.html\?v=190/);
-assert.match(worker,/nova-estante\.html\?v=190/);
-assert.equal(manifest.start_url,'./index.html?v=190');
+assert.match(pdf,/usePortrait:session\.portraitLayout/);
+assert.match(pdf,/LibriaReaderGeometry\.pdfLeafSize/);
+assert.match(worker,/const CACHE = 'libria-v191'/);
+assert.match(worker,/index\.html\?v=191/);
+assert.match(worker,/nova-estante\.html\?v=191/);
+assert.equal(manifest.start_url,'./index.html?v=191');
 console.log('LIBRIA: breakpoints tablet, catálogo, estantes, PDF/EPUB, audiolivro, orientação vertical/horizontal e cache PWA verificados.');

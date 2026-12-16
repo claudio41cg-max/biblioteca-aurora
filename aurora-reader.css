@@ -414,3 +414,13 @@
     left:calc(50% - 23px);width:46px;
   }
 }
+
+/* v191: no celular a folha virada decorativa encolhe, liberando largura
+   para a folha de leitura usar quase a tela toda sem sair do aparelho. */
+@media(max-width:669px){
+  .reader.aurora-page-curl-preview .aurora-reader-volume__turned{
+    left:-18px;width:32px;
+  }
+  .reader.aurora-page-curl-preview .aurora-reader-volume__cover{inset:4px -13px -5px -8px}
+  .reader.aurora-page-curl-preview .aurora-reader-volume__sheets{inset:1px -9px -2px -5px}
+}
