@@ -8,10 +8,10 @@ const sw=read('sw.js');
 
 // A superfície que o leitor dobra tem a mesma proporção do PageFlip.
 // A imagem original é centralizada sem esticar textos ou ilustrações.
-assert.match(html,/session\.leafRatio=session\.pageRatio/);
+assert.match(html,/session\.leafRatio=window\.LibriaReaderGeometry\.croppedRatio\(session\.pageRatio,session\.crop\)/);
 assert.match(html,/canvas\.height=Math\.max\(1,Math\.round\(canvas\.width\/session\.leafRatio\)\)/);
-assert.match(html,/scale=Math\.min\(2\.4,canvas\.width\/natural\.width,canvas\.height\/natural\.height\)/);
-assert.match(html,/offsetY=\(canvas\.height-viewport\.height\)\/2/);
+assert.match(html,/scale=Math\.min\(canvas\.width\/natural\.width,canvas\.height\/natural\.height\)\*0\.99/);
+assert.match(html,/offsetY=\(canvas\.height-natural\.height\*scale\)\/2/);
 assert.match(html,/background:'#ffffff'/);
 assert.match(css,/\.reader\.aurora-page-curl-preview \.page:not\(\.text-page\) canvas\{\s*\/\* contain:[^*]*\*\/\s*object-fit:contain;/);
 

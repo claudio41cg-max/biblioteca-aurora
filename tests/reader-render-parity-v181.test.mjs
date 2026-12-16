@@ -15,7 +15,7 @@ test('PDF mede a folha pela área útil e reduz o tempo da dobra',()=>{
   assert.match(pdf,/maxShadowOpacity:\.34/);
   assert.match(pdf,/flippingTime:500,usePortrait:session\.portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
   assert.match(pdf,/aurora-reader\.css\?v=21/);
-  assert.match(pdf,/session\.leafRatio=session\.pageRatio/);
+  assert.match(pdf,/session\.leafRatio=window\.LibriaReaderGeometry\.croppedRatio\(session\.pageRatio,session\.crop\)/);
 });
 
 test('EPUB usa papel branco e renderização PNG sem perdas em alta densidade',()=>{

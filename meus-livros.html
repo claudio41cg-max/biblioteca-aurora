@@ -7,12 +7,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#21150f">
   <script src="./libria-perfis.js?v=1"></script><script src="./libria-reader-return.js?v=3"></script>
-  <link rel="manifest" href="./manifest.webmanifest?v=191">
+  <link rel="manifest" href="./manifest.webmanifest?v=192">
   <title>Meus livros • LIBRIA - BOOK</title>
   <script>
     // A estante principal é a única entrada. Esta página serve só de visor 3D.
     if(!new URLSearchParams(location.search).get('livro'))
-      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=191');
+      location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=192');
   </script>
   <style>
     :root{color-scheme:dark;--gold:#d1a16b;--paper:#fff5e4}*{box-sizing:border-box}
@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="./aurora-edicao.css?v=1">
   <link rel="stylesheet" href="./aurora-vitrine.css?v=8">
   <link rel="stylesheet" href="./aurora-reader.css?v=21">
-  <link rel="stylesheet" href="./libria-reader-fullscreen.css?v=2">
+  <link rel="stylesheet" href="./libria-reader-fullscreen.css?v=3">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=3">
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
   <link rel="stylesheet" href="./libria-tablet.css?v=1">
@@ -198,8 +198,8 @@
   <!-- Carrega o mesmo Canvas de papel usado pelo livro 3D ANTES do leitor PDF. -->
   <script src="./aurora-edition-surfaces.js?v=15"></script>
   <script src="./libria-generos.js?v=3"></script>
-  <script src="./libria-reader-geometry.js?v=1"></script>
-  <script src="./libria-reader-fullscreen.js?v=2"></script>
+  <script src="./libria-reader-geometry.js?v=2"></script>
+  <script src="./libria-reader-fullscreen.js?v=3"></script>
   <script>
   (async () => {
     'use strict';
@@ -390,7 +390,7 @@
       const book=catalog.find(item=>item.id===selectedId);if(!book)return null;
       const source=book.format||'pdf';
       return {session:book,source,id:book.id,title:book.name,key:actions.keyOf(source,book.id,book.name)};
-    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=191');}});
+    },{cancelDrag:()=>{down=null;},done:()=>{hideBook();location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=192');}});
     function showBook(id) {
       const book = catalog.find(item => item.id === id);
       if (!book) { $('hint').textContent = 'Este livro não está mais disponível neste navegador.'; return; }
@@ -515,7 +515,7 @@
     $('back').onclick = () => {
       if(actionPanel?.isBusy())return;
       hideBook();
-      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=191';
+      location.href = window.LibriaReaderReturn?.backURL()||'./index.html?v=192';
     };
     $('bookCategory').addEventListener('change',async event=>{
       if(!selectedId) return;
@@ -692,6 +692,46 @@
       const best=[...groups.values()].sort((a,b)=>b.count-a.count||a.first-b.first)[0];
       return best?.page||fallback;
     }
+    // Aparo das margens brancas (v192): amostra páginas do miolo, mede
+    // onde o texto realmente fica e recorta só o branco ao redor, com
+    // respiração. É isso que faz a letra CRESCER na tela cheia: antes a
+    // página inteira (com margens) cabia na largura da tela e a letra
+    // quase não mudava. Sem texto confiável (PDF escaneado), não apara.
+    async function detectPdfCrop(session){
+      const full={left:0,top:0,right:1,bottom:1,width:1,height:1,trimmed:false};
+      try{
+        const total=session.total;
+        if(total<3)return full;
+        const samples=[...new Set([0.08,0.2,0.35,0.5,0.65,0.8,0.92]
+          .map(fraction=>Math.max(2,Math.min(total,Math.round(total*fraction)))))];
+        const boxes=[];
+        for(const number of samples){
+          const page=await session.pdf.getPage(number);
+          if(page.rotate)return full; // página girada: não arrisca recorte
+          const viewport=page.getViewport({scale:1});
+          const content=await page.getTextContent();
+          const items=(content.items||[]).filter(item=>
+            typeof item.str==='string'&&item.str.trim()&&Array.isArray(item.transform));
+          if(items.length<20)continue; // capítulo/legenda: amostra fraca
+          for(const item of items){
+            const x=Number(item.transform[4]),y=Number(item.transform[5]);
+            const width=Math.abs(Number(item.width)||0);
+            const height=Math.abs(Number(item.height)||0)||10;
+            if(![x,y,width].every(Number.isFinite)||width<=0)continue;
+            boxes.push({
+              left:x/viewport.width,
+              right:(x+width)/viewport.width,
+              top:1-(y+height)/viewport.height,
+              bottom:1-y/viewport.height
+            });
+          }
+        }
+        return window.LibriaReaderGeometry.contentCrop(boxes);
+      }catch(error){
+        console.warn('Não foi possível medir as margens do PDF:',error);
+        return full;
+      }
+    }
     async function renderStoredCoverPage(session,page){
       const source=String(session.frontCoverImage||'');
       if(!/^(data:image\/|blob:)/i.test(source))return null;
@@ -740,17 +780,27 @@
             const canvas=document.createElement('canvas');
             const physicalSheet=session.physicalBook&&session.leafRatio>0;
             if(physicalSheet){
-              // Todos os PDFs compartilham a mesma folha física; a página
-              // original é centralizada sem deformar texto, imagens ou margens.
-              canvas.width=Math.max(1,Math.ceil(Math.min(1100,natural.width*2.4)));
+              // Folha física com a proporção do bloco de texto (margens
+              // brancas aparadas com respiração, v192): o recorte preenche
+              // a folha e a letra cresce. A capa (página 1) nunca é
+              // aparada: aparece inteira, contida na folha.
+              const crop=(number>1&&!page.rotate&&session.crop?.trimmed)?session.crop:null;
+              canvas.width=Math.max(1,Math.ceil(Math.min(1200,
+                natural.width*(crop?crop.width:1)*2.6)));
               canvas.height=Math.max(1,Math.round(canvas.width/session.leafRatio));
-              // Respiração de 1,5%: a página inteira cabe dentro da folha,
-              // sem palavra encostada na borda nem sob a sombra da dobra.
-              const scale=Math.min(2.4,canvas.width/natural.width,canvas.height/natural.height)*0.97;
-              const viewport=page.getViewport({scale});
-              const offsetX=(canvas.width-viewport.width)/2;
-              const offsetY=(canvas.height-viewport.height)/2;
               const ctx=canvas.getContext('2d',{alpha:false});
+              ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+              let scale,offsetX,offsetY;
+              if(crop){
+                scale=canvas.width/(natural.width*crop.width);
+                offsetX=-crop.left*natural.width*scale;
+                offsetY=-crop.top*natural.height*scale;
+              }else{
+                scale=Math.min(canvas.width/natural.width,canvas.height/natural.height)*0.99;
+                offsetX=(canvas.width-natural.width*scale)/2;
+                offsetY=(canvas.height-natural.height*scale)/2;
+              }
+              const viewport=page.getViewport({scale});
               await page.render({
                 canvasContext:ctx,viewport,background:'#ffffff',
                 transform:[1,0,0,1,offsetX,offsetY]
@@ -1030,7 +1080,7 @@
         innerWidth,innerHeight,
         viewportWidth:Math.max(0,viewport.clientWidth-horizontalPadding),
         viewportHeight:Math.max(0,viewport.clientHeight-verticalPadding),
-        portrait:session.portraitLayout,ratio:session.pageRatio,fullscreen
+        portrait:session.portraitLayout,ratio:session.leafRatio||session.pageRatio,fullscreen
       });
     }
     async function openReader(id) {
@@ -1096,7 +1146,12 @@
         // Proporção real da página do PDF: é ela que manda no desenho do
         // canvas (página inteira contida, sem deformar nem cortar).
         session.pageRatio=vp.width/vp.height;
-        session.leafRatio=session.pageRatio;
+        // Apara as margens brancas do miolo: a folha passa a ter a
+        // proporção do bloco de texto, então a letra fica maior no modo
+        // normal e cresce de verdade na tela cheia (v192).
+        session.crop=await detectPdfCrop(session);
+        if (session !== active || token !== generation) return;
+        session.leafRatio=window.LibriaReaderGeometry.croppedRatio(session.pageRatio,session.crop);
         session.portraitLayout=portraitLayout;
         session.bookRecord=book;session.bookMeta=meta;
         for (let n=1;n<=session.total;n++) {
@@ -1314,7 +1369,7 @@
       if (catalog.some(item => item.id === originalRoute)) {
         showBook(originalRoute);
         if(routeParams.get('open')==='1')void openReader(originalRoute);
-      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=191');
+      } else location.replace(window.LibriaReaderReturn?.backURL()||'./index.html?v=192');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   })();

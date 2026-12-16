@@ -48,11 +48,11 @@ test('os controles do audiolivro têm hierarquia visual e alvos de toque',()=>{
   assert.match(palette,/\.speed select/);
 });
 
-test('a versão PWA e os arquivos de estilo estão em v191',()=>{
-  assert.equal(manifest.start_url,'./index.html?v=191');
+test('a versão PWA e os arquivos de estilo estão em v192',()=>{
+  assert.equal(manifest.start_url,'./index.html?v=192');
   assert.equal(manifest.theme_color,'#684a33');
-  assert.match(worker,/const CACHE = 'libria-v191'/);
-  assert.match(worker,/const HOME = '\.\/index\.html\?v=191'/);
+  assert.match(worker,/const CACHE = 'libria-v192'/);
+  assert.match(worker,/const HOME = '\.\/index\.html\?v=192'/);
   assert.match(home,/libria-reader-return\.js\?v=3/);
   assert.match(home,/libria-catalogo\.js\?v=15/);
   new Function(returnHelper);

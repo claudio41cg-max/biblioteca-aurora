@@ -1,4 +1,4 @@
-/* Tela cheia de leitura (v191): a FOLHA ocupa a tela toda do telefone,
+/* Tela cheia de leitura (v192): a FOLHA ocupa a tela toda do telefone,
    de ponta a ponta, sem faixa marrom sobrando e sem corte. Os controles
    somem, menos o botão de sair (fácil de tocar). */
 #readerFullscreen{
@@ -22,8 +22,10 @@
 .reader.libria-reader-fullscreen .readerhead>*:not(#readerFullscreen){display:none!important}
 .reader.libria-reader-fullscreen .readerhead-actions{pointer-events:none}
 .reader.libria-reader-fullscreen #readerFullscreen{
-  pointer-events:auto;background:#201b17d9;border:1px solid #a98a64;
-  border-radius:12px;color:#f7dcb4;box-shadow:0 4px 14px #0008;
+  pointer-events:auto;background:#201b1780;border:1px solid #a98a6480;
+  border-radius:10px;color:#f7dcb4;box-shadow:0 2px 8px #0006;opacity:.8;
+  min-width:40px;min-height:40px;font-size:16px;
+  transition:opacity .35s ease,transform .35s ease;
 }
 .reader.libria-reader-fullscreen .viewport{
   flex:1;min-height:0;width:100dvw;height:100dvh;margin:0;padding:0;
@@ -45,8 +47,10 @@ body.epub-reader.libria-reader-fullscreen .reader-top{
 }
 body.epub-reader.libria-reader-fullscreen .reader-top>*:not(#readerFullscreen){display:none!important}
 body.epub-reader.libria-reader-fullscreen #readerFullscreen{
-  pointer-events:auto;background:#201b17d9;border:1px solid #a98a64;
-  border-radius:12px;color:#f7dcb4;box-shadow:0 4px 14px #0008;
+  pointer-events:auto;background:#201b1780;border:1px solid #a98a6480;
+  border-radius:10px;color:#f7dcb4;box-shadow:0 2px 8px #0006;opacity:.8;
+  min-width:40px;min-height:40px;font-size:16px;
+  transition:opacity .35s ease,transform .35s ease;
 }
 body.epub-reader.libria-reader-fullscreen .reader-stage{
   flex:1;min-height:0;width:100dvw;height:100dvh;padding:0;
@@ -54,4 +58,10 @@ body.epub-reader.libria-reader-fullscreen .reader-stage{
 body.epub-reader.libria-reader-fullscreen .reader-stage::before{display:none}
 body.epub-reader.libria-reader-fullscreen .flip-host{
   max-width:none!important;margin:0;filter:none;
+}
+
+/* Botão de sair some sozinho após 2,5s para não esconder o texto;
+   tocar na tela traz de volta (libria-reader-fullscreen.js). */
+#readerFullscreen.libria-fs-button-hidden{
+  opacity:0!important;pointer-events:none!important;transform:scale(.85);
 }

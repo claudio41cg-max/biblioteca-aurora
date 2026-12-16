@@ -17,7 +17,7 @@ assert.doesNotMatch(reader,/installFullHeightTurn|softenPageCornerLift|controlle
 assert.match(reader,/if\(!session\|\|session.closed\|\|!session.physicalBook\)return/);
 assert.match(reader,/const physicalSheet=session\.physicalBook&&session\.leafRatio>0/);
 assert.match(reader,/async function referencePageForPdf\(pdf,fallback\)/);
-assert.match(reader,/session\.leafRatio=session\.pageRatio/);
+assert.match(reader,/session\.leafRatio=window\.LibriaReaderGeometry\.croppedRatio\(session\.pageRatio,session\.crop\)/);
 assert.match(reader,/flippingTime:500,usePortrait:session\.portraitLayout,mobileScrollSupport:false,swipeDistance:20/);
 
 // A primeira folha original é preservada quando tem conteúdo.
@@ -45,8 +45,8 @@ for(const selector of [
 ])assert.ok(readerCss.includes(selector),'Acabamento físico ausente: '+selector);
 
 // Cache PWA e folhas de estilo versionados para que o celular receba o leitor novo.
-assert.equal(manifest.start_url,'./index.html?v=191');
-assert.match(worker,/const CACHE = 'libria-v191'/);
+assert.equal(manifest.start_url,'./index.html?v=192');
+assert.match(worker,/const CACHE = 'libria-v192'/);
 assert.match(reader,/aurora-reader\.css\?v=21/);
-assert.match(showcase,/manifest\.webmanifest\?v=191/);
+assert.match(showcase,/manifest\.webmanifest\?v=192/);
 console.log('LIBRIA v165: leitor físico universal, primeira página preservada e cabeçalho alinhado verificados.');
