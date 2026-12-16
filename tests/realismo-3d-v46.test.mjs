@@ -27,10 +27,10 @@ assert.match(webgl,/AuroraBookGeometry\?\.webglThickness/);
 assert.match(html,/libria-book-geometry\.js\?v=2/);
 assert.match(loader,/aurora:book-selected/);
 assert.doesNotMatch(html,/<script type="module" src="\.\/aurora-livro-3d\.mjs/);
-assert.match(worker,/libria-v191/);
+assert.match(worker,/libria-v192/);
 assert.match(worker,/aurora-livro-3d\.mjs\?v=29/);
 assert.match(worker,/libria-book-geometry\.js\?v=2/);
-assert.match(worker,/index\.html\?v=191/);
+assert.match(worker,/index\.html\?v=192/);
 
 function fakeContext(){
   return {

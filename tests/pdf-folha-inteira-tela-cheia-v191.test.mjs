@@ -22,10 +22,11 @@ test('folha do PDF inteira: acabamento atrás do conteúdo, sem cobrir bordas',(
   assert.match(readerCss,/\.aurora-reader-finishing\{\s*\/\* v190:[^*]*\*\/\s*position:absolute;z-index:1;/);
   assert.doesNotMatch(readerCss,/\.aurora-reader-finishing\{\s*position:absolute;z-index:3/);
   assert.match(readerCss,/\.page:not\(\.text-page\) canvas\{\s*\/\* contain:[^*]*\*\/\s*object-fit:contain;/);
-  // Respiração de 1,5% no desenho: palavra nenhuma encosta na borda.
-  assert.match(pdf,/canvas\.height\/natural\.height\)\*0\.97/);
+  // v192: margens aparadas com respiração; capa inteira contida (0.99).
+  assert.match(pdf,/detectPdfCrop/);
+  assert.match(pdf,/canvas\.height\/natural\.height\)\*0\.99/);
   // Geometria compartilhada carregada nos dois leitores.
-  for(const page of [pdf,epubPage])assert.match(page,/libria-reader-geometry\.js\?v=1/);
+  for(const page of [pdf,epubPage])assert.match(page,/libria-reader-geometry\.js\?v=2/);
 });
 
 test('geometria: página do PDF contida inteira na folha, sem corte lateral',()=>{
@@ -72,8 +73,8 @@ test('folha normal maior: usa quase toda a largura do celular',()=>{
 test('botão de tela cheia no PDF, EPUB e TXT, fácil de tocar e acessível',()=>{
   for(const page of [pdf,epubPage]){
     assert.match(page,/id="readerFullscreen"[^>]*aria-label="Ler em tela cheia"[^>]*aria-pressed="false"/);
-    assert.match(page,/libria-reader-fullscreen\.css\?v=2/);
-    assert.match(page,/libria-reader-fullscreen\.js\?v=2/);
+    assert.match(page,/libria-reader-fullscreen\.css\?v=3/);
+    assert.match(page,/libria-reader-fullscreen\.js\?v=3/);
   }
   assert.match(helperCss,/#readerFullscreen\{\s*min-width:44px;min-height:44px/);
   assert.match(helperCss,/width:100dvw!important;height:100dvh!important/);
@@ -97,5 +98,5 @@ test('tela cheia não perde a página: PDF reconstrói a folha, EPUB reflui',()=
   assert.match(epub,/libria-reader-fullscreen/);
   assert.match(epub,/loadChapter\(chapter,page\)/);
   assert.match(epub,/LibriaReaderGeometry\.epubLeafSize/);
-  assert.match(sw,/const CACHE = 'libria-v191'/);
+  assert.match(sw,/const CACHE = 'libria-v192'/);
 });

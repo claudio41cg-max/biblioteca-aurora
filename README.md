@@ -60,6 +60,13 @@ As bibliotecas de terceiros na pasta `vendor/` não são do autor e mantêm suas
 
 O registro detalhado de cada versão do LIBRIA - BOOK continua abaixo.
 
+## LIBRIA - BOOK v192 — letras maiores no PDF e botão que não esconde o texto
+
+- Letras maiores de verdade no PDF: o leitor mede onde o texto fica nas páginas do miolo e apara só as margens brancas ao redor (com respiração, sem cortar palavra nenhuma; a capa nunca é aparada). Com isso o bloco de texto passa a ocupar quase toda a largura da tela — no modo normal e, principalmente, na tela cheia, onde antes a página ficava pequena no meio do branco.
+- Folha virando sem corte: o leitor reserva espaço para a folha durante o folheio, então ela não é mais cortada embaixo ao virar.
+- Botão de sair da tela cheia menor e semitransparente, que some sozinho após 2,5 segundos para não esconder o texto; tocar na tela traz o botão de volta sem virar a página.
+- Cache PWA: `libria-v192`. Livros, progresso e perfis permanecem no aparelho, sem migração ou exclusão.
+
 ## LIBRIA - BOOK v191 — tela cheia de verdade e PDF sem corte
 
 - Tela cheia de verdade: ao tocar no botão ⛶, a folha é reconstruída do tamanho exato da tela do telefone (100dvw x 100dvh), de ponta a ponta, sem faixas marrons em cima/embaixo e sem menus. Ao sair, volta ao tamanho normal sem perder a página. Vale para PDF, EPUB e TXT.

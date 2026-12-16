@@ -12,11 +12,11 @@ assert.doesNotMatch(html,/softenPageCornerLift|installFullHeightTurn|controller\
 assert.match(html,/session\.flip\.loadFromHTML\(session\.pages\);/);
 
 // Folha, canvas e PageFlip usam a mesma proporção; não existe folha 6% maior.
-assert.match(html,/session\.leafRatio=session\.pageRatio/);
+assert.match(html,/session\.leafRatio=window\.LibriaReaderGeometry\.croppedRatio\(session\.pageRatio,session\.crop\)/);
 assert.match(html,/const physicalSheet=session\.physicalBook&&session\.leafRatio>0/);
 assert.match(html,/canvas\.height=Math\.max\(1,Math\.round\(canvas\.width\/session\.leafRatio\)\)/);
-assert.match(html,/const scale=Math\.min\(2\.4,canvas\.width\/natural\.width,canvas\.height\/natural\.height\)/);
-assert.match(html,/const offsetY=\(canvas\.height-viewport\.height\)\/2/);
+assert.match(html,/scale=canvas\.width\/\(natural\.width\*crop\.width\)/);
+assert.match(html,/offsetY=-crop\.top\*natural\.height\*scale/);
 assert.match(html,/width,height,size:'fixed',showCover:true,drawShadow:true,maxShadowOpacity:\.34/);
 assert.doesNotMatch(html,/height\*1\.06|leafHeight/);
 
