@@ -1,9 +1,9 @@
-const CACHE = 'libria-v192';
-const HOME = './index.html?v=192';
-const EDITOR = './nova-estante.html?v=192';
+const CACHE = 'libria-v193';
+const HOME = './index.html?v=193';
+const EDITOR = './nova-estante.html?v=193';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=192';
+const SETTINGS = './configuracoes.html?v=193';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -45,6 +45,7 @@ function localResource(url) {
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
 // v189: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
+// v193: prateleira de clássicos gratuitos e legais (MEC Livros + domínio público) no lugar do atalho externo.
 // v192: margens brancas do PDF aparadas (letra maior na tela cheia), folha virando sem corte e botão de sair que some sozinho.
 // v191: tela cheia de verdade — folha do tamanho exato da tela (100dvw x 100dvh), sem faixas; PDF inteiro sem corte lateral.
 // v189: remove o laboratório de desfragmentação (não usado); a animação real de exclusão de livros continua, carregando no tempo ocioso e no cache offline.
@@ -54,7 +55,7 @@ async function prepareHome() {
   const editorURL = new URL(EDITOR, SCOPE);
   const readerURLs = [
     './meus-livros.html','./ler-epub.html','./ouvir-livro.html',
-    './ler-online.html','./explorar-livros.html'
+    './ler-online.html','./explorar-livros.html','./classicos-gratuitos.html'
   ].map(path => new URL(path, SCOPE));
   const [response, settingsResponse, editorResponse, ...readerResponses] = await Promise.all([
     fetchWithTimeout(homeURL, 12000),
