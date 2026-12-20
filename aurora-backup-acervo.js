@@ -134,16 +134,51 @@
         showProgress(40+Math.round(metadata.percent*.55));
         if(metadata.percent%20<1)report('Preparando arquivo de backup: '+Math.round(metadata.percent)+'%…');
       });
-      const url=URL.createObjectURL(blob),anchor=document.createElement('a');
-      anchor.href=url;anchor.download=safeFilename();anchor.style.display='none';
-      document.body.append(anchor);anchor.click();anchor.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
       showProgress(100);
+      const filename=safeFilename();
+      const file=new File([blob],filename,{type:'application/zip'});
+      let shared=false;
+      if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+        try{
+          await navigator.share({files:[file],title:'Backup do LIBRIA - BOOK',text:'Cópia de segurança da minha biblioteca do LIBRIA - BOOK.'});
+          shared=true;
+        }catch(error){
+          if(error&&error.name==='AbortError'){
+            report('Compartilhamento cancelado: o backup não foi salvo. Toque em Exportar backup e escolha o Google Drive para guardar a cópia fora do telefone.');
+            return;
+          }
+          shared=false;
+        }
+      }
+      if(!shared){
+        const url=URL.createObjectURL(blob),anchor=document.createElement('a');
+        anchor.href=url;anchor.download=filename;anchor.style.display='none';
+        document.body.append(anchor);anchor.click();anchor.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      }
       try{localStorage.setItem('libria-backup-last-export-v1',JSON.stringify({at:new Date().toISOString(),size:blob.size,books:books.length}));}catch{}
-      report('Backup criado: '+books.length+' livros, '+progressRecords.length+' registros de leitura e '+localStorageEntries.length+' configurações. Guarde o ZIP em outro local seguro.');
+      report('Backup criado: '+books.length+' livros, '+progressRecords.length+' registros de leitura e '+localStorageEntries.length+' configurações ('+(blob.size/1024/1024).toFixed(1)+' MB). '+(shared?'Confira se ele ficou guardado no Google Drive.':'Guarde o arquivo '+filename+' no Google Drive para ele ficar fora do telefone.'));
     }finally{
       exportButton.disabled=false;restoreButton.disabled=false;
     }
+  }
+  // Decide, sem tocar em nada, o que a importação faria: quantos livros do
+  // backup são novos neste aparelho e quantos já existem aqui (mesmo id).
+  function planMerge(backupBooks,existingIds){
+    const existing=new Set(existingIds||[]);
+    const novos=[],jaExistem=[];
+    for(const book of backupBooks||[]){
+      if(book&&existing.has(book.id))jaExistem.push(book);else if(book)novos.push(book);
+    }
+    return {novos,jaExistem,total:(backupBooks||[]).length};
+  }
+  function readKeys(db,store){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(store,'readonly'),request=tx.objectStore(store).getAllKeys();
+      request.onsuccess=()=>resolve(request.result||[]);
+      request.onerror=()=>reject(request.error||new Error('Falha ao ler '+store+'.'));
+      tx.onabort=()=>reject(tx.error||new Error('Leitura interrompida.'));
+    });
   }
   function validateManifest(value){
     if(!value||value.format!==format||![1,version].includes(value.version)||!Array.isArray(value.books)||
@@ -196,11 +231,41 @@
         showProgress(Math.round(35*(index+1)/Math.max(1,manifest.books.length)));
         if(index%8===0)await new Promise(resolve=>setTimeout(resolve,0));
       }
-      if(!window.confirm('Backup de '+restoredBooks.length+' livros encontrado. A restauração vai mesclar os dados: livros e configurações do backup serão recuperados; outros itens que já existem neste aparelho e não estão no backup serão mantidos. Continuar?'))return;
+      // Antes de mexer em qualquer coisa: o que já existe neste aparelho?
+      let existingBookIds=[],existingProgressIds=[];
+      {
+        const dbCheck=await openDatabase();
+        try{
+          existingBookIds=await readKeys(dbCheck,'books');
+          existingProgressIds=await readKeys(dbCheck,'progress');
+        }finally{dbCheck.close();}
+      }
+      const plano=planMerge(restoredBooks,existingBookIds);
+      const existingProgress=new Set(existingProgressIds);
+      const newProgress=manifest.progress.filter(entry=>!existingProgress.has(entry.id));
+      // Modo seguro (padrão): só adiciona o que falta; nada é apagado nem trocado.
+      // Modo completo: também troca livros/progresso/configurações repetidos,
+      // e só acontece com uma segunda confirmação explícita.
+      let modoCompleto=false;
+      if(plano.jaExistem.length===0){
+        if(!window.confirm('Backup de '+plano.total+' livros encontrado, todos novos neste aparelho. Importar agora? Nada do que já está aqui será apagado.'))return;
+        modoCompleto=true;
+      }else if(window.confirm('Backup de '+plano.total+' livros: '+plano.novos.length+' novos e '+plano.jaExistem.length+' que já estão neste aparelho.\n\nToque OK para adicionar só os '+plano.novos.length+' novos. Nada será apagado nem trocado.')){
+        modoCompleto=false;
+      }else if(window.confirm('Quer também TROCAR os '+plano.jaExistem.length+' livros que já existem aqui pelos do backup, junto com o progresso e as configurações deles?\n\nOK troca. Cancelar não importa nada.')){
+        modoCompleto=true;
+      }else{
+        report('Importação cancelada. Sua biblioteca continua como estava.');
+        return;
+      }
+      const booksToWrite=modoCompleto?restoredBooks:plano.novos;
+      const progressToWrite=modoCompleto?manifest.progress:newProgress;
+      const settingsToWrite=modoCompleto?manifest.localStorage
+        :manifest.localStorage.filter(([key])=>localStorage.getItem(key)===null);
       // Guarda os valores anteriores para desfazer a etapa local caso o IndexedDB falhe.
       const previous=new Map();
       try{
-        for(const [key,value] of manifest.localStorage){
+        for(const [key,value] of settingsToWrite){
           if(profileIdentityKey(key))continue;
           previous.set(key,localStorage.getItem(key));
           localStorage.setItem(key,value);
@@ -217,8 +282,8 @@
         await new Promise((resolve,reject)=>{
           const tx=db.transaction(['books','progress'],'readwrite');
           const booksStore=tx.objectStore('books'),progressStore=tx.objectStore('progress');
-          for(const item of restoredBooks)booksStore.put(item);
-          for(const item of manifest.progress)progressStore.put(item);
+          for(const item of booksToWrite)booksStore.put(item);
+          for(const item of progressToWrite)progressStore.put(item);
           tx.oncomplete=resolve;
           tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar o acervo.'));
           tx.onabort=()=>reject(tx.error||new Error('A restauração do acervo foi interrompida.'));
@@ -230,7 +295,7 @@
         throw new Error('Não foi possível gravar os livros no banco local. As configurações anteriores foram mantidas. '+(error?.message||''));
       }finally{db?.close();}
       showProgress(100);
-      report('Restauração concluída: '+restoredBooks.length+' livros e '+manifest.progress.length+' registros de leitura. Feche e abra o LIBRIA - BOOK para atualizar o catálogo.');
+      report('Importação concluída: '+booksToWrite.length+' livros e '+progressToWrite.length+' registros de leitura '+(modoCompleto?'restaurados':'adicionados (os que já estavam aqui foram mantidos)')+'. Feche e abra o LIBRIA - BOOK para atualizar o catálogo.');
     }finally{
       restoreButton.disabled=false;exportButton.disabled=false;
       input.value='';
@@ -244,5 +309,5 @@
     const file=input.files?.[0];
     if(file)restoreBackup(file).catch(error=>{console.error(error);report(error?.message||'Não foi possível restaurar o backup.');});
   });
-  window.LibriaBackup={isAppKey:allowed,readLocalStorage,exportBackup,restoreBackup};
+  window.LibriaBackup={isAppKey:allowed,readLocalStorage,exportBackup,restoreBackup,planMerge};
 })();

@@ -50,7 +50,20 @@ test('configurações e backup ficam acessíveis offline depois de instalados',(
   assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=192'/);
   assert.match(sw,/settingsResponse/);
   assert.match(sw,/url\.pathname === settings\.pathname \? settings/);
-  assert.match(sw,/const CACHE = 'libria-v192'/);
+  assert.match(sw,/const CACHE = 'libria-v194'/);
+});
+
+test('v194: exportar compartilha e importar mescla sem trocar sem confirmação',()=>{
+  assert.match(script,/navigator\.canShare/);
+  assert.match(script,/navigator\.share\(\{files:\[file\]/);
+  assert.match(script,/AbortError/);
+  assert.match(script,/function planMerge\(backupBooks,existingIds\)/);
+  assert.match(script,/getAllKeys\(\)/);
+  assert.match(script,/adicionar só os/);
+  assert.match(script,/TROCAR os/);
+  assert.match(script,/booksToWrite=modoCompleto\?restoredBooks:plano\.novos/);
+  assert.match(settings,/Exportar backup \(guardar no Google Drive\)/);
+  assert.match(settings,/Importar backup neste aparelho/);
 });
 
 new Function(script);
