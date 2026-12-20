@@ -50,10 +50,10 @@ test('configurações e backup ficam acessíveis offline depois de instalados',(
   assert.match(sw,/const SETTINGS = '\.\/configuracoes\.html\?v=192'/);
   assert.match(sw,/settingsResponse/);
   assert.match(sw,/url\.pathname === settings\.pathname \? settings/);
-  assert.match(sw,/const CACHE = 'libria-v194'/);
+  assert.match(sw,/const CACHE = 'libria-v195'/);
 });
 
-test('v194: exportar compartilha e importar mescla sem trocar sem confirmação',()=>{
+test('v195 (backup da v194): exportar compartilha e importar mescla sem trocar sem confirmação',()=>{
   assert.match(script,/navigator\.canShare/);
   assert.match(script,/navigator\.share\(\{files:\[file\]/);
   assert.match(script,/AbortError/);

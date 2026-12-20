@@ -16,7 +16,7 @@
   <script src="./libria-reader-return.js?v=3"></script>
   <link rel="apple-touch-icon" href="./icons/aurora-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/aurora-192.png">
-  <link rel="manifest" href="./manifest.webmanifest?v=194">
+  <link rel="manifest" href="./manifest.webmanifest?v=195">
   <link rel="stylesheet" href="./aurora-estante.css?v=26">
   <link rel="stylesheet" href="./aurora-livros-estante.css?v=1">
   <link rel="stylesheet" href="./aurora-avancado.css?v=5">
@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="./aurora-estante-exemplares.css?v=11">
   <link rel="stylesheet" href="./aurora-estante-capa.css?v=1">
   <link rel="stylesheet" href="./libria-book.css?v=9">
-  <link rel="stylesheet" href="./libria-palette.css?v=4">
+  <link rel="stylesheet" href="./libria-palette.css?v=5">
   <title>LIBRIA - BOOK • Meu catálogo</title>
 <link rel="stylesheet" href="./aurora-exclusao-particulas.css?v=1">
 <link rel="stylesheet" href="./aurora-acoes-livro.css?v=3">
@@ -60,8 +60,7 @@
             <option value="">Selecione a área ou o curso...</option>
           </select>
         </div>
-        <button type="button" class="import-option" id="libriaAddGenreButton">＋ Adicionar gênero ou área de curso</button>
-        <a class="import-option" id="externalBooksCatalog" href="./classicos-gratuitos.html"><span aria-hidden="true">📚</span> Clássicos gratuitos e legais <span aria-hidden="true">›</span></a>
+        <button type="button" class="import-option" id="libriaAddGenreButton"><span aria-hidden="true">＋</span> Adicionar gênero <span aria-hidden="true">›</span></button>
         <a class="import-option" id="libriaNotionImportLink" data-libria-notion href="#" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Abrir meu catálogo do Notion <span aria-hidden="true">›</span></a>
         <label for="pdfFile" class="import-option" id="pdfLink"><span aria-hidden="true">▤</span> Importar livro PDF <span aria-hidden="true">›</span></label>
         <input id="pdfFile" type="file" accept=".pdf,application/pdf">
@@ -69,11 +68,8 @@
         <input id="txtFile" type="file" accept=".txt,text/plain">
         <label class="import-option" for="epubFile"><span aria-hidden="true">▧</span> Importar livro EPUB <span aria-hidden="true">›</span></label>
         <input id="epubFile" type="file" accept=".epub,application/epub+zip">
-        <label class="import-option" for="audioFile"><span aria-hidden="true">♫</span> Importar audiolivro (uma ou várias partes) <span aria-hidden="true">›</span></label>
+        <label class="import-option" for="audioFile"><span aria-hidden="true">♫</span> Importar audiolivro <span aria-hidden="true">›</span></label>
         <input id="audioFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
-        <label class="import-option" for="audioAppendFile"><span aria-hidden="true">＋</span> Adicionar partes a audiolivro existente <span aria-hidden="true">›</span></label>
-        <input id="audioAppendFile" type="file" accept=".mp3,.m4a,.m4b,audio/*" multiple>
-        <button type="button" class="import-option" id="audioMergeOpen">Unir dois audiolivros já cadastrados <span aria-hidden="true">›</span></button>
         <label class="import-option" for="audioCoverFile"><span aria-hidden="true">▣</span> Capa original / vincular a livro existente <span aria-hidden="true">›</span></label>
         <input id="audioCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
         <p id="pdfImportStatus" class="pdf-import-status" role="status" aria-live="polite" hidden></p>
@@ -84,7 +80,6 @@
     </div>
     <nav class="libria-app-menu" id="libriaAppMenu" aria-label="Menu principal" hidden>
       <a href="./explorar-livros.html">⌕ <span>Buscar livros</span></a>
-      <a href="./classicos-gratuitos.html">📚 <span>Clássicos gratuitos e legais</span></a>
       <a href="#" id="libriaNotionMenuLink" data-libria-notion target="_blank" rel="noopener noreferrer">↗ <span>Abrir catálogo do Notion</span></a>
       <a href="./configuracoes.html">⚙ <span>Configurações</span></a>
       <button type="button" id="auroraInstallButton" class="aurora-install-button" hidden>⌂ <span>Instalar aplicativo</span></button>

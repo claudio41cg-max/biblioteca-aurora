@@ -1,9 +1,9 @@
-const CACHE = 'libria-v194';
-const HOME = './index.html?v=194';
-const EDITOR = './nova-estante.html?v=194';
+const CACHE = 'libria-v195';
+const HOME = './index.html?v=195';
+const EDITOR = './nova-estante.html?v=195';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=194';
+const SETTINGS = './configuracoes.html?v=195';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -45,6 +45,7 @@ function localResource(url) {
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
 // v189: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
+// v195: menu de adicionar enxuto e janelinha Personalizar categorias no visual do LIBRIA.
 // v194: backup exportável com compartilhamento (Google Drive) e importação que mescla sem apagar nem trocar sem confirmação.
 // v193: prateleira de clássicos gratuitos e legais (MEC Livros + domínio público) no lugar do atalho externo.
 // v192: margens brancas do PDF aparadas (letra maior na tela cheia), folha virando sem corte e botão de sair que some sozinho.

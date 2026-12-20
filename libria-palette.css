@@ -346,3 +346,37 @@ body.config-page{
 .libria-shell .libria-home-book-skeleton{
   background:#fffefa!important;border-color:#e2d2bc!important;
 }
+
+/* v195: botões do menu de adicionar todos do mesmo tamanho e janelinha de categorias no visual do LIBRIA. */
+.libria-shell .import-menu .import-option{
+  width:100%!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;gap:12px!important;
+  text-align:left!important;font:inherit!important;cursor:pointer;
+}
+.libria-shell .import-menu button.import-option{appearance:none;-webkit-appearance:none}
+.libria-shell #libriaGenreDialog{
+  border:1px solid #c7ad89;border-radius:20px;padding:0;
+  background:linear-gradient(160deg,#fffaf2,#f3e7d3);color:#4b3528;
+  width:min(92vw,420px);box-shadow:0 18px 44px #3d2a183d;
+}
+.libria-shell #libriaGenreDialog::backdrop{background:#2e201455}
+.libria-shell #libriaGenreForm{display:grid;gap:10px;padding:22px}
+.libria-shell #libriaGenreDialogTitle{margin:0 0 6px;font-size:22px;line-height:1.2;color:#4b3528}
+.libria-shell #libriaGenreForm label{font:600 14px system-ui,sans-serif;color:#60432e}
+.libria-shell #libriaGenreForm select,
+.libria-shell #libriaGenreForm input[type="text"]{
+  width:100%;box-sizing:border-box;min-height:48px;padding:11px 13px;
+  border:1px solid #c7ad89;border-radius:12px;background:#fffdf7;
+  color:#4b3528;font:500 16px system-ui,sans-serif;
+}
+.libria-shell #libriaGenreStatus{margin:0;min-height:0;font:500 13px system-ui,sans-serif;color:#8a4b2a}
+.libria-shell #libriaGenreStatus:empty{display:none}
+.libria-shell #libriaGenreForm .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.libria-shell #libriaGenreForm .dialog-actions button{
+  min-height:50px;border-radius:12px;cursor:pointer;
+  font:700 15px system-ui,sans-serif;
+}
+.libria-shell #libriaGenreCancel{background:#f8f0e5;border:1px solid #c7ad89;color:#60432e}
+.libria-shell #libriaGenreForm button[type="submit"]{
+  background:linear-gradient(145deg,#8a6238,#684a33);border:1px solid #684a33;color:#fff8ec;
+}
