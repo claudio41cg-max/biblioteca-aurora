@@ -89,10 +89,10 @@
       <div class="config-card backup-card">
         <div class="backup-intro">
           <span class="backup-icon" aria-hidden="true">⛨</span>
-          <div><strong>Backup e restauração</strong><p>Guarde uma cópia dos seus livros, progresso de leitura, favoritos, estantes e personalizações.</p></div>
+          <div><strong>Backup da biblioteca</strong><p>Exporte uma cópia dos seus livros, progresso de leitura, favoritos, estantes e personalizações e guarde no Google Drive. Se trocar ou perder o telefone, importe o arquivo de volta.</p></div>
         </div>
-        <button class="backup-action" id="exportLibraryBackup" type="button">↓ Baixar backup do meu acervo</button>
-        <button class="backup-action backup-restore" id="restoreLibraryBackup" type="button">↥ Restaurar backup neste aparelho</button>
+        <button class="backup-action" id="exportLibraryBackup" type="button">↓ Exportar backup (guardar no Google Drive)</button>
+        <button class="backup-action backup-restore" id="restoreLibraryBackup" type="button">↥ Importar backup neste aparelho</button>
         <input id="restoreLibraryFile" type="file" accept=".zip,application/zip" hidden>
         <progress id="backupProgress" max="100" value="0" aria-label="Progresso do backup" hidden></progress>
         <p class="config-feedback backup-status" id="backupStatus" role="status" aria-live="polite">Os arquivos são preparados localmente. Nenhum livro é enviado para um servidor.</p>
@@ -117,7 +117,7 @@
   </main>
   <script src="./vendor/jszip.min.js"></script>
   <script src="./aurora-estantes-salvas.js?v=2"></script>
-  <script src="./aurora-backup-acervo.js?v=4"></script>
+  <script src="./aurora-backup-acervo.js?v=5"></script>
   <script src="./libria-health.js?v=1"></script>
   <script>
     (() => {
