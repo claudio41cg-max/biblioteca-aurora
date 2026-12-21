@@ -745,7 +745,7 @@
 
   function editError(code,message) { return Object.assign(new Error(message),{code}); }
 
-  async function saveAppearanceSession() {
+  async function saveAppearanceSession({keepSession = false} = {}) {
     const view = active, session = view?.session;
     if (!session || session.saving) throw new Error('A sessão de edição não está disponível.');
     session.saving = true;
@@ -787,8 +787,15 @@
         if (active !== view || view.session !== session) return;
         view.members = members;
       }
-      view.session = null;
-      view.drafts.clear();
+      /* Salvar sozinho a cada mexida, sem fechar a edição: a pessoa
+         continua mexendo em livros e objetos na mesma tela. */
+      if (keepSession && active === view && view.session === session) {
+        session.removed.clear();
+        view.drafts.clear();
+      } else {
+        view.session = null;
+        view.drafts.clear();
+      }
       draw();
     } finally {
       session.saving = false;
