@@ -22,7 +22,7 @@
   /* Pêndulo de Newton: as bolinhas das pontas são recortadas da própria
      foto e giram em volta do ponto onde o fio prende na barra de cima,
      alternando a batida como no objeto de mesa de verdade. */
-  function pendulum(element, image) {
+  function pendulum(element, image, editable) {
     const width = 1280, height = 978;
     const ends = [
       {x: 313, y: 55, w: 142, h: 675, anchorX: 384, cls: 'pendulo-esquerda'},
@@ -49,6 +49,31 @@
     }
     element.append(root);
     element.classList.add('objeto-vivo-pendulo');
+    /* Tocar começa a bater e vai parando aos poucos, como o de verdade.
+       No Editar estante não: lá arrastar só move. */
+    if (!editable && !reduced()) {
+      const tips = root.querySelectorAll('.pendulo-esquerda,.pendulo-direita');
+      let raf = 0, started = 0;
+      const swing = now => {
+        if (!root.isConnected) return;
+        const t = (now - started) / 1000;
+        const amplitude = 27 * Math.exp(-t / 7);
+        if (amplitude < 0.4) {
+          tips.forEach(tip => { tip.style.transform = 'rotate(0deg)'; });
+          raf = 0; return;
+        }
+        const phase = Math.sin(2 * Math.PI * t / 2.4);
+        tips[0].style.transform = `rotate(${-amplitude * Math.max(0, phase)}deg)`;
+        tips[1].style.transform = `rotate(${amplitude * Math.max(0, -phase)}deg)`;
+        raf = requestAnimationFrame(swing);
+      };
+      element.addEventListener('click', () => {
+        started = performance.now();
+        if (!raf) raf = requestAnimationFrame(swing);
+      });
+      element.style.cursor = 'pointer';
+      element.title = 'Toque para o pêndulo bater';
+    }
   }
 
   /* Relógio: o mostrador é redesenhado sobre a foto e os ponteiros
@@ -119,16 +144,16 @@
     tick();
   }
 
-  /* Ampulheta: a areia cai em fio contínuo por cerca de um minuto, o
-     monte de baixo cresce e o de cima diminui; quando acaba, ela vira
-     sozinha e recomeça, sem botão nenhum. */
-  function hourglass(element, image) {
+  /* Ampulheta: a areia cai em fio contínuo por cinco minutos, o monte
+     de baixo cresce e o de cima diminui. Quando a areia acaba, tocar
+     nela vira a ampulheta e a areia cai de novo. */
+  function hourglass(element, image, editable) {
     const wrap = document.createElement('span');
     wrap.className = 'objeto-vivo-wrap';
     element.insertBefore(wrap, image);
     wrap.append(image);
-    const cx = 338;
-    const root = layer(677, 1280);
+    const cx = 358;
+    const root = layer(718, 1391);
     const id = 'aurora-ampulheta-' + (++sequence);
     const defs = svg('defs');
     const sand = svg('linearGradient', {id: id + '-areia', x1: 0, y1: 0, x2: 0, y2: 1});
@@ -143,25 +168,25 @@
     const bottomSand = svg('path', {fill: `url(#${id}-areia)`, opacity: 0.98});
     const topGrain = svg('path', {fill: `url(#${id}-grao)`});
     const bottomGrain = svg('path', {fill: `url(#${id}-grao)`});
-    const stream = svg('line', {x1: cx, x2: cx, y1: 634, y2: 950, class: 'ampulheta-fio'});
+    const stream = svg('line', {x1: cx, x2: cx, y1: 730, y2: 1094, class: 'ampulheta-fio'});
     root.append(bottomSand, bottomGrain, topSand, topGrain, stream);
     wrap.append(root);
     element.classList.add('objeto-vivo-ampulheta');
 
-    const CYCLE = 60000, FLIP = 1150;
+    const CYCLE = 300000, FLIP = 1150;
     let start = performance.now();
     let flipping = false;
     const draw = progress => {
-      const levelY = 474 + progress * 118;
-      const halfTop = 188 - progress * 152;
+      const levelY = 430 + progress * 170;
+      const halfTop = 195 - progress * 140;
       topSand.setAttribute('d',
-        `M${cx - halfTop} ${levelY} L${cx + halfTop} ${levelY} L${cx + 14} 638 L${cx - 14} 638 Z`);
-      const peakY = 1082 - progress * 162;
-      const halfBottom = 92 + progress * 112;
+        `M${cx - halfTop} ${levelY} L${cx + halfTop} ${levelY} L${cx + 14} 730 L${cx - 14} 730 Z`);
+      const peakY = 1180 - progress * 180;
+      const halfBottom = 100 + progress * 105;
       bottomSand.setAttribute('d',
-        `M${cx - halfBottom} 1108 Q${cx - halfBottom * 0.45} ${peakY + 40} ${cx} ${peakY} ` +
-        `Q${cx + halfBottom * 0.45} ${peakY + 40} ${cx + halfBottom} 1108 ` +
-        `Q${cx} 1142 ${cx - halfBottom} 1108 Z`);
+        `M${cx - halfBottom} 1210 Q${cx - halfBottom * 0.45} ${peakY + 40} ${cx} ${peakY} ` +
+        `Q${cx + halfBottom * 0.45} ${peakY + 40} ${cx + halfBottom} 1210 ` +
+        `Q${cx} 1245 ${cx - halfBottom} 1210 Z`);
       topGrain.setAttribute('d', topSand.getAttribute('d'));
       bottomGrain.setAttribute('d', bottomSand.getAttribute('d'));
       stream.setAttribute('y2', String(peakY + 4));
@@ -169,40 +194,49 @@
     };
     draw(0);
     if (reduced()) { draw(0.35); return; }
+    let done = false;
     const frame = now => {
       if (!root.isConnected) return;
-      const elapsed = now - start;
-      if (!flipping && elapsed >= CYCLE) {
+      if (!flipping && !done) {
+        const elapsed = now - start;
+        if (elapsed >= CYCLE) { done = true; draw(1); }
+        else draw(elapsed / CYCLE);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    /* Tocar vira a ampulheta e a areia cai de novo. No Editar, não. */
+    if (!editable) {
+      element.addEventListener('click', () => {
+        if (flipping) return;
         flipping = true;
-        draw(1);
         wrap.style.transform = 'rotate(180deg)';
         setTimeout(() => {
           wrap.style.transition = 'none';
           wrap.style.transform = 'rotate(0deg)';
           draw(0);
           start = performance.now();
+          done = false;
           flipping = false;
           requestAnimationFrame(() => { wrap.style.transition = ''; });
         }, FLIP);
-      } else if (!flipping) {
-        draw(Math.min(1, elapsed / CYCLE));
-      }
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
+      });
+      element.style.cursor = 'pointer';
+      element.title = 'Toque para virar a ampulheta';
+    }
   }
 
   const recipes = {
-    'pendulo-newton.png': pendulum,
-    'relogio-mesa.png': clock,
-    'ampulheta.png': hourglass
+    'pendulo-newton': pendulum,
+    'relogio-mesa': clock,
+    'ampulheta': hourglass
   };
-  function mount(element, image) {
+  function mount(element, image, editable) {
     const src = image.getAttribute('src') || '';
-    const match = /(?:^|\/)assets\/customizador\/(pendulo-newton\.png|relogio-mesa\.png|ampulheta\.png)(?:[?#].*)?$/.exec(src);
+    const match = /(?:^|\/)assets\/customizador\/(pendulo-newton|relogio-mesa|ampulheta)\.(?:png|svg)(?:[?#].*)?$/.exec(src);
     if (!match || element.classList.contains('objeto-vivo-pronto')) return false;
     element.classList.add('objeto-vivo-pronto');
-    recipes[match[1]](element, image);
+    recipes[match[1]](element, image, editable);
     return true;
   }
   window.AuroraObjetosVivos = {mount};

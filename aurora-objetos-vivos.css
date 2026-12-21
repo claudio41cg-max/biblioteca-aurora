@@ -19,8 +19,6 @@
 @keyframes ampulheta-areia-caindo { to {stroke-dashoffset:-20} }
 @media (prefers-reduced-motion:no-preference) {
   .shelf-object.objeto-vivo-pendulo > img {opacity:0}
-  .pendulo-esquerda {animation:pendulo-batida-esquerda 2.4s ease-in-out infinite}
-  .pendulo-direita {animation:pendulo-batida-direita 2.4s ease-in-out infinite}
 }
 @media (prefers-reduced-motion:reduce) {
   .shelf-object.objeto-vivo-pendulo > .objeto-vivo {display:none}

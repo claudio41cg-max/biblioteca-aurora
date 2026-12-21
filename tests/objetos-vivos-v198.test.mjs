@@ -18,19 +18,19 @@ test('v198: seis objetos novos em PNG transparente em alta qualidade no catálog
     const caminho=new URL('../assets/customizador/'+nome+'.png',import.meta.url);
     assert.ok(existsSync(caminho),nome);
     assert.ok(statSync(caminho).size>200000 && statSync(caminho).size<2600000,nome+' alta qualidade');
-    assert.match(editor,new RegExp(nome+'\\.png'));
+    assert.match(editor,new RegExp(nome+'\\.svg'));
   }
   for(const label of ['Pêndulo de Newton','Relógio de mesa','Ampulheta','Óculos de leitura','Vela no pote de vidro','Planta com flores coloridas'])
     assert.match(editor,new RegExp(label));
 });
 
-test('v198: pêndulo bate alternando, relógio na hora real, ampulheta vira sozinha',()=>{
+test('v198: pêndulo bate ao tocar e para aos poucos, relógio na hora real, ampulheta 5 min e vira ao tocar',()=>{
   assert.match(vivos,/pendulo-esquerda/);
-  assert.match(vivosCss,/pendulo-batida-esquerda/);
-  assert.match(vivosCss,/pendulo-batida-direita/);
+  assert.match(vivos,/Math\.exp/);
+  assert.match(vivos,/addEventListener\('click'/);
   assert.match(vivos,/new Date\(\)/);
   assert.match(vivos,/relogio-segundo/);
-  assert.match(vivos,/CYCLE = 60000/);
+  assert.match(vivos,/CYCLE = 300000/);
   assert.match(vivos,/rotate\(180deg\)/);
   assert.match(vivos,/ampulheta-fio/);
 });
