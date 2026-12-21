@@ -18,7 +18,7 @@
 .studio .personal-book-row{padding-left:1px;padding-right:1px}
 button.shelf-object{pointer-events:auto;touch-action:none;cursor:grab}
 button.shelf-object:active{cursor:grabbing}
-.shelf-object.selected{outline:3px solid #ffdc98;outline-offset:2px;border-radius:5px;box-shadow:0 0 0 5px #ffdc9833}
+.shelf-object.selected{outline:3px solid #ffdc98;outline-offset:0;border-radius:5px}
 .decor-tray-card{flex-basis:116px;padding:6px;gap:3px}.decor-tray-card img{width:100%;height:59px;object-fit:contain;filter:drop-shadow(0 3px 4px #0009)}
 .section-picker{flex:0 0 137px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:9px;border:1px solid #4b463c;border-radius:14px;background:#262729;color:#d5c6ad;font-size:11px}
 .section-picker select{width:100%;min-width:0;padding:6px;border:1px solid #5e513d;border-radius:8px;background:#17191a;color:#f3dfbd;font-size:11px}

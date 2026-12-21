@@ -11,8 +11,7 @@
 #canvas[data-arrasto-livros] .editor-book-row > .book-spine > .shelf-book-hit-area {inset:-3px;visibility:visible;}
 .editor-book-row > .book-spine.medidas-livro-selecionado {
   outline:3px solid #ffdc98;
-  outline-offset:-2px;
-  box-shadow:0 0 0 5px #ffdc9833;
+  outline-offset:-3px;
 }
 
 :is(#bookSizeDialog,#objectAdjustDialog) {
@@ -322,7 +321,20 @@
 .editar-simples-barra .medidas-excluir{margin-left:auto;color:#f0b2a5;border-color:#68463d}
 .editar-simples-mais{margin-top:12px;display:grid;gap:10px}
 .editar-simples-mais[hidden]{display:none}
-.shelf-object.object-adjust-selected{outline:3px solid #ffdc98;outline-offset:2px}
+.shelf-object.object-adjust-selected{outline:3px solid #ffdc98;outline-offset:0}
 @media(min-width:700px){
   :is(#bookSizeDialog,#objectAdjustDialog){inset:auto 0 calc(238px + env(safe-area-inset-bottom))}
 }
+
+
+/* Botão único "Ajustar": fixo embaixo, grande, só com algo selecionado.
+   É o único caminho para abrir painel; tocar/arrastar nunca abre. */
+#editarSimplesAjustar{
+  position:fixed;z-index:23;left:50%;transform:translateX(-50%);
+  bottom:calc(222px + env(safe-area-inset-bottom));
+  min-height:56px;padding:0 44px;border:1px solid #e1bd83;border-radius:999px;
+  background:#e3c28d;color:#211a12;font:700 18px 'DM Sans',system-ui,sans-serif;
+  box-shadow:0 8px 24px #0008;cursor:pointer;
+}
+#editarSimplesAjustar[hidden]{display:none}
+@media(min-width:700px){#editarSimplesAjustar{bottom:calc(246px + env(safe-area-inset-bottom))}}

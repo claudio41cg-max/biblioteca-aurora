@@ -11,7 +11,7 @@ const cena=read('aurora-estante-cena.js');
 const html=read('nova-estante.html');
 const sw=read('sw.js');
 
-test('v196: uma tela só, sem travar o resto nem concluir tarefa no meio',()=>{
+test('v197: uma tela só, sem travar o resto nem concluir tarefa no meio',()=>{
   assert.doesNotMatch(objetos,/inert/);
   assert.doesNotMatch(livro,/inert|medidas-sessao|medidas-estante-aberta/);
   assert.doesNotMatch(objetos,/Pronto/);
@@ -20,26 +20,30 @@ test('v196: uma tela só, sem travar o resto nem concluir tarefa no meio',()=>{
   assert.match(objetos,/api\(\)\.commit/);
 });
 
-test('v196: tocar mostra as opções, sem ficar pressionando',()=>{
-  assert.doesNotMatch(livro,/500\)\}/);
-  assert.match(livro,/Tocar já mostra as opções e o mesmo dedo arrasta/);
-  assert.match(objetos,/Tocar \(sem arrastar\) mostra a barra/);
+test('v197: tocar/arrastar nunca abre painel; só o botão Ajustar abre',()=>{
+  assert.match(simples,/editarSimplesAjustar/);
+  assert.match(simples,/textContent = 'Ajustar'/);
+  assert.match(objetos,/selectOnly/);
+  assert.doesNotMatch(objetos,/if\(tapped\)open/);
+  assert.match(livro,/painel = false/);
+  assert.match(livro,/mostrarAjustar\('livro'/);
+  assert.match(objetos,/mostrarAjustar\('objeto'/);
 });
 
-test('v196: arrastar livre para cima, baixo, lados e outra prateleira',()=>{
+test('v197: arrastar livre para cima, baixo, lados e outra prateleira',()=>{
   assert.match(editor,/Livre: cima, baixo, lados e outra prateleira/);
   assert.doesNotMatch(editor,/onBoard\(item\)\?0:/);
   assert.match(cena,/Altura livre/);
 });
 
-test('v196: sem botões redondos colados no objeto e barra mínima',()=>{
+test('v197: sem botões redondos colados no objeto e barra mínima',()=>{
   assert.doesNotMatch(editor,/object-size-controls/);
   for(const label of ['Frente','Trás','Excluir','Mais'])assert.match(objetos,new RegExp(label));
 });
 
-test('v196: tocar de novo no mesmo lugar pega o que está atrás',()=>{
+test('v197: tocar de novo no mesmo lugar pega o que está atrás',()=>{
   assert.match(simples,/elementsFromPoint/);
   assert.match(simples,/AuroraEditarSimples/);
-  assert.match(html,/aurora-editar-simples\.js\?v=1/);
-  assert.match(sw,/libria-v196/);
+  assert.match(html,/aurora-editar-simples\.js\?v=2/);
+  assert.match(sw,/libria-v197/);
 });
