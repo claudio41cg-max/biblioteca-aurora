@@ -11,7 +11,7 @@
   };
   const yawFaces = {0:'Lombada',90:'Capa',180:'Corte das páginas',270:'Contracapa',360:'Lombada'};
   const api = () => window.AuroraEstanteExemplares;
-  let sheet, session;
+  let sheet, session, encerrando=false;
 
   function setTab(name, focus = false) {
     for (const tab of sheet.querySelectorAll('[role=tab]')) {
@@ -371,11 +371,18 @@
     dialog.addEventListener('cancel',event => { if (session?.saving) event.preventDefault(); });
     dialog.addEventListener('close', async () => {
       if (!session) return;
+      /* Fechar o painel volta para a mesma tela, com o livro ainda
+         selecionado e o botão Ajustar de volta. Só encerrar a seleção
+         (tocar em lugar vazio ou trocar para objeto) fecha a sessão. */
+      if (!encerrando) {
+        window.AuroraEditarSimples?.mostrarAjustar('livro',session.key);
+        return;
+      }
+      encerrando = false;
       const closing = session;
       session = null;
       clearTimeout(saveTimer);
       window.AuroraMoverExemplar.desativar();
-      /* Fecha salvando o que foi mexido: nada se perde e nada trava. */
       try { await api().saveAppearanceSession(); } catch { api().cancelAppearanceSession(); }
       markSelected(closing.button,false);
       for (const prop of ['--medidas-capa','--medidas-lombada','--medidas-posicao','--medidas-textura']) dialog.style.removeProperty(prop);
@@ -421,12 +428,19 @@
     closeStackOptions();
     sheet.querySelector('.medidas-pronto').disabled = false;
     showChoice();
+    if(!sheet.open)window.AuroraEditarSimples?.mostrarAjustar('livro',key);
     return true;
   }
 
-  function open(button, hold) {
+  /* Só o botão Ajustar abre o painel (painel=true). Tocar e arrastar
+     só seleciona/move, sem abrir nada. */
+  function open(button, hold, painel = false) {
     if (!button?.isConnected) return;
-    if (session) { selectBook(button); return; }
+    if (session) {
+      selectBook(button);
+      if (painel && !sheet.open) { sheet.show(); window.AuroraEditarSimples?.esconderAjustar(); }
+      return;
+    }
     if (!api()?.beginAppearanceSession()) return;
     window.AuroraObjectAdjust?.close();
     window.AuroraObjectEditor?.clearSelection();
@@ -441,7 +455,7 @@
        respondendo com a barra aberta. */
     sheet.querySelector('.medidas-conteudo').scrollTop = 0;
     setTab('height');
-    sheet.show();
+    if (painel) { sheet.show(); window.AuroraEditarSimples?.esconderAjustar(); }
     window.AuroraMoverExemplar.ativar({
       area:canvas, hold, getBook:() => session.button, selectBook,
       getDraft:() => session.pose, preview:next => preview(next,'pose',false)
@@ -455,7 +469,8 @@
     if (event.key === 'Escape' && !session.saving) {
       event.preventDefault();
       event.stopPropagation();
-      sheet.close();
+      if (sheet.open) sheet.close();
+      else closeSelection();
     }
   },true);
   document.addEventListener('click', event => {
@@ -475,11 +490,25 @@
     if (button) open(button, {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY});
   });
   scene.addEventListener('contextmenu', event => { if (event.target.closest(selector)) event.preventDefault(); });
+  function closeSelection() {
+    if (!session) return;
+    window.AuroraEditarSimples?.esconderAjustar();
+    if (sheet?.open) { encerrando = true; sheet.close(); return; }
+    const closing = session;
+    session = null;
+    clearTimeout(saveTimer);
+    window.AuroraMoverExemplar.desativar();
+    api().saveAppearanceSession().catch(() => api().cancelAppearanceSession());
+    markSelected(closing.button,false);
+  }
   window.AuroraBookAdjust={open(key){
     const book=[...scene.querySelectorAll(selector)].find(button=>button.dataset.personalBookKey===key);
+    if(book)open(book,null,true);
+  },select(key){
+    const book=[...scene.querySelectorAll(selector)].find(button=>button.dataset.personalBookKey===key);
     if(book)open(book);
-  },close(){ if(session && sheet?.open) sheet.close(); },active:()=>Boolean(session)};
+  },close:closeSelection,active:()=>Boolean(session)};
   scene.addEventListener('click', event => {
-    if (!session && event.detail === 0) open(event.target.closest(selector));
+    if (event.detail === 0) open(event.target.closest(selector));
   });
 })();

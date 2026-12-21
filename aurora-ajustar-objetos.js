@@ -5,24 +5,25 @@
   const canvas=document.getElementById('canvas'),scene=document.getElementById('shelfScene');
   if(!scene)return;
   const api=()=>window.AuroraObjectEditor;
-  let session,dialog,press;
+  let session,dialog,press,fechando=false;
   const buttonFor=id=>[...scene.querySelectorAll('[data-object-id]')].find(node=>node.dataset.objectId===id);
   const itemFor=id=>api().items().find(item=>item.id===id);
 
   function select(id){
     if(!session||!itemFor(id))return;
-    buttonFor(session.id)?.classList.remove('object-adjust-selected','selected');
+    buttonFor(session.id)?.classList.remove('object-adjust-selected');
     session.id=id;
-    buttonFor(id)?.classList.add('object-adjust-selected','selected');
+    buttonFor(id)?.classList.add('object-adjust-selected');
     const item=itemFor(id);
     dialog.querySelector('h2').textContent=item.name;
     dialog.querySelector('output').textContent=Math.round((item.size||88)/88*100)+'%';
     dialog.querySelector('input').value=item.yaw||0;
     dialog.querySelector('.object-angle').textContent=(item.yaw||0)+'°';
     for(const button of dialog.querySelectorAll('[data-orientation]'))button.setAttribute('aria-pressed',String((item.orientation||'vertical')===button.dataset.orientation));
+    if(!dialog.open)window.AuroraEditarSimples?.mostrarAjustar('objeto',id);
   }
 
-  /* Salva na hora, sem Pronto: soltou ou tocou num botão, ficou. */
+  /* Salva na hora: soltou ou tocou num botão, ficou. */
   function apply(changes){
     if(!session)return;
     const item={...itemFor(session.id),...changes};
@@ -42,13 +43,15 @@
     if(!session)return;
     buttonFor(session.id)?.classList.remove('object-adjust-selected');
     session=null;press=null;
-    if(dialog?.open)dialog.close();
+    window.AuroraEditarSimples?.esconderAjustar();
+    if(dialog?.open){fechando=true;dialog.close();}
   }
 
-  function open(id){
+  /* Só o botão Ajustar chama open(): tocar/arrastar nunca abre painel. */
+  function open(id,painel=true){
     if(!itemFor(id))return;
     window.AuroraBookAdjust?.close();
-    if(session){select(id);return;}
+    if(session){select(id);if(painel){if(!dialog.open)dialog.show();window.AuroraEditarSimples?.esconderAjustar();}return;}
     if(!dialog){
       dialog=document.createElement('dialog');dialog.id='objectAdjustDialog';dialog.setAttribute('closedby','closerequest');
       dialog.setAttribute('aria-labelledby','object-adjust-title');
@@ -70,7 +73,7 @@
         <p class="medidas-status" role="status"></p>`;
       document.body.append(dialog);
       dialog.querySelector('.medidas-fechar').onclick=close;
-      dialog.addEventListener('close',()=>{if(session)close();});
+      dialog.addEventListener('close',()=>{if(fechando){fechando=false;return;}if(session)window.AuroraEditarSimples?.mostrarAjustar('objeto',session.id);});
       dialog.querySelector('input').oninput=event=>{
         const item=itemFor(session.id),button=buttonFor(session.id);
         if(button)window.AuroraShelfScene.position(button,{...item,yaw:event.target.valueAsNumber});
@@ -106,10 +109,22 @@
     }
     session={id:null};
     select(id);
-    if(!dialog.open)dialog.show();
+    if(painel){
+      if(!dialog.open)dialog.show();
+      window.AuroraEditarSimples?.esconderAjustar();
+    }
   }
 
-  /* Tocar (sem arrastar) mostra a barra. Arrastar é com o dedo, livre,
+  /* Tocar sem arrastar só seleciona e mostra o botão Ajustar. */
+  function selectOnly(id){
+    if(!itemFor(id))return;
+    window.AuroraBookAdjust?.close();
+    if(session){select(id);return;}
+    open(id,false);
+    window.AuroraEditarSimples?.mostrarAjustar('objeto',id);
+  }
+
+  /* Tocar sem arrastar só seleciona. Arrastar é com o dedo, livre,
      no arrasto que já existe na tela da estante. */
   scene.addEventListener('pointerdown',event=>{
     if(!event.isPrimary||event.button!==0)return;
@@ -122,15 +137,15 @@
     if(!press||press.pointerId!==event.pointerId)return;
     const tapped=Math.hypot(event.clientX-press.x,event.clientY-press.y)<8;
     const id=press.id;press=null;
-    if(tapped)open(id);
+    if(tapped)selectOnly(id);
   },true);
   window.addEventListener('pointercancel',()=>{press=null;},true);
   scene.addEventListener('click',event=>{
     const button=event.target.closest('[data-object-id]');
-    if(button&&event.detail===0)open(button.dataset.objectId);
+    if(button&&event.detail===0)selectOnly(button.dataset.objectId);
   });
   document.addEventListener('keydown',event=>{
     if(session&&event.key==='Escape')close();
   },true);
-  window.AuroraObjectAdjust={active:()=>Boolean(session),open,close};
+  window.AuroraObjectAdjust={active:()=>Boolean(session),open,close,select:selectOnly};
 })();

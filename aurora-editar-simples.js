@@ -53,5 +53,33 @@
   }, true);
   window.addEventListener('pointercancel', () => { if (last) last.tapped = false; }, true);
 
-  window.AuroraEditarSimples = {pick};
+  /* Um botão só, "Ajustar", fixo embaixo: aparece quando algo está
+     selecionado e é o único caminho para abrir o painel. Tocar e
+     arrastar só move; tocar sem arrastar só seleciona. */
+  const ajustar = document.createElement('button');
+  ajustar.type = 'button';
+  ajustar.id = 'editarSimplesAjustar';
+  ajustar.textContent = 'Ajustar';
+  ajustar.hidden = true;
+  document.body.append(ajustar);
+  let alvo = null;
+  ajustar.addEventListener('click', () => {
+    if (!alvo) return;
+    ajustar.hidden = true;
+    if (alvo.tipo === 'objeto') window.AuroraObjectAdjust?.open(alvo.id);
+    else window.AuroraBookAdjust?.open(alvo.id);
+  });
+  function mostrarAjustar(tipo, id) { alvo = {tipo, id}; ajustar.hidden = false; }
+  function esconderAjustar() { alvo = null; ajustar.hidden = true; }
+  /* Tocar num lugar vazio da estante limpa a seleção e some o botão. */
+  scene.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    if (!candidates(event.clientX, event.clientY).length) {
+      esconderAjustar();
+      window.AuroraObjectAdjust?.close();
+      window.AuroraBookAdjust?.close();
+    }
+  });
+
+  window.AuroraEditarSimples = {pick, mostrarAjustar, esconderAjustar};
 })();
