@@ -45,5 +45,5 @@ test('v197: tocar de novo no mesmo lugar pega o que está atrás',()=>{
   assert.match(simples,/elementsFromPoint/);
   assert.match(simples,/AuroraEditarSimples/);
   assert.match(html,/aurora-editar-simples\.js\?v=2/);
-  assert.match(sw,/libria-v197/);
+  assert.match(sw,/libria-v198/);
 });

@@ -1,9 +1,9 @@
-const CACHE = 'libria-v197';
-const HOME = './index.html?v=197';
-const EDITOR = './nova-estante.html?v=197';
+const CACHE = 'libria-v198';
+const HOME = './index.html?v=198';
+const EDITOR = './nova-estante.html?v=198';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=197';
+const SETTINGS = './configuracoes.html?v=198';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -45,6 +45,7 @@ function localResource(url) {
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
 // v189: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
+// v198: objetos vivos novos — pêndulo de Newton, relógio, ampulheta, óculos, vela no pote e planta com flores.
 // v197: Editar estante simples — uma tela só, tocar e arrastar livre, poucos botões, salva sozinho.
 // v195: menu de adicionar enxuto e janelinha Personalizar categorias no visual do LIBRIA.
 // v194: backup exportável com compartilhamento (Google Drive) e importação que mescla sem apagar nem trocar sem confirmação.

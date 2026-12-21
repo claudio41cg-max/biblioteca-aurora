@@ -156,9 +156,10 @@
           element.classList.add('aurora-natal-arvore');
           element.append(createNatalLights(image));
         }
-        if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp') {
+        if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp' || item.src === './assets/customizador/vela-pote-vidro.png') {
           window.AuroraChamas?.mount(element, image);
         }
+        window.AuroraObjetosVivos?.mount(element, image);
       }
       layer.append(element);
     }

@@ -53,7 +53,8 @@
     flores:[
       {name:'Jiboia luxuosa',src:'./assets/customizador/folhagem-pendente.png'},
       {name:'Vaso de rosas',src:'./assets/customizador/rosas.webp'},
-      {name:'Hortênsias',src:'./assets/customizador/hortensias.webp'}
+      {name:'Hortênsias',src:'./assets/customizador/hortensias.webp'},
+      {name:'Planta com flores coloridas',src:'./assets/customizador/planta-flores-coloridas.png'}
     ],
     vasos:[
       {name:'Vaso marfim com jiboia',src:'./assets/customizador/folhagem-pendente.png'},
@@ -62,7 +63,8 @@
     ],
     velas:[
       {name:'Par de velas marfim',src:'./assets/customizador/velas-marfim.png'},
-      {name:'Velas na bandeja dourada',src:'./assets/customizador/velas-bandeja.webp'}
+      {name:'Velas na bandeja dourada',src:'./assets/customizador/velas-bandeja.webp'},
+      {name:'Vela no pote de vidro',src:'./assets/customizador/vela-pote-vidro.png'}
     ],
     decoracao:[
       {name:'Globo vintage',src:'./assets/customizador/globo-antigo.png'},
@@ -72,6 +74,10 @@
       {name:'Aquário',src:'./assets/customizador/aquario.webp'},
       {name:'Abajur de latão',src:'./assets/customizador/abajur.webp'},
       {name:'Abóbora',src:'./assets/customizador/abobora.webp'},
+      {name:'Pêndulo de Newton',src:'./assets/customizador/pendulo-newton.png'},
+      {name:'Relógio de mesa',src:'./assets/customizador/relogio-mesa.png'},
+      {name:'Ampulheta',src:'./assets/customizador/ampulheta.png'},
+      {name:'Óculos de leitura',src:'./assets/customizador/oculos-leitura.png'},
     ],
     magia:[
       {name:'Coruja mensageira',src:'./assets/customizador/coruja-mensageira.png'},

@@ -10,6 +10,10 @@
     'velas-bandeja.webp': {
       width:323, height:341,
       flames:[[90,0,39,64]]
+    },
+    'vela-pote-vidro.png': {
+      width:773, height:1048,
+      flames:[[334,0,106,252]]
     }
   };
   let sequence = 0;
@@ -23,7 +27,7 @@
   function mount(element, image) {
     const src = image.getAttribute('src') || '';
     if (src.startsWith('data:') || src.startsWith('blob:')) return;
-    const match = /(?:^|\/)assets\/customizador\/(velas-marfim\.png|velas-bandeja\.webp)(?:[?#].*)?$/.exec(src);
+    const match = /(?:^|\/)assets\/customizador\/(velas-marfim\.png|velas-bandeja\.webp|vela-pote-vidro\.png)(?:[?#].*)?$/.exec(src);
     if (!match || element.classList.contains('aurora-velas')) return;
     const {width, height, flames} = recipes[match[1]];
     const id = 'aurora-chama-' + (++sequence);
