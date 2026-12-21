@@ -1,0 +1,37 @@
+/* Pêndulo de Newton, relógio e ampulheta funcionando sobre a foto PNG. */
+.shelf-object > .objeto-vivo,
+.shelf-object .objeto-vivo-wrap > .objeto-vivo {
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  overflow:visible;pointer-events:none;
+}
+.shelf-object .objeto-vivo-wrap {
+  position:absolute;inset:0;display:block;pointer-events:none;
+  transition:transform 1.15s ease-in-out;transform-origin:50% 50%;
+}
+.shelf-object .objeto-vivo-wrap > img {width:100%;height:100%}
+.relogio-numero {
+  font-family:Georgia,'Times New Roman',serif;font-size:92px;font-weight:600;fill:#2b2118;
+}
+.ampulheta-fio {
+  stroke:#d9a441;stroke-width:6;stroke-linecap:round;
+  stroke-dasharray:8 12;animation:ampulheta-areia-caindo .45s linear infinite;
+}
+@keyframes ampulheta-areia-caindo { to {stroke-dashoffset:-20} }
+@media (prefers-reduced-motion:no-preference) {
+  .shelf-object.objeto-vivo-pendulo > img {opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .shelf-object.objeto-vivo-pendulo > .objeto-vivo {display:none}
+  .ampulheta-fio {animation:none}
+}
+/* A bolinha sobe, desce e bate; a do outro lado responde, alternando. */
+@keyframes pendulo-batida-esquerda {
+  0% {transform:rotate(-27deg)}
+  25%,75% {transform:rotate(0deg)}
+  100% {transform:rotate(-27deg)}
+}
+@keyframes pendulo-batida-direita {
+  0%,25% {transform:rotate(0deg)}
+  50% {transform:rotate(27deg)}
+  75%,100% {transform:rotate(0deg)}
+}

@@ -143,6 +143,8 @@
         element.style.setProperty('--overhang', (overhang[item.src.split('/').pop()] || 0) + '%');
       }
       position(element,item);
+      /* Objetos novos salvos com .png passam a apontar para o .svg. */
+      item = {...item, src: String(item.src).replace(/\/(pendulo-newton|relogio-mesa|ampulheta|oculos-leitura|vela-pote-vidro|planta-flores-coloridas)\.png$/, '/$1.svg')};
       const image = document.createElement('img');
       image.src = item.src;
       image.alt = editable ? '' : item.name || '';
@@ -156,9 +158,10 @@
           element.classList.add('aurora-natal-arvore');
           element.append(createNatalLights(image));
         }
-        if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp') {
+        if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp' || (item.src === './assets/customizador/vela-pote-vidro.png' || item.src === './assets/customizador/vela-pote-vidro.svg')) {
           window.AuroraChamas?.mount(element, image);
         }
+        window.AuroraObjetosVivos?.mount(element, image, editable);
       }
       layer.append(element);
     }
