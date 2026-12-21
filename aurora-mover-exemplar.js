@@ -87,7 +87,9 @@
 
     area.addEventListener('pointerdown',event => {
       if (drag || !event.isPrimary || event.button !== 0) return;
-      const hit = event.target.closest(selector);
+      /* Tocar de novo no mesmo lugar pega o livro escondido atrás. */
+      const picked = window.AuroraEditarSimples?.pick(event, event.target.closest(selector));
+      const hit = picked?.dataset.personalBookKey ? picked : null;
       if (!hit) return;
       const box = hit.getBoundingClientRect();
       const book = selected(hit);

@@ -105,7 +105,9 @@
     const size = clamp(Number(item.size) || 88, 44, 160);
     element.style.setProperty('--object-size', size + 'px');
     element.style.setProperty('--object-left', clamp(Number(item.x) || 0, 0, 100) + '%');
-    element.style.setProperty('--object-bottom', (onBoard(item) ? 0 : clamp(Number(item.bottom) || 0, 0, 100)) + '%');
+    /* Altura livre: o objeto fica onde a pessoa soltou, inclusive
+       acima da prateleira. Sem altura salva, apoia na tábua (0). */
+    element.style.setProperty('--object-bottom', clamp(Number(item.bottom) || 0, 0, 100) + '%');
     element.style.setProperty('--object-rotation', ((Number(item.rotation) || 0)+(item.orientation==='horizontal'?90:0)) + 'deg');
     element.style.setProperty('--object-yaw',(Number(item.yaw)||0)+'deg');
     element.style.zIndex=String(Number.isFinite(item.layer)?item.layer:4);
@@ -116,7 +118,7 @@
       const box=element.getBoundingClientRect(),area=element.parentElement.getBoundingClientRect();
       const dx=box.left<area.left?area.left-box.left:box.right>area.right?area.right-box.right:0;
       element.style.setProperty('--object-fit-x',dx+'px');
-      if(onBoard(item))element.style.setProperty('--object-fit-y',(area.bottom-box.bottom)+'px');
+      if(onBoard(item)&&!(Number(item.bottom)>0))element.style.setProperty('--object-fit-y',(area.bottom-box.bottom)+'px');
     });
   }
 

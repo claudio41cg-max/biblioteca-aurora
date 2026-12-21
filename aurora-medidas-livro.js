@@ -11,7 +11,7 @@
   };
   const yawFaces = {0:'Lombada',90:'Capa',180:'Corte das páginas',270:'Contracapa',360:'Lombada'};
   const api = () => window.AuroraEstanteExemplares;
-  let sheet, session, press;
+  let sheet, session;
 
   function setTab(name, focus = false) {
     for (const tab of sheet.querySelectorAll('[role=tab]')) {
@@ -31,7 +31,7 @@
     const remove = sheet.querySelector('[data-action=remove]');
     remove.textContent = pending ? 'Desfazer exclusão' : 'Excluir da estante';
     remove.setAttribute('aria-pressed',String(pending));
-    sheet.querySelector('.medidas-remocao-aviso').textContent = pending ? 'Será excluído da estante ao tocar em Pronto. O arquivo continuará no acervo.' : 'Excluir da estante mantém o livro no acervo.';
+    sheet.querySelector('.medidas-remocao-aviso').textContent = pending ? 'Excluindo da estante… O arquivo continuará no acervo.' : 'Excluir da estante mantém o livro no acervo.';
     const pose = session.pose;
     const yaw = pose.yaw ?? (pose.face === 'cover' ? 90 : 0);
     const slider = sheet.querySelector('#medidas-giro');
@@ -54,6 +54,30 @@
     sheet.querySelector('.medidas-angulo').textContent = pose.angle ? ((pose.angle + 360) % 360)+'°' : '';
   }
 
+  let saveTimer;
+  /* Salva sozinho a cada mexida, sem Pronto e sem fechar a edição:
+     a pessoa continua mexendo em livros e objetos na mesma tela. */
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      if (!session || session.saving) return;
+      session.saving = true;
+      try {
+        await api().saveAppearanceSession({keepSession:true});
+        session.saved = true;
+        const button = [...scene.querySelectorAll(selector)]
+          .find(node => node.dataset.personalBookKey === session.key);
+        if (button) { session.button = button; markSelected(button,true); }
+        sheet.querySelector('.medidas-status').textContent = '';
+      } catch (error) {
+        sheet.querySelector('.medidas-status').textContent =
+          'Não foi possível salvar agora. Mexa de novo para tentar outra vez.';
+      } finally {
+        if (session) session.saving = false;
+      }
+    }, 500);
+  }
+
   function preview(next, kind = 'size', reveal = true) {
     if (!session || session.saving || !next) return;
     const pose = kind === 'pose';
@@ -70,6 +94,7 @@
     sheet.querySelector('.medidas-status').textContent = '';
     showChoice();
     if (reveal) revealBook();
+    scheduleSave();
     return true;
   }
 
@@ -165,10 +190,13 @@
     }
     const {scale,angle} = session.pose;
     switch (action) {
-      case 'remove':
-        api().previewRemoval(session.key,!api().removalPending(session.key));
+      case 'remove': {
+        const removing = !api().removalPending(session.key);
+        api().previewRemoval(session.key,removing);
         showChoice();
+        if (removing) { scheduleSave(); setTimeout(() => { if (session) sheet.close(); }, 700); }
         return;
+      }
       case 'smaller':
       case 'larger':
         return preview({...session.pose,scale:Math.round(scale * 10 + (action === 'larger' ? 1 : -1))/10},'pose');
@@ -196,10 +224,10 @@
       '<option value="'+index+'">Prateleira '+(index+1)+'</option>').join('');
     dialog.innerHTML = `
       <header class="medidas-cabecalho">
-        <div><p id="medidas-caption">Ajustar livro</p><h2 id="medidas-title" aria-live="polite"></h2></div>
-        <button class="medidas-fechar" type="button" aria-label="Fechar sem salvar">×</button>
+        <div><p id="medidas-caption">Livro</p><h2 id="medidas-title" aria-live="polite"></h2></div>
+        <button class="medidas-fechar" type="button" aria-label="Fechar">×</button>
       </header>
-      <p class="medidas-instrucao">Toque em um livro para selecionar. Arraste para reposicionar ou escolha a prateleira de destino.</p>
+      <p class="medidas-instrucao">Arraste o livro com o dedo para onde quiser. Tocando de novo no mesmo lugar, você pega o que está atrás. Tudo salva sozinho.</p>
       <p class="medidas-origem-arte" aria-live="polite"></p>
       <div class="medidas-conteudo">
       <div class="medidas-abas" role="tablist" aria-label="Medida do livro">
@@ -265,7 +293,7 @@
       </div>
       </div>
       <p class="medidas-status" role="status"></p>
-      <footer><button class="medidas-redefinir" type="button">Redefinir</button><button class="medidas-pronto" type="button">Pronto</button></footer>
+      <footer><button class="medidas-redefinir" type="button">Redefinir</button><button class="medidas-pronto" type="button">Fechar</button></footer>
 `;
 
     for (const [axis, options] of Object.entries(choices)) {
@@ -307,6 +335,7 @@
         return;
       }
       session.section = target;
+      scheduleSave();
       sheet.querySelector('.medidas-status').textContent = 'Livro movido para a prateleira '+(target+1)+'.';
       showChoice();
       revealBook();
@@ -338,43 +367,17 @@
       preview({height:'original',width:'original'});
       preview(api().defaultPose(),'pose');
     });
-    dialog.querySelector('.medidas-pronto').addEventListener('click', async () => {
-      if (!session || session.saving) return;
-      session.saving = true;
-      const controls = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)')];
-      for (const control of controls) control.disabled = true;
-      try {
-        await api().saveAppearanceSession();
-        session.saved = true;
-        dialog.close();
-      } catch (error) {
-        let message = 'Não foi possível salvar. Tente novamente.';
-        if (error?.code === 'STACK_INVALID') message = error.message;
-        if (error?.code === 'APPEARANCE_CONFLICT' || error?.code === 'BOOK_REMOVED') {
-          message = error.message+' Feche pelo × e reabra o painel para carregar a estante atual.';
-        }
-        dialog.querySelector('.medidas-status').textContent = message;
-      } finally {
-        session.saving = false;
-        for (const control of controls) control.disabled = false;
-        showChoice();
-      }
-    });
+    dialog.querySelector('.medidas-pronto').addEventListener('click', () => dialog.close());
     dialog.addEventListener('cancel',event => { if (session?.saving) event.preventDefault(); });
-    dialog.addEventListener('close', () => {
+    dialog.addEventListener('close', async () => {
       if (!session) return;
-      window.AuroraMoverExemplar.desativar();
-      if (!session.saved) api().cancelAppearanceSession();
-      markSelected(session.button,false);
-      for (const element of session.inert) element.inert = false;
-      document.documentElement.classList.remove('medidas-sessao');
-      canvas.classList.remove('medidas-estante-aberta');
-      canvas.style.removeProperty('--medidas-altura-parede');
-      canvas.scrollTop = session.scroll;
-      window.scrollTo({left:session.pageX,top:session.pageY,behavior:'instant'});
-      const focus = session.origin.isConnected ? session.origin : session.button;
-      focus.focus({preventScroll:true});
+      const closing = session;
       session = null;
+      clearTimeout(saveTimer);
+      window.AuroraMoverExemplar.desativar();
+      /* Fecha salvando o que foi mexido: nada se perde e nada trava. */
+      try { await api().saveAppearanceSession(); } catch { api().cancelAppearanceSession(); }
+      markSelected(closing.button,false);
       for (const prop of ['--medidas-capa','--medidas-lombada','--medidas-posicao','--medidas-textura']) dialog.style.removeProperty(prop);
     });
     document.body.append(dialog);
@@ -422,28 +425,23 @@
   }
 
   function open(button, hold) {
-    if (session || !button?.isConnected || !api()?.beginAppearanceSession()) return;
+    if (!button?.isConnected) return;
+    if (session) { selectBook(button); return; }
+    if (!api()?.beginAppearanceSession()) return;
+    window.AuroraObjectAdjust?.close();
+    window.AuroraObjectEditor?.clearSelection();
     if (!sheet) sheet = makeSheet();
-    session = {
-      origin:button, scroll:canvas.scrollTop, pageX:window.scrollX, pageY:window.scrollY,
-      inert:[], waitingForRelease:Boolean(hold)
-    };
+    session = {origin:button, waitingForRelease:false};
     if (!selectBook(button)) {
       api().cancelAppearanceSession();
       session = null;
       return;
     }
-    for (const element of document.querySelectorAll('.studio-top,.studio-actions,.editor-dock,#canvas .shelf-object-layer,#canvas .object-size-controls')) {
-      if (!element.inert) { element.inert = true; session.inert.push(element); }
-    }
-    document.documentElement.classList.add('medidas-sessao');
-    canvas.classList.add('medidas-estante-aberta');
+    /* Sem travar nada: ferramentas, objetos e outros livros continuam
+       respondendo com a barra aberta. */
     sheet.querySelector('.medidas-conteudo').scrollTop = 0;
     setTab('height');
-    // A estante e o painel são duas regiões interativas da mesma sessão.
     sheet.show();
-    fitCanvas();
-    button.focus({preventScroll:true});
     window.AuroraMoverExemplar.ativar({
       area:canvas, hold, getBook:() => session.button, selectBook,
       getDraft:() => session.pose, preview:next => preview(next,'pose',false)
@@ -468,29 +466,19 @@
     event.stopImmediatePropagation();
   },true);
 
-  function stopPress() {
-    if (press) clearTimeout(press.timer);
-    press = null;
-  }
+  /* Tocar já mostra as opções e o mesmo dedo arrasta: ninguém precisa
+     saber que era para ficar pressionando. */
   scene.addEventListener('pointerdown', event => {
-    stopPress();
-    const button = event.target.closest(selector);
-    if (session || !button || !event.isPrimary || event.button !== 0) return;
-    press = {id:event.pointerId, x:event.clientX, y:event.clientY,
-      timer:setTimeout(() => { stopPress(); open(button, {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY}); }, 500)};
+    if (session || !event.isPrimary || event.button !== 0) return;
+    const picked = window.AuroraEditarSimples?.pick(event, event.target.closest(selector));
+    const button = picked?.dataset.personalBookKey ? picked : null;
+    if (button) open(button, {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY});
   });
-  window.addEventListener('pointermove', event => {
-    if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) stopPress();
-  }, {passive:true});
-  for (const name of ['pointerup','pointercancel']) window.addEventListener(name, stopPress, true);
-  window.addEventListener('blur', stopPress);
-  window.addEventListener('scroll', stopPress, {capture:true,passive:true});
-  window.addEventListener('resize', fitCanvas);
   scene.addEventListener('contextmenu', event => { if (event.target.closest(selector)) event.preventDefault(); });
   window.AuroraBookAdjust={open(key){
     const book=[...scene.querySelectorAll(selector)].find(button=>button.dataset.personalBookKey===key);
     if(book)open(book);
-  }};
+  },close(){ if(session && sheet?.open) sheet.close(); },active:()=>Boolean(session)};
   scene.addEventListener('click', event => {
     if (!session && event.detail === 0) open(event.target.closest(selector));
   });

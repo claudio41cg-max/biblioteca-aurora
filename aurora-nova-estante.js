@@ -34,15 +34,8 @@
   let toastTimer;
   const $=id=>document.getElementById(id);
   const canvas=$('canvas'),scene=$('shelfScene'),tray=$('toolTray'),nav=$('toolNav');
-  const sizeControls=document.createElement('div');
-  sizeControls.className='object-size-controls';
-  sizeControls.setAttribute('role','group');
-  const sizeActions=[['smaller','Diminuir','−'],['larger','Aumentar','+']];
-  for(const [action,,symbol] of sizeActions){
-    const button=document.createElement('button');
-    button.type='button';button.dataset.resize=action;button.textContent=symbol;
-    sizeControls.append(button);
-  }
+  /* Sem botões redondos colados no objeto: eles atrapalhavam pegar
+     peça grande perto de outras. Tamanho fica na barra de baixo. */
   const tools=[
     {id:'tema',label:'Estantes',icon:'▤'},
     {id:'fundo',label:'Fundo',icon:'▧'},
@@ -185,35 +178,10 @@
     const size=Number(item.size)||88;
     return Math.max(44,Math.min(160,size+(action==='larger'?12:-12)));
   }
-  function updateSizeControls(){
-    const object=scene.querySelector('.shelf-object.selected');
-    const item=state.objects.find(entry=>entry.id===selectedObjectId);
-    if(!object||!item){sizeControls.remove();return;}
-    if(object.nextElementSibling!==sizeControls)object.after(sizeControls);
-    sizeControls.setAttribute('aria-label','Tamanho de '+item.name);
-    const layer=object.parentElement.getBoundingClientRect(),box=object.getBoundingClientRect();
-    const localLeft=box.left-layer.left,localRight=box.right-layer.left;
-    const diameter=sizeControls.firstElementChild.offsetWidth;
-    const gap=3,limit=Math.max(0,layer.width-diameter);
-    const left=Math.max(0,Math.min(limit,localLeft-gap-diameter));
-    const right=Math.max(0,Math.min(limit,localRight+gap));
-    // Quando a peça encosta numa lateral, libere o centro para continuar arrastando.
-    const overlap=left+diameter>localLeft+gap||right<localRight-gap;
-    const top=box.top-layer.top,bottom=box.bottom-layer.top;
-    const y=overlap?(top>=diameter+gap?top-diameter-gap:bottom+gap):(top+bottom-diameter)/2;
-    sizeControls.style.setProperty('--resize-top',Math.max(0,Math.min(layer.height-diameter,y))+'px');
-    for(const [index,[action,label]] of sizeActions.entries()){
-      const button=sizeControls.children[index];
-      button.style.left=(index===0?left:right)+'px';
-      button.setAttribute('aria-label',label+' '+item.name);
-      button.disabled=nextSize(item,action)===(Number(item.size)||88);
-    }
-  }
   function selectObject(button){
     scene.querySelector('.shelf-object.selected')?.classList.remove('selected');
     selectedObjectId=button?.dataset.objectId||null;
     button?.classList.add('selected');
-    updateSizeControls();
   }
   function resizeObject(item,action){
     const size=nextSize(item,action);
@@ -223,16 +191,9 @@
     const object=scene.querySelector('.shelf-object.selected');
     if(object)window.AuroraShelfScene.position(object,item);
     window.AuroraEstanteExemplares.layout();
-    updateSizeControls();
     save();
   }
-  sizeControls.addEventListener('click',event=>{
-    const action=event.target.closest('[data-resize]')?.dataset.resize;
-    const item=state.objects.find(entry=>entry.id===selectedObjectId);
-    if(item&&action)resizeObject(item,action);
-  });
   new ResizeObserver(()=>{
-    updateSizeControls();
     window.AuroraEstanteExemplares.layout();
   }).observe(scene);
   function syncLedColorPicker(){
@@ -273,7 +234,6 @@
       }else scene.append(window.AuroraShelfScene.section(state.objects,i,options));
     }
     window.AuroraEstanteExemplares.render(state,scene,{editor:true});
-    updateSizeControls();
     $('emptyHint').hidden=state.sections===0||!state.showHelp;
     return save();
   }
@@ -630,7 +590,7 @@
       }
       const row=event.target.closest('[data-object-row]');
       if(event.target.closest('[data-remove-object]')){remember();state.objects=state.objects.filter(item=>item.id!==event.target.closest('[data-remove-object]').dataset.removeObject);selectedObjectId=null;paint();showLayers();return}
-      if(row){selectedObjectId=row.dataset.objectRow;paint();showLayers();return}
+      if(row){selectedObjectId=row.dataset.objectRow;paint();$('layersDialog').close();window.AuroraObjectAdjust?.open(row.dataset.objectRow);return}
       const action=event.target.closest('[data-object-action]')?.dataset.objectAction;
       const item=state.objects.find(entry=>entry.id===selectedObjectId);if(!action||!item)return;
       if(action==='smaller'||action==='larger'){resizeObject(item,action);showLayers();return}
@@ -785,7 +745,7 @@
   $('undoButton').addEventListener('click',()=>{if(!history.length){notify('Nada para desfazer ainda');return}state=JSON.parse(history.pop());paint();renderTray();notify('Última mudança desfeita')});
   scene.addEventListener('click',event=>{
     const object=event.target.closest('[data-object-id]');
-    if(object && !window.AuroraObjectAdjust?.active())selectObject(object);
+    if(object)selectObject(object);
   });
   scene.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!selectedObjectId)return;
@@ -793,25 +753,25 @@
     selectObject(null);
   });
   scene.addEventListener('pointerdown',event=>{
-    if(window.AuroraObjectAdjust?.active())return;
-    if(!event.isPrimary||event.button!==0||sizeControls.contains(event.target))return;
-    const button=event.target.closest('[data-object-id]');
-    selectObject(button);
+    if(!event.isPrimary||event.button!==0)return;
+    /* Tocar de novo no mesmo lugar pega o objeto escondido atrás. */
+    const picked=window.AuroraEditarSimples?.pick(event,event.target.closest('[data-object-id]'));
+    const button=picked?.dataset.objectId?picked:null;
     if(!button)return;
+    selectObject(button);
     const item=state.objects.find(entry=>entry.id===button.dataset.objectId),layer=button.closest('.shelf-object-layer');if(!item||!layer)return;
     event.preventDefault();
     scene.setPointerCapture(event.pointerId);
     const position={...item};
     const start=layer.getBoundingClientRect();
     const grabX=event.clientX-start.left-button.offsetLeft;
-    const grabFromBase=start.bottom-event.clientY-(window.AuroraShelfScene.onBoard(item)?0:button.offsetParent.clientHeight-button.offsetTop-button.offsetHeight);
+    const grabFromBase=start.bottom-event.clientY-(button.offsetParent.clientHeight-button.offsetTop-button.offsetHeight);
     let moving=false;
     const move=moveEvent=>{
-      if(window.AuroraObjectAdjust?.active())return;
       if(moveEvent.pointerId!==event.pointerId)return;
       if(!moving){
         if(Math.hypot(moveEvent.clientX-event.clientX,moveEvent.clientY-event.clientY)<4)return;
-        moving=true;sizeControls.hidden=true;
+        moving=true;
       }
       const section=document.elementFromPoint(moveEvent.clientX,moveEvent.clientY)?.closest('.shelf-section');
       const nextLayer=section&&scene.contains(section)?section.querySelector('.shelf-object-layer'):button.parentElement;
@@ -820,8 +780,8 @@
       if(!rect.width||!rect.height)return;
       position.section=Number(nextLayer.dataset.section);
       position.x=Math.max(0,Math.min(rect.width-button.offsetWidth,moveEvent.clientX-rect.left-grabX))/rect.width*100;
-      position.bottom=window.AuroraShelfScene.onBoard(item)?0:
-        Math.max(0,Math.min(rect.height-button.offsetHeight,rect.bottom-moveEvent.clientY-grabFromBase))/rect.height*100;
+      /* Livre: cima, baixo, lados e outra prateleira. */
+      position.bottom=Math.max(0,Math.min(rect.height-button.offsetHeight,rect.bottom-moveEvent.clientY-grabFromBase))/rect.height*100;
       window.AuroraShelfScene.position(button,position);
       window.AuroraEstanteExemplares.layout();
     };
@@ -830,8 +790,7 @@
       scene.removeEventListener('pointermove',move);
       scene.removeEventListener('pointerup',up);
       scene.removeEventListener('pointercancel',up);
-      sizeControls.hidden=false;
-      if(window.AuroraObjectAdjust?.active()||!moving)return;
+      if(!moving)return;
       if(endEvent.type==='pointerup'&&(position.section!==item.section||position.x!==item.x||position.bottom!==item.bottom)){
         remember();
         Object.assign(item,{section:position.section,x:position.x,bottom:position.bottom});
