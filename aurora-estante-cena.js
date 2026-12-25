@@ -126,8 +126,11 @@
     const layer = document.createElement('div');
     layer.className = 'shelf-object-layer';
     layer.dataset.section = String(sectionIndex);
-    for (const item of items || []) {
-      if (!item || Number(item.section) !== sectionIndex || !item.src) continue;
+    for (const savedItem of items || []) {
+      if (!savedItem || Number(savedItem.section) !== sectionIndex || !savedItem.src) continue;
+      /* v199: nunca reatribuir a constante do laço — isso lançava
+         TypeError e a estante inteira ficava só com a parede. */
+      const item = {...savedItem, src: String(savedItem.src).replace(/\/(pendulo-newton|relogio-mesa|ampulheta|oculos-leitura|vela-pote-vidro|planta-flores-coloridas)\.png$/, '/$1.svg')};
       const element = document.createElement(editable ? 'button' : 'span');
       element.className = 'shelf-object';
       if (editable) {
@@ -143,25 +146,30 @@
         element.style.setProperty('--overhang', (overhang[item.src.split('/').pop()] || 0) + '%');
       }
       position(element,item);
-      /* Objetos novos salvos com .png passam a apontar para o .svg. */
-      item = {...item, src: String(item.src).replace(/\/(pendulo-newton|relogio-mesa|ampulheta|oculos-leitura|vela-pote-vidro|planta-flores-coloridas)\.png$/, '/$1.svg')};
       const image = document.createElement('img');
       image.src = item.src;
       image.alt = editable ? '' : item.name || '';
       image.draggable = false;
-      if (item.src === './assets/customizador/aquario.webp' && window.AuroraAquario) {
-        element.append(window.AuroraAquario.create(image));
-      } else {
-        element.append(image);
-        const sourcePath=String(item.src).split(/[?#]/,1)[0];
-        if(sourcePath.endsWith('/assets/customizador/natal-arvore.png')){
-          element.classList.add('aurora-natal-arvore');
-          element.append(createNatalLights(image));
+      try {
+        if (item.src === './assets/customizador/aquario.webp' && window.AuroraAquario) {
+          element.append(window.AuroraAquario.create(image));
+        } else {
+          element.append(image);
+          const sourcePath=String(item.src).split(/[?#]/,1)[0];
+          if(sourcePath.endsWith('/assets/customizador/natal-arvore.png')){
+            element.classList.add('aurora-natal-arvore');
+            element.append(createNatalLights(image));
+          }
+          if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp' || (item.src === './assets/customizador/vela-pote-vidro.png' || item.src === './assets/customizador/vela-pote-vidro.svg')) {
+            window.AuroraChamas?.mount(element, image);
+          }
+          window.AuroraObjetosVivos?.mount(element, image, editable);
         }
-        if (item.src === './assets/customizador/velas-marfim.png' || item.src === './assets/customizador/velas-bandeja.webp' || (item.src === './assets/customizador/vela-pote-vidro.png' || item.src === './assets/customizador/vela-pote-vidro.svg')) {
-          window.AuroraChamas?.mount(element, image);
-        }
-        window.AuroraObjetosVivos?.mount(element, image, editable);
+      } catch (error) {
+        /* Um objeto com problema continua visível como imagem simples;
+           ele nunca pode derrubar as prateleiras e os livros. */
+        console.warn('Objeto da estante sem animação:', item.name || item.src, error);
+        if (!image.isConnected) element.append(image);
       }
       layer.append(element);
     }

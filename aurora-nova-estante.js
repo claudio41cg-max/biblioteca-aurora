@@ -239,7 +239,8 @@
         section.querySelector('.shelf-object-layer').replaceWith(window.AuroraShelfScene.objects(state.objects,i,options));
       }else scene.append(window.AuroraShelfScene.section(state.objects,i,options));
     }
-    window.AuroraEstanteExemplares.render(state,scene,{editor:true});
+    try{window.AuroraEstanteExemplares.render(state,scene,{editor:true});}
+    catch(error){console.warn('Livros do editor indisponíveis:',error);}
     $('emptyHint').hidden=state.sections===0||!state.showHelp;
     return save();
   }
@@ -808,7 +809,8 @@
     scene.addEventListener('pointercancel',up);
   });
   $('shelfNameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('saveShelfName').click()}});
-    paint();renderNav();renderTray();
+    try{paint();}catch(error){console.warn('Editor de estante:',error);}
+    renderNav();renderTray();
   if(!state.name?.trim()||!state.genre)requestAnimationFrame(()=>{$('shelfNameInput').value=state.name;refreshShelfGenres(state.genre);$('nameDialog').showModal();});
   window.AuroraObjectEditor={
     items:()=>state.objects,

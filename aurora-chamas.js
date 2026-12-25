@@ -29,7 +29,9 @@
     if (src.startsWith('data:') || src.startsWith('blob:')) return;
     const match = /(?:^|\/)assets\/customizador\/(velas-marfim\.png|velas-bandeja\.webp|vela-pote-vidro\.(?:png|svg))(?:[?#].*)?$/.exec(src);
     if (!match || element.classList.contains('aurora-velas')) return;
-    const {width, height, flames} = recipes[match[1]];
+    const recipe = recipes[match[1]] || recipes[match[1].replace(/\.svg$/, '.png')];
+    if (!recipe) return;
+    const {width, height, flames} = recipe;
     const id = 'aurora-chama-' + (++sequence);
     const layer = svg('svg', {
       class:'aurora-chamas', viewBox:`0 0 ${width} ${height}`,

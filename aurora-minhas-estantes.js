@@ -89,11 +89,28 @@
       canvas.style.setProperty('--environment-brightness', light);
       window.AuroraShelfScene.setLighting(canvas,shelf.ledIntensity,shelf.ledColor);
       canvas.querySelector('.canvas-light').style.opacity = Math.min(1, light);
-      const sections = Math.max(0, Math.min(8, Number(shelf.sections) || 0));
+      const objects = Array.isArray(shelf.objects) ? shelf.objects : [];
+      let sections = Math.max(0, Math.min(8, Math.trunc(Number(shelf.sections) || 0)));
+      /* Estante salva sem o número de prateleiras, mas com objetos,
+         mostra as prateleiras dos objetos em vez de só a parede. */
+      if (!sections && objects.length)
+        sections = Math.max(1, Math.min(8, Math.max(...objects.map(item => (Number(item?.section) || 0) + 1))));
       addBook.hidden = !sections || !shelf.genre;
       addBook.textContent = 'Adicionar livros';
-      const objects = Array.isArray(shelf.objects) ? shelf.objects : [];
-      for (let i = 0; i < sections; i++) scene.append(window.AuroraShelfScene.section(objects, i, {shelfModel:shelf.shelfModel || 'classic'}));
+      for (let i = 0; i < sections; i++) {
+        try { scene.append(window.AuroraShelfScene.section(objects, i, {shelfModel:shelf.shelfModel || 'classic'})); }
+        catch (error) {
+          console.warn('Prateleira sem objetos:', error);
+          const fallback = document.createElement('div');
+          fallback.className = 'shelf-section';
+          fallback.setAttribute('aria-label', 'Prateleira ' + (i + 1));
+          const board = document.createElement('div');
+          board.className = 'shelf-board';
+          board.setAttribute('aria-hidden', 'true');
+          fallback.append(board);
+          scene.append(fallback);
+        }
+      }
       addBook.disabled = !sections || !shelf.genre;
       if (!sections) {
         const link = document.createElement('a');
@@ -102,7 +119,8 @@
         link.textContent = 'Adicionar a primeira prateleira';
         scene.append(link);
       }
-      window.AuroraEstanteExemplares.render(shelf, scene);
+      try { window.AuroraEstanteExemplares.render(shelf, scene); }
+      catch (error) { console.warn('Livros da estante indisponíveis:', error); }
       if (chooseBook && sections) window.AuroraEstanteExemplares.openPicker();
     }
     window.AuroraLombadas?.processAll();
