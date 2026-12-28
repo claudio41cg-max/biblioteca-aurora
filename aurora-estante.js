@@ -402,6 +402,7 @@
     const text=(leftText+' '+rightText).trim();
     if(!text){txtSpeech=false;return;}
     txtSpeech=true;
+    txtFloat?.show();
     clearTxtHighlight();
     /* destaque nas letras das duas folhas */
     const leftWords=leftText.trim()?leftText.trim().split(/\s+/).length:0;
@@ -449,6 +450,7 @@
   paintTxtAuto();
   $('stop').after(txtAutoButton);
   window.LibriaVoz?.mountControls(txtAutoButton);
+  const txtFloat=window.LibriaVoz?.mountFloating($('openbook'),{onPlay:startTxtNarration,onStop:say});
   $('stop').addEventListener('click',say);
   $('openbook').addEventListener('touchstart',event=>startX=event.touches[0].clientX,{passive:true});
   $('openbook').addEventListener('touchend',event=>{

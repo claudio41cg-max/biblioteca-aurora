@@ -34,7 +34,7 @@ test('v199: exibição e editor nunca ficam só com a parede', () => {
 });
 
 test('v199: cache e scripts novos na biblioteca e no editor', () => {
-  assert.match(sw, /libria-v203/);
+  assert.match(sw, /libria-v204/);
   assert.match(index, /aurora-estante-cena\.js\?v=14/);
   assert.match(index, /aurora-minhas-estantes\.js\?v=12/);
   assert.match(nova, /aurora-estante-cena\.js\?v=14/);

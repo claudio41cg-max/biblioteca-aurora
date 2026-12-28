@@ -11,12 +11,12 @@ test('v202: sem bolinha — faixa da linha inteira + palavra sublinhada', () => 
   assert.match(voz, /libria-voz-linha/);
   assert.match(voz, /offsetTop/);
   assert.match(voz, /box-shadow:inset 0 -3px 0/);
-  assert.doesNotMatch(voz, /border-radius:50%/);
+  assert.doesNotMatch(voz, /libria-voz-overlay\{[^}]*border-radius:50%/); /* bolinha não; botão flutuante redondo pode (v204) */
   assert.match(epub, /vozLines/);
   assert.match(epub, /line\.w\*scaleX/);
   assert.match(epub, /libria-voz-palavra/);
   assert.match(pdf, /lineItems/);
-  assert.match(sw, /libria-v203/);
+  assert.match(sw, /libria-v204/);
 });
 
 test('v202: marcação é só visual, texto falado intacto', () => {

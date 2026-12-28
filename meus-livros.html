@@ -188,7 +188,7 @@
   <script src="./vendor/pdf.min.js?v=3.11.174"></script>
   <script src="./libria-pdf-worker.js?v=7"></script>
   <script src="./vendor/page-flip.browser.js?v=1"></script>
-  <script src="./aurora-voz-bonita.js?v=4"></script>
+  <script src="./aurora-voz-bonita.js?v=5"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
   <script src="./aurora-artes.js?v=2"></script>
@@ -1318,7 +1318,7 @@
           stopPdfSpeech();
           $('status').textContent='Este PDF não contém texto selecionável nesta página.';return;
         }
-        pdfSpeech=true;$('readerSpeak').textContent='■ Parar a voz';
+        pdfSpeech=true;$('readerSpeak').textContent='■ Parar a voz';pdfFloat?.show();
         clearPdfHighlight();
         /* texto adaptado: destaque palavra a palavra nas letras;
            página original: faixa sobre o trecho narrado */
@@ -1378,6 +1378,7 @@
     paintPdfAuto();
     $('readerSpeak').after(pdfAutoButton);
     window.LibriaVoz?.mountControls(pdfAutoButton);
+    const pdfFloat=window.LibriaVoz?.mountFloating($('reader'),{onPlay:()=>{if(active?.pdf)void startPdfNarration();},onStop:stopPdfSpeech});
     $('readerZoom').addEventListener('input',event=>{
       if(active?.flip)applyReaderZoom(active,Number(event.target.value)/100);
     });

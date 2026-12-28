@@ -432,7 +432,7 @@
   function startNarration(){
     if(!epub||!pages.length)return;
     const text=pageText(page);
-    speech=true;$('readAloud').textContent='■ Parar voz';
+    speech=true;$('readAloud').textContent='■ Parar voz';vozFloat?.show();
     vozBoxes=computeWordBoxes(text);
     clearOverlay();
     /* já guarda a próxima folha no aparelho enquanto ouve esta */
@@ -478,6 +478,7 @@
   paintAuto();
   $('readAloud').after(autoButton);
   window.LibriaVoz?.mountControls(autoButton);
+  const vozFloat=window.LibriaVoz?.mountFloating(stage,{onPlay:()=>{panelOpen(false);startNarration();},onStop:stopSpeech});
   document.addEventListener('keydown',event=>{
     if(!epub||!panel.hidden)return;
     if(event.key==='ArrowRight'){event.preventDefault();goPage(1);}

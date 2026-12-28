@@ -1,4 +1,4 @@
-/* LIBRIA v203 — voz bonita gratuita (Antonio pt-BR / Aria en-US) com emoção.
+/* LIBRIA v204 — voz bonita gratuita (Antonio pt-BR / Aria en-US) com emoção.
    v200: voz bonita como padrão.
    Com internet: busca só o trecho tocado, toca e guarda no aparelho (IndexedDB).
    Sem internet: toca o que já está guardado. Voz do Android só de reserva,
@@ -42,6 +42,18 @@
     try { localStorage.setItem('libria-voz-estilo', v); } catch (e) {}
     return v;
   }
+  /* v204: estilos de VOZ (timbre/interpretação), além do estilo do livro.
+     Romance sensual = lento, suave, grave e respirado; grossa forte =
+     tom bem baixo e volume; bonita suave; cinema = narrador grave. */
+  var ESTILOS_VOZ = {
+    natural:{label:'Voz: natural', rate:0, pitch:0, volume:0, pause:1},
+    sensual:{label:'Voz: romance sensual', rate:-12, pitch:-8, volume:-6, pause:1.6},
+    grossa:{label:'Voz: grossa e forte', rate:-4, pitch:-22, volume:14, pause:1.1},
+    bonita:{label:'Voz: bonita e suave', rate:-6, pitch:6, volume:-3, pause:1.25},
+    cinema:{label:'Voz: narrador de cinema', rate:-8, pitch:-14, volume:6, pause:1.4}
+  };
+  function getVoiceStyle(){try{var v=localStorage.getItem('libria-voz-estilo-voz');if(ESTILOS_VOZ[v])return v;}catch(e){}return 'natural';}
+  function setVoiceStyle(v){if(!ESTILOS_VOZ[v])v='natural';try{localStorage.setItem('libria-voz-estilo-voz',v);}catch(e){}return v;}
   var PISTAS_ESTILO = [
     ['terror', /(terror|fantasma|assombra|pesadelo|morto-vivo|sangue|grito na|escuridão total|horror|ghost|haunted|nightmare|blood)/],
     ['acao', /(correu|correndo|tiro|tiros|explos|lutou|luta|persegui|fugiu|fuga|batalha|guerra|chase|ran|gun|explosion|fight|battle|escape)/],
@@ -260,17 +272,18 @@
     return segments;
   }
   /* Prosody final = emoção do momento + estilo do livro + velocidade dele. */
-  function finalProsody(emotion, styleName, speed, speaker) {
+  function finalProsody(emotion, styleName, speed, speaker, voiceStyle) {
     var st = ESTILOS[styleName] || ESTILOS.normal;
-    var rate = emotion.rate + st.rate + Math.round((speed - 1) * 100);
-    var pitch = emotion.pitch + st.pitch;
+    var vs = ESTILOS_VOZ[voiceStyle] || ESTILOS_VOZ.natural;
+    var rate = emotion.rate + st.rate + vs.rate + Math.round((speed - 1) * 100);
+    var pitch = emotion.pitch + st.pitch + vs.pitch;
     if (speaker === 'homem') pitch -= 14; /* homem: Antonio bem mais grave que o narrador */
     if (speaker === 'mulher') pitch += 2;
     return {
       rate: Math.max(-35, Math.min(35, rate)),
       pitch: Math.max(-40, Math.min(40, pitch)),
-      volume: Math.max(-50, Math.min(50, emotion.volume + st.volume)),
-      pause: Math.round(emotion.pause * st.pause)
+      volume: Math.max(-50, Math.min(50, emotion.volume + st.volume + vs.volume)),
+      pause: Math.round(emotion.pause * st.pause * vs.pause)
     };
   }
 
@@ -357,7 +370,7 @@
     emotion = emotion || analyzeEmotion(chunk);
     var voice = extra.voice || voiceFor(lang, extra.speaker || 'narrador');
     var pro = extra.prosody || finalProsody(emotion, extra.style || 'normal', extra.speed || getSpeed(), extra.speaker);
-    var key = hash('v203|' + lang + '|' + voice + '|' + (extra.style || 'normal') + '|' +
+    var key = hash('v204|' + (extra.voiceStyle || getVoiceStyle()) + '|' + lang + '|' + voice + '|' + (extra.style || 'normal') + '|' +
       (extra.speed || getSpeed()) + '|' + emotion.name + '|' + pro.rate + ',' + pro.pitch + ',' + pro.volume + '|' + chunk);
     return cacheGet(key).then(function (cached) {
       if (cached) return cached;
@@ -387,12 +400,33 @@
   var session = 0;
   var audioEl = null;
   var speaking = false;
+  var paused = false;
+  var stateListeners = [];
+  function notifyState(){var st=paused?'paused':(speaking?'playing':'idle');stateListeners.forEach(function(f){try{f(st);}catch(e){}});}
+  function onState(f){stateListeners.push(f);try{f(paused?'paused':(speaking?'playing':'idle'));}catch(e){}}
+  function waitWhilePaused(my){return new Promise(function(resolve){(function check(){if(my!==session||!paused){resolve();return;}setTimeout(check,120);})();});}
+  function pause(){
+    if(!speaking||paused)return false;
+    paused=true;
+    if(audioEl){try{audioEl.pause();}catch(e){}}
+    if('speechSynthesis' in window){try{speechSynthesis.pause();}catch(e){}}
+    notifyState();return true;
+  }
+  function resume(){
+    if(!speaking||!paused)return false;
+    paused=false;
+    if(audioEl){try{var p=audioEl.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+    if('speechSynthesis' in window){try{speechSynthesis.resume();}catch(e){}}
+    notifyState();return true;
+  }
 
   function stop() {
     session++;
     speaking = false;
+    paused = false;
     if (audioEl) { try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {} audioEl = null; }
     if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+    notifyState();
   }
 
   /* Palavras do texto inteiro, para o destaque acompanhar a narração. */
@@ -424,7 +458,7 @@
       el.playbackRate = rate || 1;
       var timer = null;
       function tick() {
-        if (my !== session) return;
+        if (my !== session || paused) return;
         if (onProgress && el.duration && isFinite(el.duration) && el.duration > 0) {
           onProgress(Math.min(1, el.currentTime / el.duration));
         }
@@ -433,7 +467,8 @@
       timer = setInterval(tick, 70);
       el.onended = function () { clearInterval(timer); if (onProgress) onProgress(1); resolve(); };
       el.onerror = function () { clearInterval(timer); reject(new Error('audio')); };
-      var p = el.play();
+      if (paused) { /* pausou buscando o trecho: espera retomar no mesmo ponto */ }
+      var p = paused ? Promise.resolve() : el.play();
       if (p && p.catch) p.catch(function (e) { clearInterval(timer); reject(e); });
       if (my !== session) { try { el.pause(); } catch (e) {} clearInterval(timer); resolve(); }
     });
@@ -454,6 +489,7 @@
       var started = Date.now(), timer = null;
       if (onProgress) {
         timer = setInterval(function () {
+          if (paused) { started += 90; return; }
           onProgress(Math.min(0.98, (Date.now() - started) / estMs));
         }, 90);
       }
@@ -471,9 +507,13 @@
   }
 
   function sleep(ms, my) {
+    var left = ms || 0;
     return new Promise(function (resolve) {
-      if (!ms) { resolve(); return; }
-      setTimeout(resolve, ms);
+      (function tick() {
+        if (my !== session || left <= 0) { resolve(); return; }
+        if (!paused) left -= 60;
+        setTimeout(tick, 60);
+      })();
     }).then(function () { return my === session; });
   }
 
@@ -485,14 +525,17 @@
     stop();
     var styleName = resolveStyle(text, options);
     var speed = options.speed || getSpeed();
+    var voiceStyle = options.voiceStyle || getVoiceStyle();
     var segments = segmentText(text, styleName);
     if (!segments.length) { if (options.onend) options.onend(); return; }
     var lang = options.lang || detectLang(text);
     var my = ++session;
     speaking = true;
+    paused = false;
+    notifyState();
     var allWords = wordsOf(text);
     segments.forEach(function (seg) {
-      seg.prosody = finalProsody(seg.emotion, styleName, speed, seg.speaker);
+      seg.prosody = finalProsody(seg.emotion, styleName, speed, seg.speaker, voiceStyle);
       seg.voice = voiceFor(lang, seg.speaker);
     });
     var starts = [], acc = 0;
@@ -505,7 +548,7 @@
     }
     function fetchSeg(seg) {
       return fetchAudio(seg.spoken, lang, seg.emotion, {
-        voice: seg.voice, speaker: seg.speaker, style: styleName, speed: speed, prosody: seg.prosody
+        voice: seg.voice, speaker: seg.speaker, style: styleName, speed: speed, voiceStyle: voiceStyle, prosody: seg.prosody
       }).catch(function () { return null; });
     }
     var nextFetch = fetchSeg(segments[0]);
@@ -514,6 +557,8 @@
       if (my !== session) return;
       if (index >= segments.length) {
         speaking = false;
+        paused = false;
+        notifyState();
         if (options.onend) options.onend();
         return;
       }
@@ -531,6 +576,8 @@
       }
       var androidEmotion = {rate: seg.prosody.rate, pitch: seg.prosody.pitch, volume: seg.prosody.volume};
       current.then(function (b64) {
+        return waitWhilePaused(my).then(function () { return b64; });
+      }).then(function (b64) {
         if (my !== session) return null;
         if (b64) return playB64(b64, 1, my, onProgress).catch(function () { return speakAndroid(seg.spoken, lang, 1, androidEmotion, onProgress); });
         return speakAndroid(seg.spoken, lang, 1, androidEmotion, onProgress);
@@ -546,13 +593,14 @@
     options = options || {};
     var styleName = resolveStyle(text, options);
     var speed = options.speed || getSpeed();
+    var voiceStyle = options.voiceStyle || getVoiceStyle();
     var segments = segmentText(text, styleName).slice(0, 3);
     if (!segments.length) return Promise.resolve();
     var lang = options.lang || detectLang(text);
     return Promise.all(segments.map(function (seg) {
       return fetchAudio(seg.spoken, lang, seg.emotion, {
-        voice: voiceFor(lang, seg.speaker), speaker: seg.speaker, style: styleName, speed: speed,
-        prosody: finalProsody(seg.emotion, styleName, speed, seg.speaker)
+        voice: voiceFor(lang, seg.speaker), speaker: seg.speaker, style: styleName, speed: speed, voiceStyle: voiceStyle,
+        prosody: finalProsody(seg.emotion, styleName, speed, seg.speaker, voiceStyle)
       }).catch(function () { return null; });
     })).then(function () {});
   }
@@ -627,17 +675,80 @@
       .forEach(function (pair) {
         var opt = document.createElement('option'); opt.value = pair[0]; opt.textContent = pair[1]; select.appendChild(opt);
       });
+    var voiceSelect = document.createElement('select'); voiceSelect.title = 'Estilo da voz';
+    Object.keys(ESTILOS_VOZ).forEach(function (key) {
+      var opt = document.createElement('option'); opt.value = key; opt.textContent = ESTILOS_VOZ[key].label; voiceSelect.appendChild(opt);
+    });
+    voiceSelect.addEventListener('change', function () { setVoiceStyle(voiceSelect.value); paint(); });
     function paint() {
       label.textContent = 'Velocidade ' + getSpeed().toFixed(1).replace('.', ',') + 'x';
       select.value = getStyleChoice();
+      voiceSelect.value = getVoiceStyle();
     }
     minus.addEventListener('click', function () { setSpeed(getSpeed() - 0.1); paint(); });
     plus.addEventListener('click', function () { setSpeed(getSpeed() + 0.1); paint(); });
     select.addEventListener('change', function () { setStyleChoice(select.value); paint(); });
-    box.appendChild(minus); box.appendChild(label); box.appendChild(plus); box.appendChild(select);
+    box.appendChild(minus); box.appendChild(label); box.appendChild(plus); box.appendChild(select); box.appendChild(voiceSelect);
     anchor.after(box);
     paint();
     return box;
+  }
+
+  /* v204: controle flutuante sobre a folha — play/pausa + parar.
+     Aparece ao tocar na folha, ao começar a narração e ao mudar de
+     estado; some sozinho em ~3s sem uso; toque na folha traz de volta.
+     Não bloqueia virar folha: só os dois botões recebem toque. */
+  function mountFloating(host, handlers) {
+    handlers = handlers || {};
+    if (!host || host.dataset.libriaVozFloat) return null;
+    host.dataset.libriaVozFloat = '1';
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var bar = document.createElement('div');
+    bar.className = 'libria-voz-float';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Controle da leitura em voz alta');
+    var playBtn = document.createElement('button');
+    playBtn.type = 'button'; playBtn.className = 'libria-voz-float-play';
+    playBtn.setAttribute('aria-label', 'Ouvir ou pausar a leitura');
+    var stopBtn = document.createElement('button');
+    stopBtn.type = 'button'; stopBtn.className = 'libria-voz-float-stop';
+    stopBtn.textContent = '■'; stopBtn.title = 'Parar a leitura';
+    stopBtn.setAttribute('aria-label', 'Parar a leitura');
+    bar.appendChild(playBtn); bar.appendChild(stopBtn);
+    host.appendChild(bar);
+    var hideTimer = null;
+    function paint() {
+      playBtn.textContent = paused ? '▶' : (speaking ? '❚❚' : '▶');
+      playBtn.title = paused ? 'Continuar a leitura' : (speaking ? 'Pausar a leitura' : 'Ouvir a leitura');
+    }
+    function show() {
+      bar.classList.add('libria-voz-float-on');
+      paint();
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () { bar.classList.remove('libria-voz-float-on'); }, 3000);
+    }
+    function hide() { if (hideTimer) clearTimeout(hideTimer); bar.classList.remove('libria-voz-float-on'); }
+    playBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (paused) resume();
+      else if (speaking) pause();
+      else if (handlers.onPlay) handlers.onPlay();
+      show();
+    });
+    stopBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (handlers.onStop) handlers.onStop(); else stop();
+      show();
+    });
+    /* toque na folha traz o controle; arrastar para virar folha não é
+       bloqueado (só escuta, sem preventDefault) */
+    host.addEventListener('pointerdown', function (ev) {
+      if (bar.contains(ev.target)) return;
+      if (speaking || paused || handlers.alwaysShow) show();
+    }, {passive: true});
+    onState(function () { paint(); if (speaking || paused) show(); });
+    paint();
+    return {show: show, hide: hide, element: bar};
   }
 
   window.LibriaVoz = {
@@ -648,6 +759,13 @@
     setAuto: setAuto,
     highlightWords: highlightWords,
     mountControls: mountControls,
+    mountFloating: mountFloating,
+    pause: pause,
+    resume: resume,
+    onState: onState,
+    getVoiceStyle: getVoiceStyle,
+    setVoiceStyle: setVoiceStyle,
+    get paused() { return paused; },
     getSpeed: getSpeed,
     setSpeed: setSpeed,
     getStyleChoice: getStyleChoice,
@@ -682,7 +800,11 @@
       '.libria-voz-painel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}' +
       '.libria-voz-painel button{min-width:36px;min-height:36px;border-radius:10px;font-size:18px}' +
       '.libria-voz-painel select{min-height:36px;border-radius:10px;max-width:170px}' +
-      '.libria-voz-vel{font-size:13px;white-space:nowrap}';
+      '.libria-voz-vel{font-size:13px;white-space:nowrap}' +
+      '.libria-voz-float{position:absolute;left:50%;bottom:18px;transform:translate(-50%,12px);z-index:30;display:flex;gap:10px;padding:8px 10px;border-radius:999px;background:rgba(32,20,5,.82);box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}' +
+      '.libria-voz-float-on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}' +
+      '.libria-voz-float button{width:52px;height:52px;border-radius:50%;border:0;font-size:20px;background:#ffe9bd;color:#201405;cursor:pointer}' +
+      '.libria-voz-float-stop{background:rgba(255,233,189,.25)!important;color:#ffe9bd!important;font-size:16px!important}';
     (document.head || document.documentElement).appendChild(style);
   } catch (e) {}
 })();

@@ -108,9 +108,9 @@ test('v203: speak pede voz/estilo/velocidade certos e destaca', async () => {
 });
 
 test('v203: versão publicada e painel nos leitores', () => {
-  assert.match(sw, /libria-v203/);
+  assert.match(sw, /libria-v204/);
   for (const f of ['aurora-epub-reader.js', 'aurora-estante.js', 'meus-livros.html']) {
     assert.match(read(f), /mountControls/, f);
   }
-  assert.match(read('index.html'), /aurora-voz-bonita\.js\?v=4/);
+  assert.match(read('index.html'), /aurora-voz-bonita\.js\?v=5/);
 });
