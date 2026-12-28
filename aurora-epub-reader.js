@@ -251,7 +251,7 @@
           const next=Math.min(pages.length-1,windowStart+Number(event.data));
           if(next!==page&&!soundedDuringTurn)window.AuroraPageSound?.play();
           soundedDuringTurn=false;
-          page=next;refresh();remember();stopSpeech();
+          page=next;refresh();remember();if(speech)startNarration();
         });
         if(page>windowStart)flip.turnToPage(page-windowStart);
       }catch(error){console.warn('Folheio EPUB indisponível, leitor simples ativado.',error);try{flip?.destroy();}catch{}flip=null;}
@@ -274,12 +274,12 @@
       direction>0?flip.flipNext():flip.flipPrev();
     }else{
       page=next;working=true;
-      drawPages().finally(()=>{working=false;remember();stopSpeech();window.AuroraPageSound?.play();});
+      drawPages().finally(()=>{working=false;remember();window.AuroraPageSound?.play();if(speech)startNarration();});
     }
   }
   async function loadChapter(index,desired=0,direction=desired===Infinity?-1:1){
     if(working||!epub)return;
-    working=true;stopSpeech();report('Preparando as folhas…');
+    working=true;report('Preparando as folhas…');
     try{
       const size=pageDimensions();
       let target=index;
@@ -299,6 +299,7 @@
       pages=found;
       page=Math.max(0,Math.min(pages.length-1,desired));
       await drawPages();remember();
+      if(speech)startNarration();
     }catch(error){report('Erro ao abrir capítulo: '+error.message);}finally{working=false;}
   }
   window.LibriaEPUBReader={getLocation:()=>({chapter,page}),goTo:(targetChapter,targetPage)=>{if(!epub)return false;const chapterIndex=Math.max(0,Math.min(epub.spine.length-1,Math.floor(Number(targetChapter)||0)));const pageIndex=Math.max(0,Math.floor(Number(targetPage)||0));void loadChapter(chapterIndex,pageIndex);return true;}};
@@ -357,20 +358,110 @@
     if(epub&&pages.length)void drawPages(); // atualizar também a tinta do canvas
   }));
   let speech=false;
-  function stopSpeech(){window.LibriaVoz?.stop();if('speechSynthesis' in window)speechSynthesis.cancel();speech=false;$('readAloud').textContent='♫ Ouvir o texto';}
-  $('readAloud').addEventListener('click',()=>{
-    if(speech){stopSpeech();return;}
-    panelOpen(false);
-    const content=pages[page];
-    const text=typeof content==='string'?content:(content?.alt||'Ilustração deste livro.');
+  let vozOverlay=null, vozBoxes=[], vozPageSize=null;
+  function clearOverlay(){if(vozOverlay)vozOverlay.style.display='none';}
+  function stopSpeech(){
+    window.LibriaVoz?.stop();
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+    speech=false;clearOverlay();
+    $('readAloud').textContent='♫ Ouvir o texto';
+  }
+  /* Caixas das palavras na folha (mesma métrica que pinta o canvas),
+     para o destaque cair em cima das letras. */
+  function computeWordBoxes(text){
+    const {width,height}=pageDimensions();
+    vozPageSize={width,height};
+    const ctx=document.createElement('canvas').getContext('2d');
+    if(!ctx)return [];
+    ctx.font=settings.size+'px '+settings.font;
+    const inset=pageInsets();
+    const boxes=[];
+    textLines(text,ctx,width-2*inset.left).forEach((line,lineIndex)=>{
+      let x=inset.left;
+      line.split(' ').filter(Boolean).forEach(word=>{
+        const w=ctx.measureText(word).width;
+        boxes.push({x,y:inset.top+lineIndex*pageLineHeight(),w,h:settings.size*1.25});
+        x+=w+ctx.measureText(' ').width;
+      });
+    });
+    return boxes;
+  }
+  function showWord(index){
+    if(!vozBoxes.length||!host)return;
+    const box=vozBoxes[Math.min(index,vozBoxes.length-1)];
+    if(!box)return;
+    if(!vozOverlay){
+      vozOverlay=document.createElement('div');
+      vozOverlay.className='libria-voz-overlay';
+      if(getComputedStyle(stage).position==='static')stage.style.position='relative';
+      stage.appendChild(vozOverlay);
+    }
+    const stageRect=stage.getBoundingClientRect();
+    const hostRect=host.getBoundingClientRect();
+    const scaleX=vozPageSize?hostRect.width/Math.max(1,vozPageSize.width):1;
+    const scaleY=vozPageSize?hostRect.height/Math.max(1,vozPageSize.height):1;
+    /* folha única (celular): escala direta; espalhado: centra a folha */
+    const sheetW=vozPageSize?vozPageSize.width*scaleX:hostRect.width;
+    const offsetX=hostRect.left-stageRect.left+Math.max(0,(hostRect.width-sheetW)/2);
+    vozOverlay.style.display='block';
+    vozOverlay.style.left=(offsetX+box.x*scaleX-2)+'px';
+    vozOverlay.style.top=(hostRect.top-stageRect.top+box.y*scaleY-1)+'px';
+    vozOverlay.style.width=(box.w*scaleX+4)+'px';
+    vozOverlay.style.height=(box.h*scaleY+2)+'px';
+  }
+  function pageText(index){
+    const content=pages[index];
+    return typeof content==='string'?content:(content?.alt||'Ilustração deste livro.');
+  }
+  function hasNextPage(){return page<pages.length-1||chapter<epub.spine.length-1;}
+  function startNarration(){
+    if(!epub||!pages.length)return;
+    const text=pageText(page);
     speech=true;$('readAloud').textContent='■ Parar voz';
-    if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:1,onend:stopSpeech});return;}
+    vozBoxes=computeWordBoxes(text);
+    clearOverlay();
+    /* já guarda a próxima folha no aparelho enquanto ouve esta */
+    if(window.LibriaVoz?.prefetch&&page+1<pages.length)void window.LibriaVoz.prefetch(pageText(page+1));
+    const onend=()=>{
+      if(!speech)return;
+      if(window.LibriaVoz?.getAuto()&&hasNextPage()){
+        const beforeChapter=chapter,beforePage=page;
+        goPage(1);
+        /* flip/loadChapter retomam a narração na folha nova;
+           se nada andou (fim/ocupado), encerra limpo */
+        setTimeout(()=>{if(speech&&chapter===beforeChapter&&page===beforePage)stopSpeech();},1200);
+        return;
+      }
+      stopSpeech();
+    };
+    if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:1,onword:showWord,onend});return;}
     if(!('speechSynthesis' in window)){stopSpeech();report('A leitura em voz alta não está disponível neste aparelho.');return;}
     const utterance=new SpeechSynthesisUtterance(text);
     utterance.lang='pt-BR';utterance.rate=1;
-    utterance.onend=stopSpeech;utterance.onerror=stopSpeech;
+    utterance.onend=onend;utterance.onerror=onend;
     speechSynthesis.speak(utterance);
+  }
+  $('readAloud').addEventListener('click',()=>{
+    if(speech){stopSpeech();return;}
+    panelOpen(false);
+    startNarration();
   });
+  /* Um botão só: modo automático (continua folha a folha até parar). */
+  const autoButton=document.createElement('button');
+  autoButton.type='button';
+  autoButton.className='epub-read-aloud libria-voz-auto';
+  const paintAuto=()=>{
+    const on=!!window.LibriaVoz?.getAuto();
+    autoButton.textContent=on?'▶ Automático: ligado':'▶ Automático: desligado';
+    autoButton.setAttribute('aria-pressed',String(on));
+  };
+  autoButton.addEventListener('click',()=>{
+    const on=window.LibriaVoz?window.LibriaVoz.setAuto(!window.LibriaVoz.getAuto()):false;
+    paintAuto();
+    if(on&&!speech){panelOpen(false);startNarration();}
+  });
+  paintAuto();
+  $('readAloud').after(autoButton);
   document.addEventListener('keydown',event=>{
     if(!epub||!panel.hidden)return;
     if(event.key==='ArrowRight'){event.preventDefault();goPage(1);}

@@ -345,7 +345,9 @@
   $('txtPrefsClose').addEventListener('click',()=>toggleTxtPrefs(false));
   $('txtFontSize').addEventListener('input',event=>{txtPrefs.size=Number(event.target.value);applyTxtPrefs();});
   $('txtTheme').addEventListener('change',event=>{txtPrefs.theme=event.target.value;applyTxtPrefs();});
-  const say = message => {window.LibriaVoz?.stop();if('speechSynthesis' in window) speechSynthesis.cancel();};
+  let txtSpeech=false,txtHighlight=null;
+  const clearTxtHighlight=()=>{if(txtHighlight){txtHighlight.forEach(h=>h.clear());txtHighlight=null;}};
+  const say = () => {txtSpeech=false;clearTxtHighlight();window.LibriaVoz?.stop();if('speechSynthesis' in window) speechSynthesis.cancel();};
   function openText(title) {
     current=title;
     const full=texts[title] || demo;
@@ -378,8 +380,10 @@
     const next=pageIndex+amount*txtStep();
     if(next<0 || next>=chunks.length) return;
     pageIndex=next;
-    say();
+    const wasSpeaking=txtSpeech;
+    if(wasSpeaking){window.LibriaVoz?.stop();if('speechSynthesis' in window)speechSynthesis.cancel();clearTxtHighlight();}
     showText(true);
+    if(wasSpeaking)startTxtNarration();
     window.AuroraPageSound?.play();
   }
   function closeText() {
@@ -392,15 +396,58 @@
   $('close').addEventListener('click',closeText);
   $('prev').addEventListener('click',()=>turn(-1));
   $('next').addEventListener('click',()=>turn(1));
-  $('listen').addEventListener('click',()=>{
-    say();
-    const text=$('left').textContent+' '+$('right').textContent;
-    if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:.9});return;}
-    if (!('speechSynthesis' in window)) return;
+  function startTxtNarration(){
+    const leftText=chunks[pageIndex]||'';
+    const rightText=txtStep()===2?(chunks[pageIndex+1]||''):'';
+    const text=(leftText+' '+rightText).trim();
+    if(!text){txtSpeech=false;return;}
+    txtSpeech=true;
+    clearTxtHighlight();
+    /* destaque nas letras das duas folhas */
+    const leftWords=leftText.trim()?leftText.trim().split(/\s+/).length:0;
+    const hlLeft=window.LibriaVoz?.highlightWords($('left'),leftText);
+    const hlRight=rightText.trim()?window.LibriaVoz?.highlightWords($('right'),rightText):null;
+    txtHighlight=[hlLeft,hlRight].filter(Boolean);
+    if(window.LibriaVoz?.prefetch){
+      const nextText=(chunks[pageIndex+txtStep()]||'')+' '+(txtStep()===2?(chunks[pageIndex+txtStep()+1]||''):'');
+      if(nextText.trim())void window.LibriaVoz.prefetch(nextText);
+    }
+    const onend=()=>{
+      if(!txtSpeech)return;
+      if(window.LibriaVoz?.getAuto()&&pageIndex+txtStep()<chunks.length){turn(1);return;}
+      say();
+    };
+    const onword=index=>{
+      if(index<leftWords)hlLeft?.setWord(index);
+      else hlRight?.setWord(index-leftWords);
+    };
+    if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:.9,onword,onend});return;}
+    if (!('speechSynthesis' in window)) {txtSpeech=false;return;}
     const utterance=new SpeechSynthesisUtterance(text);
     utterance.lang='pt-BR';utterance.rate=.9;
+    utterance.onend=onend;utterance.onerror=onend;
     speechSynthesis.speak(utterance);
+  }
+  $('listen').addEventListener('click',()=>{
+    say();
+    startTxtNarration();
   });
+  /* Um botão só: modo automático (continua folha a folha até parar). */
+  const txtAutoButton=document.createElement('button');
+  txtAutoButton.type='button';
+  txtAutoButton.className='btn libria-voz-auto';
+  const paintTxtAuto=()=>{
+    const on=!!window.LibriaVoz?.getAuto();
+    txtAutoButton.textContent=on?'▶ Automático: ligado':'▶ Automático: desligado';
+    txtAutoButton.setAttribute('aria-pressed',String(on));
+  };
+  txtAutoButton.addEventListener('click',()=>{
+    const on=window.LibriaVoz?window.LibriaVoz.setAuto(!window.LibriaVoz.getAuto()):false;
+    paintTxtAuto();
+    if(on&&!txtSpeech)startTxtNarration();
+  });
+  paintTxtAuto();
+  $('stop').after(txtAutoButton);
   $('stop').addEventListener('click',say);
   $('openbook').addEventListener('touchstart',event=>startX=event.touches[0].clientX,{passive:true});
   $('openbook').addEventListener('touchend',event=>{

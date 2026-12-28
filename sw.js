@@ -1,9 +1,9 @@
-const CACHE = 'libria-v200';
-const HOME = './index.html?v=200';
-const EDITOR = './nova-estante.html?v=200';
+const CACHE = 'libria-v201';
+const HOME = './index.html?v=201';
+const EDITOR = './nova-estante.html?v=201';
 const SCOPE = new URL(self.registration.scope);
 const PROJECT_CACHE = /^(aurora|libria)-v\d+$/;
-const SETTINGS = './configuracoes.html?v=200';
+const SETTINGS = './configuracoes.html?v=201';
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 async function fetchWithTimeout(resource, milliseconds) {
@@ -45,6 +45,7 @@ function localResource(url) {
 // v185: o modo automático também recorta artes panorâmicas com lombada quando as dobras não são detectáveis.
 // v186: contracapa e lombada ocupam toda a superfície no livro 3D, sem contain.
 // v189: sincroniza o leitor grande com as revisões atuais das superfícies e do motor 3D; renova o cache instalado.
+// v201: emoção na narração, destaque nas letras, virar folha sem parar e modo automático.
 // v200: voz bonita gratuita (Antonio/Aria) com cache no aparelho; Android só de reserva.
 // v199: corrige estantes só com parede (objeto derrubava a cena inteira).
 // v198: objetos vivos novos — pêndulo de Newton, relógio, ampulheta, óculos, vela no pote e planta com flores.

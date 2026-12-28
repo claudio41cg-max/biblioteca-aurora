@@ -16,7 +16,10 @@ function loadVoz(extra = {}) {
   const sandbox = {
     window: {},
     navigator: {onLine: true},
-    console, setTimeout, clearTimeout, Promise, Math, JSON, Error,
+    console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, Math, JSON, Error, Date,
+    localStorage: {getItem: () => null, setItem() {}},
+    document: {createElement: () => ({style: {}, classList: {toggle() {}}, appendChild() {}}),
+      createTextNode: t => ({text: t}), head: {appendChild() {}}, documentElement: {appendChild() {}}},
     fetch: extra.fetch || (() => Promise.reject(new Error('sem rede no teste'))),
     Audio: extra.Audio || class { play() { return Promise.resolve(); } pause() {} },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
@@ -88,10 +91,10 @@ test('v200: leitores usam a voz bonita e mantêm os mesmos botões', () => {
   for (const src of [epub, estante, pdf]) assert.match(src, /LibriaVoz\?\.stop/);
   assert.match(epub, /♫ Ouvir o texto/);
   assert.match(pdf, /♫ Ouvir o texto/);
-  assert.match(index, /aurora-voz-bonita\.js\?v=1/);
-  assert.match(lerEpub, /aurora-voz-bonita\.js\?v=1/);
-  assert.match(pdf, /aurora-voz-bonita\.js\?v=1/);
-  assert.match(sw, /libria-v200/);
+  assert.match(index, /aurora-voz-bonita\.js\?v=2/);
+  assert.match(lerEpub, /aurora-voz-bonita\.js\?v=2/);
+  assert.match(pdf, /aurora-voz-bonita\.js\?v=2/);
+  assert.match(sw, /libria-v201/);
   // botões removidos na v195 não voltam
   assert.doesNotMatch(index, /Clássicos gratuitos e legais/);
 });

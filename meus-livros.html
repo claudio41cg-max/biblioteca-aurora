@@ -188,7 +188,7 @@
   <script src="./vendor/pdf.min.js?v=3.11.174"></script>
   <script src="./libria-pdf-worker.js?v=7"></script>
   <script src="./vendor/page-flip.browser.js?v=1"></script>
-  <script src="./aurora-voz-bonita.js?v=1"></script>
+  <script src="./aurora-voz-bonita.js?v=2"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
   <script src="./aurora-artes.js?v=2"></script>
@@ -874,9 +874,11 @@
       if (!session || !session.flip) return;
       const index = safePage(number-1,session.total);
       try {
+        const beforeJump=session.page;
         session.flip.turnToPage(index);
         // turnToPage é instantâneo; atualiza mesmo se a biblioteca não disparar flip.
         updateReader(session);
+        if(pdfSpeech&&session.page!==beforeJump)void startPdfNarration();
       } catch (error) {$('status').textContent = 'Não foi possível mudar de página: ' + error.message;}
     }
     function freshFlipbook() {
@@ -1062,7 +1064,7 @@
       session.flip.on('flip',()=>{
         const before=session.page;
         updateReader(session);
-        stopPdfSpeech();
+        if(pdfSpeech&&session.page!==before)void startPdfNarration();
         if(session.page!==before&&!session.turnSoundStarted)window.AuroraPageSound?.play();
         session.turnSoundStarted=false;
         queueReaderVolumeAlign(session);
@@ -1247,33 +1249,129 @@
     };
     $('previousPage').onclick=()=>{if(active?.flip&&active.page>0)active.flip.flipPrev('bottom');};
     $('nextPage').onclick=()=>{if(active?.flip&&active.page<active.total-1)active.flip.flipNext('bottom');};
-    let pdfSpeech=false;
+    let pdfSpeech=false,pdfHighlight=null,pdfOverlay=null;
+    function clearPdfHighlight(){
+      if(pdfHighlight){pdfHighlight.clear();pdfHighlight=null;}
+      if(pdfOverlay){pdfOverlay.remove();pdfOverlay=null;}
+    }
     function stopPdfSpeech(){
       window.LibriaVoz?.stop();
       if('speechSynthesis' in window)speechSynthesis.cancel();
-      pdfSpeech=false;$('readerSpeak').textContent='♫ Ouvir o texto';
+      pdfSpeech=false;clearPdfHighlight();
+      $('readerSpeak').textContent='♫ Ouvir o texto';
     }
-    $('readerSpeak').onclick=async()=>{
+    /* Destaque na página original: faixa sobre o trecho do PDF onde a
+       palavra atual mora (posição dos itens de texto da página). */
+    function pdfWordOverlay(session,page,content,wordIndex){
+      const items=(content.items||[]).filter(item=>typeof item.str==='string'&&item.str.trim()&&Array.isArray(item.transform));
+      if(!items.length)return;
+      let count=0,target=null,wordInItem=0,wordsInItem=1;
+      for(const item of items){
+        const words=item.str.trim().split(/\s+/).length;
+        if(wordIndex<count+words){target=item;wordInItem=wordIndex-count;wordsInItem=words;break;}
+        count+=words;
+      }
+      if(!target)target=items[items.length-1];
+      const viewport=page.getViewport({scale:1});
+      const crop=(session.page>0&&!page.rotate&&session.crop?.trimmed)?session.crop:null;
+      const x=Number(target.transform[4]),y=Number(target.transform[5]);
+      const w=Math.abs(Number(target.width)||0),h=Math.abs(Number(target.height)||0)||10;
+      let left=x/viewport.width,top=1-(y+h)/viewport.height;
+      let width=w/viewport.width,height=h/viewport.height;
+      /* dentro do item, aproxima a palavra pela fração do trecho */
+      left+=width*(wordInItem/Math.max(1,wordsInItem));
+      width=Math.max(width/Math.max(1,wordsInItem),0.02);
+      if(crop){
+        left=(left-crop.left)/crop.width;width/=crop.width;
+        top=(top-crop.top)/crop.height;height/=crop.height;
+      }
+      const host=session.pages[session.page];
+      if(!host)return;
+      if(!pdfOverlay||pdfOverlay.parentElement!==host){
+        if(pdfOverlay)pdfOverlay.remove();
+        pdfOverlay=document.createElement('div');
+        pdfOverlay.className='libria-voz-overlay';
+        host.appendChild(pdfOverlay);
+      }
+      pdfOverlay.style.left=(Math.max(0,Math.min(0.98,left))*100)+'%';
+      pdfOverlay.style.top=(Math.max(0,Math.min(0.98,top))*100)+'%';
+      pdfOverlay.style.width=(Math.min(1,width)*100)+'%';
+      pdfOverlay.style.height=(Math.max(0.012,height)*100)+'%';
+    }
+    async function startPdfNarration(){
+      const session=active;
+      if(!session?.pdf)return;
+      try{
+        const page=await session.pdf.getPage(session.page+1);
+        if(session!==active||session.closed)return;
+        const content=await page.getTextContent();
+        const text=extractedText(content);
+        if(!text){
+          if(window.LibriaVoz?.getAuto()&&pdfSpeech&&session.page<session.total-1){
+            session.flip?.flipNext('bottom');return;
+          }
+          stopPdfSpeech();
+          $('status').textContent='Este PDF não contém texto selecionável nesta página.';return;
+        }
+        pdfSpeech=true;$('readerSpeak').textContent='■ Parar a voz';
+        clearPdfHighlight();
+        /* texto adaptado: destaque palavra a palavra nas letras;
+           página original: faixa sobre o trecho narrado */
+        const textEl=session.textMode?session.pages[session.page]?.querySelector('.pdf-readable-text'):null;
+        if(textEl&&window.LibriaVoz)pdfHighlight=window.LibriaVoz.highlightWords(textEl,text);
+        const onword=index=>{
+          if(pdfHighlight)pdfHighlight.setWord(index);
+          else pdfWordOverlay(session,page,content,index);
+        };
+        /* já guarda a próxima página no aparelho enquanto ouve esta */
+        if(window.LibriaVoz?.prefetch&&session.page+1<session.total){
+          void session.pdf.getPage(session.page+2)
+            .then(next=>next.getTextContent())
+            .then(nextContent=>window.LibriaVoz.prefetch(extractedText(nextContent)))
+            .catch(()=>{});
+        }
+        const onend=()=>{
+          if(!pdfSpeech||session!==active)return;
+          if(window.LibriaVoz?.getAuto()&&session.page<session.total-1){
+            const before=session.page;
+            session.flip?.flipNext('bottom');
+            setTimeout(()=>{if(pdfSpeech&&session===active&&session.page===before)stopPdfSpeech();},1400);
+            return;
+          }
+          stopPdfSpeech();
+        };
+        if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:1,onword,onend});return;}
+        if(!('speechSynthesis' in window)){stopPdfSpeech();$('status').textContent='A voz não está disponível neste aparelho.';return;}
+        const utterance=new SpeechSynthesisUtterance(text);
+        utterance.lang='pt-BR';utterance.rate=1;
+        utterance.onend=onend;utterance.onerror=onend;
+        speechSynthesis.speak(utterance);
+      }catch(error){stopPdfSpeech();$('status').textContent='Não foi possível narrar a página: '+error.message;}
+    }
+    $('readerSpeak').onclick=()=>{
       if(pdfSpeech){stopPdfSpeech();return;}
       if(!active?.pdf){
         $('status').textContent='A voz não está disponível neste aparelho.';return;
       }
-      try{
-        const session=active;
-        const page=await session.pdf.getPage(session.page+1);
-        if(session!==active)return;
-        const text=extractedText(await page.getTextContent());
-        if(!text){$('status').textContent='Este PDF não contém texto selecionável nesta página.';return;}
-        pdfSpeech=true;$('readerSpeak').textContent='■ Parar a voz';
-        setReaderPrefsOpen(false);
-        if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:1,onend:stopPdfSpeech});return;}
-        if(!('speechSynthesis' in window)){stopPdfSpeech();$('status').textContent='A voz não está disponível neste aparelho.';return;}
-        const utterance=new SpeechSynthesisUtterance(text);
-        utterance.lang='pt-BR';utterance.rate=1;
-        utterance.onend=stopPdfSpeech;utterance.onerror=stopPdfSpeech;
-        speechSynthesis.speak(utterance);
-      }catch(error){stopPdfSpeech();$('status').textContent='Não foi possível narrar a página: '+error.message;}
+      setReaderPrefsOpen(false);
+      void startPdfNarration();
     };
+    /* Um botão só: modo automático (continua página a página até parar). */
+    const pdfAutoButton=document.createElement('button');
+    pdfAutoButton.type='button';
+    pdfAutoButton.className='reader-speak libria-voz-auto';
+    const paintPdfAuto=()=>{
+      const on=!!window.LibriaVoz?.getAuto();
+      pdfAutoButton.textContent=on?'▶ Automático: ligado':'▶ Automático: desligado';
+      pdfAutoButton.setAttribute('aria-pressed',String(on));
+    };
+    pdfAutoButton.addEventListener('click',()=>{
+      const on=window.LibriaVoz?window.LibriaVoz.setAuto(!window.LibriaVoz.getAuto()):false;
+      paintPdfAuto();
+      if(on&&!pdfSpeech&&active?.pdf){setReaderPrefsOpen(false);void startPdfNarration();}
+    });
+    paintPdfAuto();
+    $('readerSpeak').after(pdfAutoButton);
     $('readerZoom').addEventListener('input',event=>{
       if(active?.flip)applyReaderZoom(active,Number(event.target.value)/100);
     });
