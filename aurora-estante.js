@@ -448,6 +448,7 @@
   });
   paintTxtAuto();
   $('stop').after(txtAutoButton);
+  window.LibriaVoz?.mountControls(txtAutoButton);
   $('stop').addEventListener('click',say);
   $('openbook').addEventListener('touchstart',event=>startX=event.touches[0].clientX,{passive:true});
   $('openbook').addEventListener('touchend',event=>{

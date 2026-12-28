@@ -16,7 +16,7 @@ test('v202: sem bolinha — faixa da linha inteira + palavra sublinhada', () => 
   assert.match(epub, /line\.w\*scaleX/);
   assert.match(epub, /libria-voz-palavra/);
   assert.match(pdf, /lineItems/);
-  assert.match(sw, /libria-v202/);
+  assert.match(sw, /libria-v203/);
 });
 
 test('v202: marcação é só visual, texto falado intacto', () => {

@@ -31,7 +31,7 @@ assert.match(catalog,/Carregando seus livros salvos/);
 assert.match(catalog,/Não foi possível carregar os livros deste aparelho/);
 assert.match(catalog,/document\.addEventListener\('aurora:library-data'/);
 assert.match(catalog,/document\.addEventListener\('aurora:library-load-error'/);
-assert.match(html,/aurora-estante\.js\?v=44/);
+assert.match(html,/aurora-estante\.js\?v=45/);
 assert.match(html,/aurora-importados\.js\?v=45/);
 assert.match(html,/libria-catalogo\.js\?v=15/);
 assert.match(sw,/v174: a home aguarda o IndexedDB/);

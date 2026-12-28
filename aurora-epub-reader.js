@@ -477,6 +477,7 @@
   });
   paintAuto();
   $('readAloud').after(autoButton);
+  window.LibriaVoz?.mountControls(autoButton);
   document.addEventListener('keydown',event=>{
     if(!epub||!panel.hidden)return;
     if(event.key==='ArrowRight'){event.preventDefault();goPage(1);}

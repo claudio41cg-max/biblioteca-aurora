@@ -1,4 +1,4 @@
-/* LIBRIA v202 — voz bonita gratuita (Antonio pt-BR / Aria en-US) com emoção.
+/* LIBRIA v203 — voz bonita gratuita (Antonio pt-BR / Aria en-US) com emoção.
    v200: voz bonita como padrão.
    Com internet: busca só o trecho tocado, toca e guarda no aparelho (IndexedDB).
    Sem internet: toca o que já está guardado. Voz do Android só de reserva,
@@ -12,6 +12,72 @@
   var MAX_BYTES = 40 * 1024 * 1024;
   var MAX_ENTRIES = 400;
   var CHUNK = 320; /* trecho curto: a emoção muda frase a frase */
+
+  /* v203: velocidade e estilo guardados no aparelho. Padrão mais calmo
+     (0,9x) porque a leitura estava rápida demais para o Claudio. */
+  function getSpeed() {
+    try { var v = parseFloat(localStorage.getItem('libria-voz-velocidade')); if (v >= 0.7 && v <= 1.3) return v; } catch (e) {}
+    return 0.9;
+  }
+  function setSpeed(v) {
+    v = Math.max(0.7, Math.min(1.3, Math.round(v * 10) / 10));
+    try { localStorage.setItem('libria-voz-velocidade', String(v)); } catch (e) {}
+    return v;
+  }
+  var ESTILOS = {
+    normal:  {label:'Normal',   rate:0,   pitch:0,   volume:0,  pause:1},
+    romance: {label:'Romance',  rate:-9,  pitch:5,   volume:-7, pause:1.5},
+    drama:   {label:'Drama',    rate:-8,  pitch:-5,  volume:-4, pause:1.6},
+    terror:  {label:'Terror',   rate:-15, pitch:-13, volume:-9, pause:1.9},
+    acao:    {label:'Ação',     rate:11,  pitch:4,   volume:10, pause:0.7},
+    comedia: {label:'Comédia',  rate:6,   pitch:11,  volume:4,  pause:0.9},
+    misterio:{label:'Mistério', rate:-11, pitch:-9,  volume:-8, pause:1.8}
+  };
+  function getStyleChoice() {
+    try { var v = localStorage.getItem('libria-voz-estilo'); if (v === 'auto' || ESTILOS[v]) return v; } catch (e) {}
+    return 'auto';
+  }
+  function setStyleChoice(v) {
+    if (v !== 'auto' && !ESTILOS[v]) v = 'auto';
+    try { localStorage.setItem('libria-voz-estilo', v); } catch (e) {}
+    return v;
+  }
+  var PISTAS_ESTILO = [
+    ['terror', /(terror|fantasma|assombra|pesadelo|morto-vivo|sangue|grito na|escuridão total|horror|ghost|haunted|nightmare|blood)/],
+    ['acao', /(correu|correndo|tiro|tiros|explos|lutou|luta|persegui|fugiu|fuga|batalha|guerra|chase|ran|gun|explosion|fight|battle|escape)/],
+    ['comedia', /(engraçad|engracad|gargalhada|palhaço|palhaco|confusão divertida|funny|hilarious|clown)/],
+    ['romance', /(romance|meu amor|coração|coracao|beijo|beijou|apaixonad|amava|amor da|querida|querido|love|heart|kiss|beloved|darling)/],
+    ['misterio', /(mistério|misterio|segredo|desapareceu|desaparecid|investig|detetive|pista|mystery|secret|disappeared|detective|clue)/],
+    ['drama', /(lágrima|lagrima|chorou|saudade|família|familia|passado|morreu|perda|sofrimento|tears|cried|family|past|died|loss)/]
+  ];
+  function detectStyle(text, hint) {
+    var h = String(hint || '').toLowerCase();
+    for (var i = 0; i < PISTAS_ESTILO.length; i++) if (h.indexOf(PISTAS_ESTILO[i][0]) >= 0) return PISTAS_ESTILO[i][0];
+    if (/romance|amor/.test(h)) return 'romance';
+    var low = ' ' + String(text || '').toLowerCase() + ' ';
+    var best = 'normal', bestScore = 0;
+    PISTAS_ESTILO.forEach(function (pair) {
+      var m = low.match(new RegExp(pair[1].source, 'g'));
+      var score = m ? m.length : 0;
+      if (score > bestScore) { bestScore = score; best = pair[0]; }
+    });
+    return best;
+  }
+  function resolveStyle(text, options) {
+    options = options || {};
+    var choice = options.style || getStyleChoice();
+    if (choice !== 'auto' && ESTILOS[choice]) return choice;
+    return detectStyle(text, options.styleHint || options.genre || options.title || '');
+  }
+  /* Vozes gratuitas do Edge: narrador, mulher e homem no diálogo. */
+  var VOZES = {
+    'pt-BR': {narrador:'pt-BR-AntonioNeural', mulher:'pt-BR-FranciscaNeural', homem:'pt-BR-AntonioNeural' /* Donato não responde no Edge gratuito: Antonio mais grave */},
+    'en-US': {narrador:'en-US-AriaNeural', mulher:'en-US-AriaNeural', homem:'en-US-ChristopherNeural'}
+  };
+  function voiceFor(lang, speaker) {
+    var v = VOZES[lang] || VOZES['pt-BR'];
+    return v[speaker] || v.narrador;
+  }
 
   var PT = ' o a os as um uma uns umas de do da dos das em no na nos nas por pelo pela para com sem que e é foi ser são está estão não mais muito já como quando onde ele ela eles elas seu sua meu minha ao aos à às isso esse essa este esta também depois antes sobre entre até mas ou se lhe lhes me te nos vos eu você vocês nós era eram tinha têm há ';
   var EN = ' the of and a an in is it you that he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part ';
@@ -103,6 +169,111 @@
     return out;
   }
 
+
+  /* v203: diálogo com duas vozes. Travessão/aspas = fala; a atribuição
+     (disse ela, respondeu João, perguntou a mãe...) diz quem fala.
+     Sem pista, alterna mulher/homem (A/B) entre falas seguidas. */
+  var NOMES_MULHER = ' maria ana julia júlia fernanda camila beatriz larissa mariana alice laura helena sofia valentina isabella manuela giovanna alice auburn kate eleanor clara rosa lucia lúcia teresa marta joana rita carla paula renata aline bruna debora débora patricia patrícia vanessa tatiane aline ';
+  var NOMES_HOMEM = ' joao joão pedro lucas gabriel rafael felipe bruno carlos paulo marcos andre andré ricardo fernando rodrigo thiago tiago vinicius vinícius eduardo leonardo gustavo henrique owen james john michael david robert william thomas george henry jack ';
+  function speakerGender(text) {
+    var low = ' ' + String(text || '').toLowerCase().replace(/[^a-zà-ÿ ]+/g, ' ') + ' ';
+    if (/ (ela|senhora|menina|mulher|mãe|mae|filha|irmã|irma|moça|moca|garota|esposa|namorada|she|her|mother|girl|woman|sister|daughter) /.test(low)) return 'mulher';
+    if (/ (ele|senhor|menino|homem|pai|filho|irmão|irmao|moço|moco|garoto|marido|namorado|he|him|father|boy|man|brother|son) /.test(low)) return 'homem';
+    var words = low.split(' ');
+    for (var i = 0; i < words.length; i++) {
+      if (NOMES_MULHER.indexOf(' ' + words[i] + ' ') >= 0) return 'mulher';
+      if (NOMES_HOMEM.indexOf(' ' + words[i] + ' ') >= 0) return 'homem';
+    }
+    return null;
+  }
+  var VERBOS_FALA = /(disse|respondeu|perguntou|exclamou|sussurrou|gritou|falou|murmurou|continuou|acrescentou|repetiu|pediu|ordenou|chamou|said|replied|asked|exclaimed|whispered|shouted|murmured|continued|added)/;
+  function isDialogue(sentence) {
+    var t = String(sentence || '').trim();
+    return /^[—–-]\s/.test(t) || /^["“«]/.test(t) || /["“][^"”]{2,}["”]/.test(t);
+  }
+  function spokenOf(sentence, dialogue) {
+    var t = String(sentence || '').trim();
+    if (dialogue) t = t.replace(/^[—–-]\s*/, '').replace(/^["“«]\s*/, '').replace(/\s*["”»]\s*$/, '');
+    return t;
+  }
+  /* Divide em trechos {text(original), spoken, speaker, emotion} sem perder
+     palavras: a soma dos text é o texto inteiro, para o destaque andar certo. */
+  function segmentText(text, styleName) {
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    var sentences = clean.match(/[^.!?…]+[.!?…]+["'”)]*\s*|[^.!?…]+$/g) || [clean];
+    var parts = [];
+    sentences.forEach(function (sentence) {
+      var t = sentence.trim();
+      /* "— Vou ficar — respondeu Owen." = fala + atribuição do narrador */
+      var m = t.match(/^([—–-]\s*.+?)\s+[—–-]\s+((?:ela|ele|\S+)\s+)?(disse|respondeu|perguntou|exclamou|sussurrou|gritou|falou|murmurou|continuou|acrescentou|repetiu|pediu|ordenou|chamou|said|replied|asked|exclaimed|whispered|shouted|murmured|continued|added)\b.*$/i);
+      if (m && m[1].length > 3) {
+        parts.push({text: m[1].trim(), dialogue: true, attribution: false});
+        parts.push({text: t.slice(m[1].length).trim(), dialogue: false, attribution: true});
+        return;
+      }
+      /* "— ela perguntou." é atribuição, não fala */
+      var soAtribuicao = /^[—–-]\s*(ela|ele|she|he)?\s*(disse|respondeu|perguntou|exclamou|sussurrou|gritou|falou|murmurou|continuou|acrescentou|repetiu|pediu|ordenou|chamou|said|replied|asked)\b/i.test(t);
+      parts.push({text: t, dialogue: isDialogue(t) && !soAtribuicao,
+        attribution: soAtribuicao || (VERBOS_FALA.test(t.toLowerCase()) && !isDialogue(t))});
+    });
+    /* atribuição logo depois da fala revela o falante da fala anterior */
+    var lastDialogueGender = null, alternate = 'mulher';
+    parts.forEach(function (part, i) {
+      if (!part.dialogue) { part.speaker = 'narrador'; return; }
+      var gender = null;
+      var next = parts[i + 1], prev = parts[i - 1];
+      if (next && next.attribution) gender = speakerGender(next.text);
+      if (!gender && prev && prev.attribution) gender = speakerGender(prev.text);
+      if (!gender) gender = speakerGender(part.text.replace(/^[^,]{0,60},/, ''));
+      if (!gender) { gender = alternate; }
+      alternate = gender === 'mulher' ? 'homem' : 'mulher';
+      lastDialogueGender = gender;
+      part.speaker = gender;
+    });
+    var segments = [], current = null;
+    function flush() { if (current && current.text.trim()) segments.push(current); current = null; }
+    parts.forEach(function (part) {
+      var emotion = analyzeEmotion(part.text);
+      var canMerge = current && current.speaker === part.speaker &&
+        current.emotion.name === emotion.name &&
+        (current.text.length + 1 + part.text.length) <= CHUNK;
+      if (canMerge) {
+        current.text += ' ' + part.text;
+        current.spoken += ' ' + spokenOf(part.text, part.dialogue);
+      } else {
+        flush();
+        current = {text: part.text, spoken: spokenOf(part.text, part.dialogue), speaker: part.speaker, emotion: emotion};
+        while (current.spoken.length > CHUNK) {
+          var cut = current.spoken.lastIndexOf(' ', CHUNK);
+          if (cut < 120) cut = CHUNK;
+          var head = current.spoken.slice(0, cut), rest = current.spoken.slice(cut).trim();
+          var ratio = head.length / current.spoken.length;
+          var textCut = Math.max(1, Math.floor(current.text.length * ratio));
+          var headText = current.text.slice(0, textCut), restText = current.text.slice(textCut).trim();
+          segments.push({text: headText, spoken: head, speaker: current.speaker, emotion: current.emotion});
+          current = {text: restText || rest, spoken: rest, speaker: current.speaker, emotion: current.emotion};
+        }
+      }
+    });
+    flush();
+    return segments;
+  }
+  /* Prosody final = emoção do momento + estilo do livro + velocidade dele. */
+  function finalProsody(emotion, styleName, speed, speaker) {
+    var st = ESTILOS[styleName] || ESTILOS.normal;
+    var rate = emotion.rate + st.rate + Math.round((speed - 1) * 100);
+    var pitch = emotion.pitch + st.pitch;
+    if (speaker === 'homem') pitch -= 14; /* homem: Antonio bem mais grave que o narrador */
+    if (speaker === 'mulher') pitch += 2;
+    return {
+      rate: Math.max(-35, Math.min(35, rate)),
+      pitch: Math.max(-40, Math.min(40, pitch)),
+      volume: Math.max(-50, Math.min(50, emotion.volume + st.volume)),
+      pause: Math.round(emotion.pause * st.pause)
+    };
+  }
+
   function hash(str) {
     var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
     for (var i = 0; i < str.length; i++) {
@@ -181,9 +352,13 @@
     } catch (e) { /* idem */ }
   }
 
-  function fetchAudio(chunk, lang, emotion) {
+  function fetchAudio(chunk, lang, emotion, extra) {
+    extra = extra || {};
     emotion = emotion || analyzeEmotion(chunk);
-    var key = hash('v201|' + lang + '|' + emotion.name + '|' + emotion.rate + ',' + emotion.pitch + ',' + emotion.volume + '|' + chunk);
+    var voice = extra.voice || voiceFor(lang, extra.speaker || 'narrador');
+    var pro = extra.prosody || finalProsody(emotion, extra.style || 'normal', extra.speed || getSpeed(), extra.speaker);
+    var key = hash('v203|' + lang + '|' + voice + '|' + (extra.style || 'normal') + '|' +
+      (extra.speed || getSpeed()) + '|' + emotion.name + '|' + pro.rate + ',' + pro.pitch + ',' + pro.volume + '|' + chunk);
     return cacheGet(key).then(function (cached) {
       if (cached) return cached;
       if (navigator.onLine === false) throw new Error('offline');
@@ -192,7 +367,7 @@
       return fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: chunk, lang: lang, emotion: emotion.name, prosody: { rate: emotion.rate, pitch: emotion.pitch, volume: emotion.volume } }),
+        body: JSON.stringify({ text: chunk, lang: lang, voice: voice, emotion: emotion.name, prosody: { rate: pro.rate, pitch: pro.pitch, volume: pro.volume } }),
         signal: controller ? controller.signal : undefined
       }).then(function (res) {
         if (timer) clearTimeout(timer);
@@ -302,84 +477,83 @@
     }).then(function () { return my === session; });
   }
 
-  /* speak(text, {rate, lang, onend, onword(wordIndex,totalWords), onchunk}) —
-     fila de trechos com emoção, um de cada vez, já buscando o próximo
-     enquanto toca o atual. onword estima a palavra atual pela duração do
-     áudio, para o leitor destacar nas letras. */
+  /* speak(text, {lang, style, styleHint, onend, onword, onchunk}) — fila de
+     trechos com emoção, estilo do livro, velocidade dele e duas vozes no
+     diálogo. Busca o próximo trecho enquanto toca o atual. */
   function speak(text, options) {
     options = options || {};
     stop();
-    var chunks = chunkText(text);
-    if (!chunks.length) { if (options.onend) options.onend(); return; }
+    var styleName = resolveStyle(text, options);
+    var speed = options.speed || getSpeed();
+    var segments = segmentText(text, styleName);
+    if (!segments.length) { if (options.onend) options.onend(); return; }
     var lang = options.lang || detectLang(text);
-    var rate = options.rate || 1;
     var my = ++session;
     speaking = true;
     var allWords = wordsOf(text);
-    var emotions = chunks.map(analyzeEmotion);
-    /* posição (em palavras) onde cada trecho começa no texto inteiro */
-    var starts = [], cursor = 0, searchFrom = 0;
-    var flat = String(text || '');
-    chunks.forEach(function (chunk) {
-      var at = flat.indexOf(chunk.slice(0, Math.min(40, chunk.length)), searchFrom);
-      if (at < 0) at = searchFrom;
-      var count = 0;
-      while (count < allWords.length && allWords[count].start < at) count++;
-      starts.push(count);
-      cursor = count + wordsOf(chunk).length;
-      searchFrom = at + chunk.length;
+    segments.forEach(function (seg) {
+      seg.prosody = finalProsody(seg.emotion, styleName, speed, seg.speaker);
+      seg.voice = voiceFor(lang, seg.speaker);
     });
+    var starts = [], acc = 0;
+    segments.forEach(function (seg) { starts.push(acc); acc += wordsOf(seg.text).length; });
     var lastWord = -1;
     function emitWord(globalIndex) {
       if (globalIndex === lastWord || !options.onword) return;
       lastWord = globalIndex;
       try { options.onword(globalIndex, allWords.length); } catch (e) {}
     }
-    var nextFetch = fetchAudio(chunks[0], lang, emotions[0]).catch(function () { return null; });
+    function fetchSeg(seg) {
+      return fetchAudio(seg.spoken, lang, seg.emotion, {
+        voice: seg.voice, speaker: seg.speaker, style: styleName, speed: speed, prosody: seg.prosody
+      }).catch(function () { return null; });
+    }
+    var nextFetch = fetchSeg(segments[0]);
     var index = 0;
     function step() {
       if (my !== session) return;
-      if (index >= chunks.length) {
+      if (index >= segments.length) {
         speaking = false;
         if (options.onend) options.onend();
         return;
       }
       var current = nextFetch;
-      var chunk = chunks[index];
-      var emotion = emotions[index];
-      var chunkWords = wordsOf(chunk);
+      var seg = segments[index];
+      var segWords = wordsOf(seg.text);
       var startWord = starts[index];
       index++;
-      nextFetch = index < chunks.length
-        ? fetchAudio(chunks[index], lang, emotions[index]).catch(function () { return null; })
-        : Promise.resolve(null);
-      if (options.onchunk) { try { options.onchunk(emotion, chunk); } catch (e) {} }
+      nextFetch = index < segments.length ? fetchSeg(segments[index]) : Promise.resolve(null);
+      if (options.onchunk) { try { options.onchunk(seg.emotion, seg.spoken, seg); } catch (e) {} }
       function onProgress(progress) {
         if (my !== session) return;
-        var local = wordAtProgress(chunkWords, progress);
+        var local = wordAtProgress(segWords, progress);
         if (local >= 0) emitWord(Math.min(allWords.length - 1, startWord + local));
       }
+      var androidEmotion = {rate: seg.prosody.rate, pitch: seg.prosody.pitch, volume: seg.prosody.volume};
       current.then(function (b64) {
         if (my !== session) return null;
-        if (b64) return playB64(b64, rate, my, onProgress).catch(function () { return speakAndroid(chunk, lang, rate, emotion, onProgress); });
-        return speakAndroid(chunk, lang, rate, emotion, onProgress); /* reserva: offline/sem cache */
+        if (b64) return playB64(b64, 1, my, onProgress).catch(function () { return speakAndroid(seg.spoken, lang, 1, androidEmotion, onProgress); });
+        return speakAndroid(seg.spoken, lang, 1, androidEmotion, onProgress);
       }).then(function () {
         if (my !== session) return;
-        return sleep(emotion.pause, my);
+        return sleep(seg.prosody.pause, my);
       }).then(function () { step(); }, function () { step(); });
     }
     step();
   }
 
-  /* Busca e guarda os primeiros trechos de um texto (próxima página),
-     sem tocar nada. */
   function prefetch(text, options) {
     options = options || {};
-    var chunks = chunkText(text).slice(0, 3);
-    if (!chunks.length) return Promise.resolve();
+    var styleName = resolveStyle(text, options);
+    var speed = options.speed || getSpeed();
+    var segments = segmentText(text, styleName).slice(0, 3);
+    if (!segments.length) return Promise.resolve();
     var lang = options.lang || detectLang(text);
-    return Promise.all(chunks.map(function (chunk) {
-      return fetchAudio(chunk, lang, analyzeEmotion(chunk)).catch(function () { return null; });
+    return Promise.all(segments.map(function (seg) {
+      return fetchAudio(seg.spoken, lang, seg.emotion, {
+        voice: voiceFor(lang, seg.speaker), speaker: seg.speaker, style: styleName, speed: speed,
+        prosody: finalProsody(seg.emotion, styleName, speed, seg.speaker)
+      }).catch(function () { return null; });
     })).then(function () {});
   }
 
@@ -437,6 +611,35 @@
     };
   }
 
+
+  /* Painel enxuto da voz: velocidade −/+ e estilo do livro, guardados no
+     aparelho. Os leitores chamam mountControls(botãoAutomático). */
+  function mountControls(anchor) {
+    if (!anchor || !anchor.after || anchor.dataset.libriaVozPainel) return null;
+    anchor.dataset.libriaVozPainel = '1';
+    var box = document.createElement('div');
+    box.className = 'libria-voz-painel';
+    var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.title = 'Voz mais devagar';
+    var label = document.createElement('span'); label.className = 'libria-voz-vel';
+    var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.title = 'Voz mais rápida';
+    var select = document.createElement('select'); select.title = 'Estilo do livro';
+    [['auto','Estilo: automático'],['romance','Romance'],['drama','Drama'],['terror','Terror'],['acao','Ação'],['comedia','Comédia'],['misterio','Mistério'],['normal','Normal']]
+      .forEach(function (pair) {
+        var opt = document.createElement('option'); opt.value = pair[0]; opt.textContent = pair[1]; select.appendChild(opt);
+      });
+    function paint() {
+      label.textContent = 'Velocidade ' + getSpeed().toFixed(1).replace('.', ',') + 'x';
+      select.value = getStyleChoice();
+    }
+    minus.addEventListener('click', function () { setSpeed(getSpeed() - 0.1); paint(); });
+    plus.addEventListener('click', function () { setSpeed(getSpeed() + 0.1); paint(); });
+    select.addEventListener('change', function () { setStyleChoice(select.value); paint(); });
+    box.appendChild(minus); box.appendChild(label); box.appendChild(plus); box.appendChild(select);
+    anchor.after(box);
+    paint();
+    return box;
+  }
+
   window.LibriaVoz = {
     speak: speak,
     stop: stop,
@@ -444,6 +647,15 @@
     getAuto: getAuto,
     setAuto: setAuto,
     highlightWords: highlightWords,
+    mountControls: mountControls,
+    getSpeed: getSpeed,
+    setSpeed: setSpeed,
+    getStyleChoice: getStyleChoice,
+    setStyleChoice: setStyleChoice,
+    detectStyle: detectStyle,
+    _segmentText: segmentText,
+    _voiceFor: voiceFor,
+    _finalProsody: finalProsody,
     analyzeEmotion: analyzeEmotion,
     get speaking() { return speaking; },
     _detectLang: detectLang,
@@ -466,7 +678,11 @@
       'background:rgba(255,213,79,.42);transition:top .12s linear}' +
       '.libria-voz-palavra{position:absolute;pointer-events:none;z-index:9;border-radius:2px;' +
       'background:#e65100;transition:left .12s linear,width .12s linear}' +
-      '.libria-voz-auto[aria-pressed="true"]{background:#7a4a12;color:#ffe9bd}';
+      '.libria-voz-auto[aria-pressed="true"]{background:#7a4a12;color:#ffe9bd}' +
+      '.libria-voz-painel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}' +
+      '.libria-voz-painel button{min-width:36px;min-height:36px;border-radius:10px;font-size:18px}' +
+      '.libria-voz-painel select{min-height:36px;border-radius:10px;max-width:170px}' +
+      '.libria-voz-vel{font-size:13px;white-space:nowrap}';
     (document.head || document.documentElement).appendChild(style);
   } catch (e) {}
 })();

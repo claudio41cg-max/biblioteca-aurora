@@ -73,8 +73,8 @@ test('v201: prosody da emoção vai no pedido e entra na chave do cache', async 
   assert.equal(calls[0].emotion, 'triste');
   assert.ok(calls[0].prosody.rate < 0 && calls[0].prosody.pitch < 0);
   assert.equal(calls[1].emotion, 'alegria');
-  assert.ok(calls[1].prosody.rate > 0);
-  assert.match(voz, /'v201\|' \+ lang/);
+  assert.ok(calls[1].prosody.rate > calls[0].prosody.rate, 'alegria mais rápida que tristeza (v203: padrão 0,9x)');
+  assert.match(voz, /'v203\|' \+ lang/);
 });
 
 test('v201: onword acompanha as palavras durante a narração', async () => {
@@ -127,5 +127,5 @@ test('v201: leitores têm automático, destaque e virar folha sem parar', () => 
   assert.match(pdf, /highlightWords/);
   assert.match(pdf, /pdfWordOverlay/);
   assert.match(pdf, /if\(pdfSpeech&&session\.page!==before\)void startPdfNarration\(\)/);
-  assert.match(sw, /libria-v202/);
+  assert.match(sw, /libria-v203/);
 });
