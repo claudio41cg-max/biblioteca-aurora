@@ -188,6 +188,7 @@
   <script src="./vendor/pdf.min.js?v=3.11.174"></script>
   <script src="./libria-pdf-worker.js?v=7"></script>
   <script src="./vendor/page-flip.browser.js?v=1"></script>
+  <script src="./aurora-voz-bonita.js?v=1"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
   <script src="./aurora-artes.js?v=2"></script>
@@ -1246,14 +1247,15 @@
     };
     $('previousPage').onclick=()=>{if(active?.flip&&active.page>0)active.flip.flipPrev('bottom');};
     $('nextPage').onclick=()=>{if(active?.flip&&active.page<active.total-1)active.flip.flipNext('bottom');};
-    let pdfSpeech=null;
+    let pdfSpeech=false;
     function stopPdfSpeech(){
+      window.LibriaVoz?.stop();
       if('speechSynthesis' in window)speechSynthesis.cancel();
-      pdfSpeech=null;$('readerSpeak').textContent='♫ Ouvir o texto';
+      pdfSpeech=false;$('readerSpeak').textContent='♫ Ouvir o texto';
     }
     $('readerSpeak').onclick=async()=>{
       if(pdfSpeech){stopPdfSpeech();return;}
-      if(!active?.pdf||!('speechSynthesis' in window)){
+      if(!active?.pdf){
         $('status').textContent='A voz não está disponível neste aparelho.';return;
       }
       try{
@@ -1262,13 +1264,15 @@
         if(session!==active)return;
         const text=extractedText(await page.getTextContent());
         if(!text){$('status').textContent='Este PDF não contém texto selecionável nesta página.';return;}
-        pdfSpeech=new SpeechSynthesisUtterance(text);
-        pdfSpeech.lang='pt-BR';pdfSpeech.rate=1;
-        pdfSpeech.onend=stopPdfSpeech;pdfSpeech.onerror=stopPdfSpeech;
-        speechSynthesis.speak(pdfSpeech);
-        $('readerSpeak').textContent='■ Parar a voz';
+        pdfSpeech=true;$('readerSpeak').textContent='■ Parar a voz';
         setReaderPrefsOpen(false);
-      }catch(error){$('status').textContent='Não foi possível narrar a página: '+error.message;}
+        if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:1,onend:stopPdfSpeech});return;}
+        if(!('speechSynthesis' in window)){stopPdfSpeech();$('status').textContent='A voz não está disponível neste aparelho.';return;}
+        const utterance=new SpeechSynthesisUtterance(text);
+        utterance.lang='pt-BR';utterance.rate=1;
+        utterance.onend=stopPdfSpeech;utterance.onerror=stopPdfSpeech;
+        speechSynthesis.speak(utterance);
+      }catch(error){stopPdfSpeech();$('status').textContent='Não foi possível narrar a página: '+error.message;}
     };
     $('readerZoom').addEventListener('input',event=>{
       if(active?.flip)applyReaderZoom(active,Number(event.target.value)/100);

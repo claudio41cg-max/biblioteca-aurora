@@ -356,17 +356,20 @@
     settings.theme=button.dataset.theme;saveSettings();applyTheme();
     if(epub&&pages.length)void drawPages(); // atualizar também a tinta do canvas
   }));
-  let speech=null;
-  function stopSpeech(){if('speechSynthesis' in window){speechSynthesis.cancel();speech=null;$('readAloud').textContent='♫ Ouvir o texto';}}
+  let speech=false;
+  function stopSpeech(){window.LibriaVoz?.stop();if('speechSynthesis' in window)speechSynthesis.cancel();speech=false;$('readAloud').textContent='♫ Ouvir o texto';}
   $('readAloud').addEventListener('click',()=>{
     if(speech){stopSpeech();return;}
-    if(!('speechSynthesis' in window)){report('A leitura em voz alta não está disponível neste aparelho.');return;}
     panelOpen(false);
     const content=pages[page];
-    speech=new SpeechSynthesisUtterance(typeof content==='string'?content:(content?.alt||'Ilustração deste livro.'));
-    speech.lang='pt-BR';speech.rate=1;
-    speech.onend=stopSpeech;speech.onerror=stopSpeech;
-    speechSynthesis.speak(speech);$('readAloud').textContent='■ Parar voz';
+    const text=typeof content==='string'?content:(content?.alt||'Ilustração deste livro.');
+    speech=true;$('readAloud').textContent='■ Parar voz';
+    if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:1,onend:stopSpeech});return;}
+    if(!('speechSynthesis' in window)){stopSpeech();report('A leitura em voz alta não está disponível neste aparelho.');return;}
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang='pt-BR';utterance.rate=1;
+    utterance.onend=stopSpeech;utterance.onerror=stopSpeech;
+    speechSynthesis.speak(utterance);
   });
   document.addEventListener('keydown',event=>{
     if(!epub||!panel.hidden)return;

@@ -345,7 +345,7 @@
   $('txtPrefsClose').addEventListener('click',()=>toggleTxtPrefs(false));
   $('txtFontSize').addEventListener('input',event=>{txtPrefs.size=Number(event.target.value);applyTxtPrefs();});
   $('txtTheme').addEventListener('change',event=>{txtPrefs.theme=event.target.value;applyTxtPrefs();});
-  const say = message => {if('speechSynthesis' in window) speechSynthesis.cancel();};
+  const say = message => {window.LibriaVoz?.stop();if('speechSynthesis' in window) speechSynthesis.cancel();};
   function openText(title) {
     current=title;
     const full=texts[title] || demo;
@@ -393,9 +393,11 @@
   $('prev').addEventListener('click',()=>turn(-1));
   $('next').addEventListener('click',()=>turn(1));
   $('listen').addEventListener('click',()=>{
-    if (!('speechSynthesis' in window)) return;
     say();
-    const utterance=new SpeechSynthesisUtterance($('left').textContent+' '+$('right').textContent);
+    const text=$('left').textContent+' '+$('right').textContent;
+    if(window.LibriaVoz){window.LibriaVoz.speak(text,{rate:.9});return;}
+    if (!('speechSynthesis' in window)) return;
+    const utterance=new SpeechSynthesisUtterance(text);
     utterance.lang='pt-BR';utterance.rate=.9;
     speechSynthesis.speak(utterance);
   });
