@@ -91,10 +91,10 @@ test('v200: leitores usam a voz bonita e mantêm os mesmos botões', () => {
   for (const src of [epub, estante, pdf]) assert.match(src, /LibriaVoz\?\.stop/);
   assert.match(epub, /♫ Ouvir o texto/);
   assert.match(pdf, /♫ Ouvir o texto/);
-  assert.match(index, /aurora-voz-bonita\.js\?v=2/);
-  assert.match(lerEpub, /aurora-voz-bonita\.js\?v=2/);
-  assert.match(pdf, /aurora-voz-bonita\.js\?v=2/);
-  assert.match(sw, /libria-v201/);
+  assert.match(index, /aurora-voz-bonita\.js\?v=3/);
+  assert.match(lerEpub, /aurora-voz-bonita\.js\?v=3/);
+  assert.match(pdf, /aurora-voz-bonita\.js\?v=3/);
+  assert.match(sw, /libria-v202/);
   // botões removidos na v195 não voltam
   assert.doesNotMatch(index, /Clássicos gratuitos e legais/);
 });

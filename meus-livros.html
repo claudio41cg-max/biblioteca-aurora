@@ -188,7 +188,7 @@
   <script src="./vendor/pdf.min.js?v=3.11.174"></script>
   <script src="./libria-pdf-worker.js?v=7"></script>
   <script src="./vendor/page-flip.browser.js?v=1"></script>
-  <script src="./aurora-voz-bonita.js?v=2"></script>
+  <script src="./aurora-voz-bonita.js?v=3"></script>
   <script src="./aurora-som-folhas.js?v=2"></script>
   <script src="./aurora-sinopses.js?v=2"></script>
   <script src="./aurora-artes.js?v=2"></script>
@@ -1278,9 +1278,14 @@
       const w=Math.abs(Number(target.width)||0),h=Math.abs(Number(target.height)||0)||10;
       let left=x/viewport.width,top=1-(y+h)/viewport.height;
       let width=w/viewport.width,height=h/viewport.height;
-      /* dentro do item, aproxima a palavra pela fração do trecho */
-      left+=width*(wordInItem/Math.max(1,wordsInItem));
-      width=Math.max(width/Math.max(1,wordsInItem),0.02);
+      /* Linha inteira: junta todos os itens de texto na mesma altura (y
+         parecido) e marca a faixa de ponta a ponta da linha, sem bolinha. */
+      const lineItems=items.filter(it=>Math.abs(Number(it.transform[5])-y)<Math.max(3,h*0.6));
+      if(lineItems.length){
+        const minX=Math.min(...lineItems.map(it=>Number(it.transform[4])));
+        const maxX=Math.max(...lineItems.map(it=>Number(it.transform[4])+Math.abs(Number(it.width)||0)));
+        left=minX/viewport.width;width=(maxX-minX)/viewport.width;
+      }
       if(crop){
         left=(left-crop.left)/crop.width;width/=crop.width;
         top=(top-crop.top)/crop.height;height/=crop.height;

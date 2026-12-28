@@ -358,8 +358,8 @@
     if(epub&&pages.length)void drawPages(); // atualizar também a tinta do canvas
   }));
   let speech=false;
-  let vozOverlay=null, vozBoxes=[], vozPageSize=null;
-  function clearOverlay(){if(vozOverlay)vozOverlay.style.display='none';}
+  let vozOverlay=null, vozWordOverlay=null, vozBoxes=[], vozLines=[], vozPageSize=null;
+  function clearOverlay(){if(vozOverlay)vozOverlay.style.display='none';if(vozWordOverlay)vozWordOverlay.style.display='none';}
   function stopSpeech(){
     window.LibriaVoz?.stop();
     if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -375,39 +375,54 @@
     if(!ctx)return [];
     ctx.font=settings.size+'px '+settings.font;
     const inset=pageInsets();
-    const boxes=[];
+    const boxes=[];vozLines=[];
     textLines(text,ctx,width-2*inset.left).forEach((line,lineIndex)=>{
+      const y=inset.top+lineIndex*pageLineHeight();
+      const lineW=ctx.measureText(line).width;
+      vozLines.push({x:inset.left,y,w:Math.max(lineW,width-2*inset.left),h:pageLineHeight()});
       let x=inset.left;
       line.split(' ').filter(Boolean).forEach(word=>{
         const w=ctx.measureText(word).width;
-        boxes.push({x,y:inset.top+lineIndex*pageLineHeight(),w,h:settings.size*1.25});
+        boxes.push({x,y,w,h:pageLineHeight(),line:lineIndex});
         x+=w+ctx.measureText(' ').width;
       });
     });
     return boxes;
   }
+  /* Marca a LINHA inteira onde a voz está (faixa suave atrás do texto,
+     como Kindle/Speechify) + sublinhado fino na palavra atual.
+     Sem bolinha: a faixa tem a largura da linha e a altura da linha. */
   function showWord(index){
     if(!vozBoxes.length||!host)return;
     const box=vozBoxes[Math.min(index,vozBoxes.length-1)];
     if(!box)return;
+    const line=vozLines[box.line]||box;
     if(!vozOverlay){
       vozOverlay=document.createElement('div');
       vozOverlay.className='libria-voz-overlay';
       if(getComputedStyle(stage).position==='static')stage.style.position='relative';
       stage.appendChild(vozOverlay);
+      vozWordOverlay=document.createElement('div');
+      vozWordOverlay.className='libria-voz-palavra';
+      stage.appendChild(vozWordOverlay);
     }
     const stageRect=stage.getBoundingClientRect();
     const hostRect=host.getBoundingClientRect();
     const scaleX=vozPageSize?hostRect.width/Math.max(1,vozPageSize.width):1;
     const scaleY=vozPageSize?hostRect.height/Math.max(1,vozPageSize.height):1;
-    /* folha única (celular): escala direta; espalhado: centra a folha */
     const sheetW=vozPageSize?vozPageSize.width*scaleX:hostRect.width;
     const offsetX=hostRect.left-stageRect.left+Math.max(0,(hostRect.width-sheetW)/2);
+    const top=hostRect.top-stageRect.top+line.y*scaleY;
     vozOverlay.style.display='block';
-    vozOverlay.style.left=(offsetX+box.x*scaleX-2)+'px';
-    vozOverlay.style.top=(hostRect.top-stageRect.top+box.y*scaleY-1)+'px';
-    vozOverlay.style.width=(box.w*scaleX+4)+'px';
-    vozOverlay.style.height=(box.h*scaleY+2)+'px';
+    vozOverlay.style.left=(offsetX+line.x*scaleX-4)+'px';
+    vozOverlay.style.top=(top-2)+'px';
+    vozOverlay.style.width=(line.w*scaleX+8)+'px';
+    vozOverlay.style.height=(line.h*scaleY+4)+'px';
+    vozWordOverlay.style.display='block';
+    vozWordOverlay.style.left=(offsetX+box.x*scaleX)+'px';
+    vozWordOverlay.style.top=(top+line.h*scaleY-1)+'px';
+    vozWordOverlay.style.width=Math.max(8,box.w*scaleX)+'px';
+    vozWordOverlay.style.height='3px';
   }
   function pageText(index){
     const content=pages[index];

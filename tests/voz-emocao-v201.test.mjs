@@ -127,5 +127,5 @@ test('v201: leitores têm automático, destaque e virar folha sem parar', () => 
   assert.match(pdf, /highlightWords/);
   assert.match(pdf, /pdfWordOverlay/);
   assert.match(pdf, /if\(pdfSpeech&&session\.page!==before\)void startPdfNarration\(\)/);
-  assert.match(sw, /libria-v201/);
+  assert.match(sw, /libria-v202/);
 });

@@ -1,4 +1,4 @@
-/* LIBRIA v201 — voz bonita gratuita (Antonio pt-BR / Aria en-US) com emoção.
+/* LIBRIA v202 — voz bonita gratuita (Antonio pt-BR / Aria en-US) com emoção.
    v200: voz bonita como padrão.
    Com internet: busca só o trecho tocado, toca e guarda no aparelho (IndexedDB).
    Sem internet: toca o que já está guardado. Voz do Android só de reserva,
@@ -419,8 +419,13 @@
         var from = index, to = index;
         while (from > 0 && !/[.!?…]["'”)]*$/.test(words[from - 1].word)) from--;
         while (to < words.length - 1 && !/[.!?…]["'”)]*$/.test(words[to].word)) to++;
+        /* Linha inteira marcada (padrão Kindle/Speechify: frase/linha com
+           fundo suave + palavra atual sublinhada, sem bolinha). A marcação
+           é só visual: o texto falado nunca muda. */
+        var top = spans[index] ? spans[index].offsetTop : -1;
         spans.forEach(function (span, i) {
           span.classList.toggle('libria-voz-frase', i >= from && i <= to);
+          span.classList.toggle('libria-voz-linha', top >= 0 && Math.abs(span.offsetTop - top) < 3);
           span.classList.toggle('libria-voz-atual', i === index);
         });
         var el = spans[index];
@@ -453,10 +458,14 @@
     var style = document.createElement('style');
     style.textContent =
       '.libria-voz-w{border-radius:3px;transition:background .15s}' +
-      '.libria-voz-frase{background:rgba(255,213,79,.28)}' +
-      '.libria-voz-atual{background:rgba(255,167,38,.75);color:#201405}' +
-      '.libria-voz-overlay{position:absolute;pointer-events:none;z-index:8;border-radius:3px;' +
-      'background:rgba(255,167,38,.45);box-shadow:0 0 0 1px rgba(255,143,0,.55);transition:all .12s linear}' +
+      '.libria-voz-frase{background:rgba(255,213,79,.18)}' +
+      '.libria-voz-linha{background:rgba(255,213,79,.45)}' +
+      '.libria-voz-atual{background:rgba(255,167,38,.55);color:#201405;box-shadow:inset 0 -3px 0 #e65100}' +
+      /* Faixa da linha inteira atrás do texto — nunca bolinha/ponto. */
+      '.libria-voz-overlay{position:absolute;pointer-events:none;z-index:8;border-radius:4px;' +
+      'background:rgba(255,213,79,.42);transition:top .12s linear}' +
+      '.libria-voz-palavra{position:absolute;pointer-events:none;z-index:9;border-radius:2px;' +
+      'background:#e65100;transition:left .12s linear,width .12s linear}' +
       '.libria-voz-auto[aria-pressed="true"]{background:#7a4a12;color:#ffe9bd}';
     (document.head || document.documentElement).appendChild(style);
   } catch (e) {}
